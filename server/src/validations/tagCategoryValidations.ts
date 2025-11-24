@@ -53,10 +53,11 @@ const slugSchema = z
 export const createTagSchema = {
   body: z.object({
     name: tagNameSchema,
+    slug: slugSchema,
     description: tagDescriptionSchema,
     color: colorSchema,
     icon: iconUrlSchema,
-    isActive: z.boolean().optional().default(true),
+    isActive: z.coerce.boolean().optional().default(true),
   }),
 };
 
@@ -66,10 +67,11 @@ export const updateTagSchema = {
   }),
   body: z.object({
     name: tagNameSchema.optional(),
+    slug: slugSchema.optional(),
     description: tagDescriptionSchema,
     color: colorSchema,
     icon: iconUrlSchema,
-    isActive: z.boolean().optional(),
+    isActive: z.coerce.boolean().optional(),
   }),
 };
 

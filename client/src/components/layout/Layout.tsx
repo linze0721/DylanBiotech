@@ -16,8 +16,7 @@ export const Layout: React.FC<LayoutProps> = ({
       sx={{
         minHeight: '100vh',
         backgroundColor: 'background.default',
-        position: 'relative',
-        overflow: 'hidden', // Prevent body scroll
+        overflowX: 'hidden', // Prevent horizontal scroll, allow vertical for sticky
       }}
     >
       {/* Fixed "surface" layer (the "water surface") */}

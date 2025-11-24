@@ -153,12 +153,9 @@ export interface ListProductsParams {
 export interface ListProductsResponse {
   success: boolean;
   products: Product[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    pages: number;
-  };
+  total: number;
+  page: number;
+  totalPages: number;
 }
 
 export async function listProducts(params: ListProductsParams = {}): Promise<ListProductsResponse> {

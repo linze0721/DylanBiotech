@@ -1,14 +1,24 @@
 import axios from 'axios';
-import type { Category, CreateCategoryInput, UpdateCategoryInput } from '../types/category.d.ts';
+import type { Category, CreateCategoryInput, UpdateCategoryInput, CategoryHierarchy, CategoryAPIResponse } from '../types/category';
 
 const API_BASE_URL = '/api/categories';
 
 export const getCategories = async (): Promise<Category[]> => {
   try {
-    const response = await axios.get<Category[]>(API_BASE_URL);
-    return response.data;
+    const response = await axios.get<CategoryAPIResponse>(API_BASE_URL);
+    return (response.data.categories as Category[]) || [];
   } catch (error) {
     console.error('Error fetching categories:', error);
+    return [];
+  }
+};
+
+export const getCategoryHierarchy = async (): Promise<CategoryHierarchy[]> => {
+  try {
+    const response = await axios.get<CategoryAPIResponse>(`${API_BASE_URL}/hierarchy`);
+    return (response.data.categories as CategoryHierarchy[]) || [];
+  } catch (error) {
+    console.error('Error fetching category hierarchy:', error);
     return [];
   }
 };

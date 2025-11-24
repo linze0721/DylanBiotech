@@ -332,7 +332,7 @@ function CollapsedNavItemWithMindMap({
 
   const mindMapContent = mindMapOpen ? (
     <div
-      className="fixed z-[100] animate-[fadeIn_0.2s_ease-in-out] pointer-events-auto"
+      className="fixed z-100 animate-[fadeIn_0.2s_ease-in-out] pointer-events-auto"
       data-mindmap
       style={{
         top: `${position.top}px`,
@@ -347,7 +347,7 @@ function CollapsedNavItemWithMindMap({
         <div className="absolute -left-2 top-6 w-2 h-px bg-gradient-to-r from-indigo-500/60 to-transparent"></div>
         
         <div 
-          className="bg-slate-800/95 backdrop-blur-md rounded-xl shadow-2xl border border-slate-700/50 p-4 min-w-[240px] ring-1 ring-slate-700/50"
+          className="bg-slate-800/95 backdrop-blur-md rounded-xl shadow-2xl border border-slate-700/50 p-4 min-w-60 ring-1 ring-slate-700/50"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Parent node header */}

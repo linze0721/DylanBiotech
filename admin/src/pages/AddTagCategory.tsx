@@ -9,7 +9,6 @@ import {
   FiCheckCircle,
   FiRefreshCw,
   FiImage,
-  FiTag,
 } from 'react-icons/fi';
 import {
   createTagCategoryWithFile,
@@ -17,7 +16,6 @@ import {
   updateTagCategoryWithFile,
   updateTagCategory,
   getTagCategoryById,
-  type TagCategory,
   type CreateTagCategoryData,
   type UpdateTagCategoryData,
 } from '../services/tagCategoryApi';
@@ -68,6 +66,7 @@ export default function AddTagCategory() {
   // Form data
   const [formData, setFormData] = useState<CreateTagCategoryData>({
     name: '',
+    slug: '',
     description: '',
     color: '',
     icon: '',
@@ -100,6 +99,7 @@ export default function AddTagCategory() {
 
         setFormData({
           name: tag.name,
+          slug: tag.slug,
           description: tag.description || '',
           color: tag.color || '',
           icon: tag.icon || '',
@@ -243,10 +243,14 @@ export default function AddTagCategory() {
     try {
       setLoading(true);
 
+      // Auto-generate slug from name
+      const slug = formData.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
       if (iconFile) {
         // Use FormData for file upload
         const formDataToSend = new FormData();
         formDataToSend.append('name', formData.name.trim());
+        formDataToSend.append('slug', slug);
         if (formData.description) {
           formDataToSend.append('description', formData.description.trim());
         }
@@ -263,10 +267,11 @@ export default function AddTagCategory() {
         }
       } else {
         // Use JSON for URL-only
-        const dataToSend: CreateTagCategoryData | UpdateTagCategoryData = {
+        const dataToSend: CreateTagCategoryData = {
           name: formData.name.trim(),
-          description: formData.description?.trim() || undefined,
-          color: formData.color?.trim() || undefined,
+          slug: slug,
+          description: formData.description?.trim() || '',
+          color: formData.color?.trim() || '',
           isActive: formData.isActive ?? true,
         };
 
@@ -275,7 +280,12 @@ export default function AddTagCategory() {
         }
 
         if (tagId) {
-          await updateTagCategory(tagId, dataToSend);
+          // For update, we can send partial data
+          const updateData: UpdateTagCategoryData = {
+            ...dataToSend,
+            name: dataToSend.name,
+          };
+          await updateTagCategory(tagId, updateData);
         } else {
           await createTagCategory(dataToSend);
         }
@@ -285,6 +295,7 @@ export default function AddTagCategory() {
       setTimeout(() => {
         navigate('/admin/tag-categories');
       }, 1500);
+
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to save tag category';
       setError(errorMessage);
@@ -371,9 +382,8 @@ export default function AddTagCategory() {
               name="name"
               value={formData.name}
               onChange={handleChange}
-              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${
-                errors.name ? 'border-red-300' : 'border-slate-300'
-              }`}
+              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${errors.name ? 'border-red-300' : 'border-slate-300'
+                }`}
               placeholder="e.g., Best Seller, New Arrival, Sale"
               maxLength={50}
             />
@@ -392,15 +402,14 @@ export default function AddTagCategory() {
               value={formData.description}
               onChange={handleChange}
               rows={3}
-              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${
-                errors.description ? 'border-red-300' : 'border-slate-300'
-              }`}
+              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${errors.description ? 'border-red-300' : 'border-slate-300'
+                }`}
               placeholder="Optional description for this tag..."
               maxLength={200}
             />
             {errors.description && <p className="mt-1 text-sm text-red-600">{errors.description}</p>}
             <p className="mt-1 text-xs text-slate-500">
-              {formData.description.length}/200 characters
+              {(formData.description || '').length}/200 characters
             </p>
           </div>
         </div>
@@ -418,11 +427,10 @@ export default function AddTagCategory() {
                   key={preset.value}
                   type="button"
                   onClick={() => handleColorPreset(preset.value)}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-lg border-2 transition-all ${
-                    formData.color === preset.value
-                      ? 'border-indigo-600 bg-indigo-50'
-                      : 'border-slate-300 hover:border-slate-400'
-                  }`}
+                  className={`flex items-center gap-2 px-3 py-2 rounded-lg border-2 transition-all ${formData.color === preset.value
+                    ? 'border-indigo-600 bg-indigo-50'
+                    : 'border-slate-300 hover:border-slate-400'
+                    }`}
                 >
                   <div
                     className="w-5 h-5 rounded"
@@ -446,9 +454,8 @@ export default function AddTagCategory() {
                 name="color"
                 value={formData.color}
                 onChange={handleChange}
-                className={`flex-1 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${
-                  errors.color ? 'border-red-300' : 'border-slate-300'
-                }`}
+                className={`flex-1 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${errors.color ? 'border-red-300' : 'border-slate-300'
+                  }`}
                 placeholder="#FF5733 or red"
               />
               {formData.color && isValidColor(formData.color) && (
@@ -531,9 +538,8 @@ export default function AddTagCategory() {
                 name="icon"
                 value={formData.icon}
                 onChange={(e) => handleIconUrlChange(e.target.value)}
-                className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${
-                  errors.icon ? 'border-red-300' : 'border-slate-300'
-                }`}
+                className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${errors.icon ? 'border-red-300' : 'border-slate-300'
+                  }`}
                 placeholder="https://example.com/icon.svg"
               />
             </div>

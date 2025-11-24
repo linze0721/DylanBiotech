@@ -8,7 +8,7 @@ export interface Category {
   description?: string;
   image?: string;
   isMain: boolean;
-  parent?: string;
+  parent?: string | { _id: string; name: string };
   parentCategory?: string; // For backward compatibility
   isActive: boolean;
   createdAt: string;
@@ -45,7 +45,7 @@ export async function listCategories(options?: ListCategoriesOptions): Promise<C
 
   const queryString = queryParams.toString();
   const endpoint = `/categories${queryString ? `?${queryString}` : ''}`;
-  
+
   const response = await apiFetch<ApiResponse<Category>>(endpoint);
 
   if (!response.success || !response.categories) {
@@ -68,9 +68,11 @@ export async function getMainCategories(): Promise<Category[]> {
  */
 export async function getSubCategories(mainCategoryId: string): Promise<Category[]> {
   const categories = await listCategories({ isMain: false, isActive: true });
-  return categories.filter(
-    (cat) => cat.parent === mainCategoryId || cat.parentCategory === mainCategoryId
-  );
+  return categories.filter((cat) => {
+    const parentId =
+      typeof cat.parent === 'object' && cat.parent !== null ? cat.parent._id : cat.parent;
+    return parentId === mainCategoryId || cat.parentCategory === mainCategoryId;
+  });
 }
 
 /**
@@ -123,6 +125,11 @@ export async function createCategoryWithFile(formData: FormData): Promise<Catego
   });
 
   if (!response.ok) {
+    if (response.status === 401) {
+      localStorage.removeItem('accessToken');
+      window.location.href = '/admin/login';
+    }
+
     const error = await response.json().catch(() => ({
       message: `HTTP error! status: ${response.status}`,
     }));
@@ -179,6 +186,11 @@ export async function updateCategoryWithFile(id: string, formData: FormData): Pr
   });
 
   if (!response.ok) {
+    if (response.status === 401) {
+      localStorage.removeItem('accessToken');
+      window.location.href = '/admin/login';
+    }
+
     const error = await response.json().catch(() => ({
       message: `HTTP error! status: ${response.status}`,
     }));

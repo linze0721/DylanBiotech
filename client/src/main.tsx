@@ -7,6 +7,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'; // Optional but recommended
 import App from './App';
 import { AuthProvider } from './context/AuthContext';
+import { CartProvider } from './context/CartContext';
+import { WishlistProvider } from './context/WishlistContext';
 import { HelmetProvider } from 'react-helmet-async';
 
 // ✅ Create a client
@@ -27,11 +29,15 @@ root.render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}> {/* ✅ Wrap with QueryClientProvider */}
       <HelmetProvider>
-      <AuthProvider>
-        <Router>
-          <App />
-        </Router>
-      </AuthProvider>
+        <AuthProvider>
+          <CartProvider>
+            <WishlistProvider>
+              <Router>
+                <App />
+              </Router>
+            </WishlistProvider>
+          </CartProvider>
+        </AuthProvider>
       </HelmetProvider>
       <ReactQueryDevtools initialIsOpen={false} /> {/* ✅ Devtools (optional, but super helpful) */}
     </QueryClientProvider>

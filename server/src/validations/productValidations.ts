@@ -8,7 +8,7 @@ const objectIdSchema = z
   .regex(/^[0-9a-fA-F]{24}$/, 'Invalid ID format. Must be a valid MongoDB ObjectId');
 
 // Price validation - Reasonable limits
-const priceSchema = z
+const priceSchema = z.coerce
   .number()
   .min(0, 'Price must be positive')
   .max(1000000, 'Price cannot exceed $1,000,000')
@@ -16,14 +16,14 @@ const priceSchema = z
   .refine((price) => !Number.isNaN(price), 'Price cannot be NaN');
 
 // Stock validation - Reasonable limits
-const stockSchema = z
+const stockSchema = z.coerce
   .number()
   .int('Stock must be an integer')
   .min(0, 'Stock cannot be negative')
   .max(1000000, 'Stock cannot exceed 1,000,000');
 
 // Rating validation - 0 to 5 with 1 decimal place
-const ratingSchema = z
+const ratingSchema = z.coerce
   .number()
   .min(0, 'Rating must be at least 0')
   .max(5, 'Rating cannot exceed 5')
@@ -89,9 +89,22 @@ export const createProductSchema = {
       mainCategory: objectIdSchema,
       subCategory: objectIdSchema.optional(),
       tagCategories: z
-        .array(objectIdSchema)
-        .max(20, 'Cannot assign more than 20 tag categories')
-        .refine((tags) => new Set(tags).size === tags.length, 'Tag categories must be unique')
+        .union([
+          z.string().transform((str) => {
+            try {
+              const parsed = JSON.parse(str);
+              return Array.isArray(parsed) ? parsed : [];
+            } catch {
+              return [];
+            }
+          }),
+          z.array(objectIdSchema)
+        ])
+        .pipe(
+          z.array(objectIdSchema)
+            .max(20, 'Cannot assign more than 20 tag categories')
+            .refine((tags) => new Set(tags).size === tags.length, 'Tag categories must be unique')
+        )
         .optional()
         .default([]),
       stock: stockSchema.default(0),
@@ -101,15 +114,16 @@ export const createProductSchema = {
         .max(10, 'Cannot have more than 10 images')
         .refine((images) => new Set(images).size === images.length, 'Images must be unique')
         .optional(),
-      isActive: z.boolean().optional().default(true),
-      featured: z.boolean().optional().default(false),
-      rating: ratingSchema,
-      reviews: z
+      isActive: z.coerce.boolean().optional().default(true),
+      featured: z.coerce.boolean().optional().default(false),
+      rating: ratingSchema.optional().default(0),
+      reviews: z.coerce
         .number()
         .int('Reviews count must be an integer')
         .min(0, 'Reviews count cannot be negative')
         .max(1000000, 'Reviews count is too large')
-        .optional(),
+        .optional()
+        .default(0),
     })
     .refine((data) => !data.subCategory || data.subCategory !== data.mainCategory, {
       message: 'Sub category cannot be the same as main category',
@@ -130,9 +144,22 @@ export const updateProductSchema = {
       mainCategory: objectIdSchema.optional(),
       subCategory: objectIdSchema.optional(),
       tagCategories: z
-        .array(objectIdSchema)
-        .max(20, 'Cannot assign more than 20 tag categories')
-        .refine((tags) => new Set(tags).size === tags.length, 'Tag categories must be unique')
+        .union([
+          z.string().transform((str) => {
+            try {
+              const parsed = JSON.parse(str);
+              return Array.isArray(parsed) ? parsed : [];
+            } catch {
+              return [];
+            }
+          }),
+          z.array(objectIdSchema)
+        ])
+        .pipe(
+          z.array(objectIdSchema)
+            .max(20, 'Cannot assign more than 20 tag categories')
+            .refine((tags) => new Set(tags).size === tags.length, 'Tag categories must be unique')
+        )
         .optional(),
       stock: stockSchema.optional(),
       image: imageUrlSchema.optional(),
@@ -141,10 +168,10 @@ export const updateProductSchema = {
         .max(10, 'Cannot have more than 10 images')
         .refine((images) => new Set(images).size === images.length, 'Images must be unique')
         .optional(),
-      isActive: z.boolean().optional(),
-      featured: z.boolean().optional(),
+      isActive: z.coerce.boolean().optional(),
+      featured: z.coerce.boolean().optional(),
       rating: ratingSchema,
-      reviews: z
+      reviews: z.coerce
         .number()
         .int('Reviews count must be an integer')
         .min(0, 'Reviews count cannot be negative')
@@ -197,18 +224,38 @@ export const listProductsSchema = {
 export const createVariantSchema = {
   body: z.object({
     product: objectIdSchema,
-    name: productNameSchema,
-    sku: skuSchema,
+    name: z
+      .string()
+      .min(1, 'Variant name is required')
+      .max(200, 'Variant name cannot exceed 200 characters')
+      .trim(),
     price: priceSchema,
     stock: stockSchema.default(0),
+    sku: z
+      .string()
+      .max(100)
+      .optional(),
     attributes: z
-      .record(z.string(), z.string().max(200, 'Attribute value cannot exceed 200 characters'))
-      .refine((attrs) => Object.keys(attrs).length <= 20, 'Cannot have more than 20 attributes')
-      .refine((attrs) => Object.keys(attrs).every((key) => key.length <= 50), 'Attribute keys cannot exceed 50 characters')
+      .union([
+        z.string().transform((str) => {
+          try {
+            const parsed = JSON.parse(str);
+            return typeof parsed === 'object' && parsed !== null ? parsed : {};
+          } catch {
+            return {};
+          }
+        }),
+        z.record(z.string(), z.string().max(200, 'Attribute value cannot exceed 200 characters'))
+      ])
+      .pipe(
+        z.record(z.string(), z.string().max(200, 'Attribute value cannot exceed 200 characters'))
+          .refine((attrs) => Object.keys(attrs).length <= 20, 'Cannot have more than 20 attributes')
+          .refine((attrs) => Object.keys(attrs).every((key) => key.length <= 50), 'Attribute keys cannot exceed 50 characters')
+      )
       .optional()
       .default({}),
     image: imageUrlSchema.optional(),
-    isActive: z.boolean().optional().default(true),
+    isActive: z.coerce.boolean().optional().default(true),
   }),
 };
 

@@ -16,38 +16,37 @@ export interface ICategory extends Document {
 }
 
 const categorySchema = new Schema<ICategory>({
-  name: { 
-    type: String, 
-    required: true, 
-    unique: true,
+  name: {
+    type: String,
+    required: true,
     trim: true,
     maxlength: 100
   },
-  description: { 
-    type: String, 
-    required: true,
+  description: {
+    type: String,
+    required: false,
     maxlength: 500
   },
-  image: { 
+  image: {
     type: String,
     default: null
   },
-  slug: { 
-    type: String, 
+  slug: {
+    type: String,
     required: [true, 'Slug is required'], // Will be auto-generated in pre-validate hook
     unique: true,
     lowercase: true,
     trim: true,
     validate: {
-      validator: function(v: string): boolean {
+      validator: function (v: string): boolean {
         return Boolean(v && v.length > 0);
       },
       message: 'Slug cannot be empty'
     }
   },
-  isActive: { 
-    type: Boolean, 
-    default: true 
+  isActive: {
+    type: Boolean,
+    default: true
   },
   isMain: {
     type: Boolean,
@@ -64,38 +63,63 @@ const categorySchema = new Schema<ICategory>({
     required: true,
     default: 0 // 0 = main, 1 = sub, 2 = sub-sub (future-proof)
   },
-  productCount: { 
-    type: Number, 
-    default: 0 
+  productCount: {
+    type: Number,
+    default: 0
   }
 }, {
   timestamps: true
 });
 
 // Auto-generate slug from name
-categorySchema.pre('validate', function(next) {
+categorySchema.pre('validate', async function (next) {
   const doc = this as ICategory & { isModified: (path: string) => boolean };
+
   // Generate slug before validation if it's missing or if name has changed
   if (!doc.slug || doc.isModified('name')) {
     if (doc.name && doc.name.trim()) {
-      doc.slug = doc.name
+      let baseSlug = doc.name
         .toLowerCase()
         .trim()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/(^-|-$)/g, '');
-      
-      // Ensure slug is not empty after generation
-      if (!doc.slug) {
-        // Fallback: use a default slug if name doesn't generate a valid slug
-        doc.slug = `category-${Date.now()}`;
+
+      if (!baseSlug) {
+        baseSlug = `category-${Date.now()}`;
       }
+
+      // Check for uniqueness and append suffix if needed
+      let slug = baseSlug;
+      let counter = 1;
+
+      // Use the model to check for existing slugs
+      // Note: 'this.constructor' refers to the Model
+      const Model = (this.constructor as any);
+
+      // Loop until we find a unique slug
+      // We need to exclude the current document if it's an update
+      while (true) {
+        const existing = await Model.findOne({
+          slug,
+          _id: { $ne: doc._id }
+        });
+
+        if (!existing) {
+          break; // Unique slug found
+        }
+
+        slug = `${baseSlug}-${counter}`;
+        counter++;
+      }
+
+      doc.slug = slug;
     }
   }
   next();
 });
 
 // Virtual for URL
-categorySchema.virtual('url').get(function() {
+categorySchema.virtual('url').get(function () {
   const doc = this as ICategory;
   return `/categories/${doc.slug}`;
 });

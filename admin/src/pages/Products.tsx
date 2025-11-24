@@ -23,7 +23,7 @@ export default function Products() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+
   // Pagination
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
@@ -35,7 +35,7 @@ export default function Products() {
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [selectedBrand, setSelectedBrand] = useState('');
   const [featuredFilter, setFeaturedFilter] = useState<boolean | null>(null);
-  
+
   // Dropdown data
   const [categories, setCategories] = useState<Category[]>([]);
   const [brands, setBrands] = useState<string[]>([]);
@@ -74,7 +74,7 @@ export default function Products() {
     try {
       setLoading(true);
       setError(null);
-      
+
       const params: ListProductsParams = {
         page,
         limit,
@@ -86,8 +86,8 @@ export default function Products() {
 
       const response = await listProducts(params);
       setProducts(response.products);
-      setTotal(response.pagination.total);
-      setTotalPages(response.pagination.pages);
+      setTotal(response.total);
+      setTotalPages(response.totalPages);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to load products';
       setError(errorMessage);
@@ -190,11 +190,10 @@ export default function Products() {
           {/* Filter Toggle */}
           <button
             onClick={() => setShowFilters(!showFilters)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors ${
-              showFilters || hasActiveFilters
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors ${showFilters || hasActiveFilters
                 ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
                 : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
-            }`}
+              }`}
           >
             <FiFilter className="text-lg" />
             <span>Filters</span>
@@ -388,9 +387,8 @@ export default function Products() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span
-                          className={`text-sm font-medium ${
-                            product.stock < 10 ? 'text-red-600' : product.stock < 50 ? 'text-orange-600' : 'text-green-600'
-                          }`}
+                          className={`text-sm font-medium ${product.stock < 10 ? 'text-red-600' : product.stock < 50 ? 'text-orange-600' : 'text-green-600'
+                            }`}
                         >
                           {product.stock}
                         </span>
@@ -398,11 +396,10 @@ export default function Products() {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <span
-                            className={`px-2 py-1 text-xs font-medium rounded-full ${
-                              product.isActive
+                            className={`px-2 py-1 text-xs font-medium rounded-full ${product.isActive
                                 ? 'bg-green-100 text-green-800'
                                 : 'bg-red-100 text-red-800'
-                            }`}
+                              }`}
                           >
                             {product.isActive ? 'Active' : 'Inactive'}
                           </span>
@@ -476,11 +473,10 @@ export default function Products() {
                         <button
                           key={pageNum}
                           onClick={() => setPage(pageNum)}
-                          className={`px-3 py-1 text-sm rounded-lg transition-colors ${
-                            page === pageNum
+                          className={`px-3 py-1 text-sm rounded-lg transition-colors ${page === pageNum
                               ? 'bg-indigo-600 text-white'
                               : 'text-slate-700 hover:bg-slate-100'
-                          }`}
+                            }`}
                         >
                           {pageNum}
                         </button>

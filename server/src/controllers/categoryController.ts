@@ -19,7 +19,7 @@ export const createCategory = asyncHandler(async (req: Request, res: Response) =
   };
 
   const category = await categoryService.createCategory(categoryData);
-  res.status(201).json({ success: true,  category });
+  res.status(201).json({ success: true, category });
 });
 
 export const listCategories = asyncHandler(async (req: Request, res: Response) => {
@@ -32,7 +32,7 @@ export const listCategories = asyncHandler(async (req: Request, res: Response) =
 
 export const getCategory = asyncHandler(async (req: Request, res: Response) => {
   const category = await categoryService.getCategoryBySlug(req.params.slug);
-  res.json({ success: true,  category });
+  res.json({ success: true, category });
 });
 
 export const updateCategory = asyncHandler(async (req: Request, res: Response) => {
@@ -45,10 +45,15 @@ export const updateCategory = asyncHandler(async (req: Request, res: Response) =
 
   const updateData = { ...req.body, image: imageUrl };
   const category = await categoryService.updateCategory(req.params.id, updateData);
-  res.json({ success: true,  category });
+  res.json({ success: true, category });
 });
 
 export const deleteCategory = asyncHandler(async (req: Request, res: Response) => {
   await categoryService.deleteCategory(req.params.id);
   res.status(204).send();
+});
+
+export const getCategoryHierarchy = asyncHandler(async (req: Request, res: Response) => {
+  const categories = await categoryService.getCategoryHierarchy();
+  res.json({ success: true, categories });
 });

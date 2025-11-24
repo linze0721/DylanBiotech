@@ -1,6 +1,5 @@
-export { default as CategoryCard } from './CategoryCard'
-export { default as CategoryList } from './CategoryList'
-export { default as CategoryDetail } from './CategoryDetail'
-export { default as CategoryForm } from './CategoryForm'
-export { default as CategoryManagement } from './CategoryManagement'
-export { default as FeaturedCategories } from './FeaturedCategories'
+// Category Components - Barrel Export
+export { CategoryBar } from './CategoryBar';
+export { CategoryItem } from './CategoryItem';
+export { CategoryDropdown } from './CategoryDropdown';
+export { CategorySkeleton } from './CategorySkeleton';

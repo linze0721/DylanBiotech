@@ -40,7 +40,7 @@ export async function listTagCategories(options?: ListTagCategoriesOptions): Pro
 
   const queryString = queryParams.toString();
   const endpoint = `/tag-categories${queryString ? `?${queryString}` : ''}`;
-  
+
   const response = await apiFetch<ApiResponse<TagCategory>>(endpoint);
 
   if (!response.success || !response.tags) {
@@ -84,6 +84,7 @@ export async function getTagCategoryById(id: string): Promise<TagCategory | null
  */
 export interface CreateTagCategoryData {
   name: string;
+  slug: string;
   description?: string;
   color?: string;
   icon?: string;
@@ -141,6 +142,7 @@ export async function createTagCategory(data: CreateTagCategoryData): Promise<Ta
  */
 export interface UpdateTagCategoryData {
   name?: string;
+  slug?: string;
   description?: string;
   color?: string;
   icon?: string;

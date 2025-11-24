@@ -17,6 +17,7 @@ const router = Router();
 
 // Public
 router.get('/', validate(listCategoriesSchema), ctrl.listCategories);
+router.get('/hierarchy', ctrl.getCategoryHierarchy);
 router.get('/:slug', validate(getCategorySchema), ctrl.getCategory);
 
 // Admin routes with permission checks

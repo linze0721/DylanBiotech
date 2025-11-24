@@ -1,4 +1,4 @@
-// src/server.ts (or index.ts)
+// src/index.ts
 import dotenv from 'dotenv';
 dotenv.config();
 import express from 'express';
@@ -13,6 +13,8 @@ import cookieParser from "cookie-parser";
 // ✅ Initialize Firebase Admin FIRST
 import './firebase-admin'; // 👈 SIDE EFFECT — initializes admin
 
+
+
 // Local modules
 import connectDB from './config/db';
 import { connectRedis } from './redis';
@@ -25,7 +27,8 @@ import categoryRoutes from './routes/categoryRoutes';
 import adminRoutes from './routes/adminRoutes';
 import tagCategoryRoutes from './routes/tagCategoryRoutes';
 
-
+// Health
+import healthRoutes from "./routes/healthRoutes"
 
 // Connect to databases
 connectDB();
@@ -70,6 +73,7 @@ app.use(
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // Routes
+app.use("/api/health",healthRoutes)
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/products', productRoutes);

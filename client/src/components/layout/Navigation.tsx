@@ -1,20 +1,24 @@
-"use client"
+"use client";
 
-import type React from "react"
-import { useState, useEffect } from "react"
-import { Link, useLocation, useNavigate } from "react-router-dom"
-import { useAuth } from "../../context/AuthContext"
+import type React from "react";
+import { useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import { useCart } from "../../context/CartContext";
+import { useWishlist } from "../../context/WishlistContext";
+import { SearchBar } from "../common/SearchBar";
 import {
   Menu as MenuIcon,
   Person,
   ShoppingCart,
+  FavoriteBorder,
   Favorite,
   Settings,
   Logout as LogoutIcon,
   Close as CloseIcon,
   ChevronRight,
   AdminPanelSettings,
-} from "@mui/icons-material"
+} from "@mui/icons-material";
 import {
   Box,
   Drawer,
@@ -28,54 +32,81 @@ import {
   Fade,
   Slide,
   Chip,
-} from "@mui/material"
+} from "@mui/material";
 
 const Navigation: React.FC = () => {
-  const { user, logout } = useAuth()
-  const location = useLocation()
-  const navigate = useNavigate()
-  const [profileDrawerOpen, setProfileDrawerOpen] = useState(false)
+  const { user, logout } = useAuth();
+  const { itemCount: cartCount } = useCart();
+  const { itemCount: wishlistCount } = useWishlist();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [profileDrawerOpen, setProfileDrawerOpen] = useState(false);
 
-  const isAuthPage = location.pathname === "/login" || location.pathname === "/register"
+  const isAuthPage =
+    location.pathname === "/login" || location.pathname === "/register";
 
   // Close drawer when route changes
   useEffect(() => {
-    setProfileDrawerOpen(false)
-  }, [location.pathname])
+    setProfileDrawerOpen(false);
+  }, [location.pathname]);
 
   // Check if a link is active
-  const isActive = (path: string) => location.pathname === path
+  const isActive = (path: string) => location.pathname === path;
 
   // Navigation items
   const navItems = [
     { name: "Products", path: "/" },
-    ...(user?.role === "admin" ? [{ name: "Categories", path: "/categories" }] : []),
-  ]
+    ...(user?.role === "admin"
+      ? [{ name: "Categories", path: "/categories" }]
+      : []),
+  ];
 
   const userItems = user
     ? [
-        { name: "Profile", path: "/profile?tab=profile", icon: <Person /> },
-        { name: "My Orders", path: "/profile?tab=orders", icon: <ShoppingCart /> },
-        { name: "Favorites", path: "/profile?tab=favorites", icon: <Favorite /> },
-        { name: "Settings", path: "/profile?tab=settings", icon: <Settings /> },
-        ...(user.role === "admin" ? [{ name: "Admin Panel", path: "/admin", icon: <AdminPanelSettings /> }] : []),
-      ]
-    : []
+      { name: "Profile", path: "/profile?tab=profile", icon: <Person /> },
+      {
+        name: "My Orders",
+        path: "/profile?tab=orders",
+        icon: <ShoppingCart />,
+      },
+      {
+        name: "Favorites",
+        path: "/profile?tab=favorites",
+        icon: <Favorite />,
+      },
+      { name: "Settings", path: "/profile?tab=settings", icon: <Settings /> },
+      ...(user.role === "admin"
+        ? [
+          {
+            name: "Admin Panel",
+            path: "/admin",
+            icon: <AdminPanelSettings />,
+          },
+        ]
+        : []),
+    ]
+    : [];
 
   // Handle tab navigation with URL parameters
   const handleTabClick = (path: string) => {
-    navigate(path)
-    setProfileDrawerOpen(false)
-  }
+    navigate(path);
+    setProfileDrawerOpen(false);
+  };
 
   // Handle logout from profile drawer
   const handleLogout = () => {
-    setProfileDrawerOpen(false)
+    setProfileDrawerOpen(false);
     if (window.confirm("Are you sure you want to log out?")) {
       logout();
-      navigate("/")
+      navigate("/");
     }
-  }
+  };
+
+  const handleSearch = (query: string) => {
+    if (query.trim()) {
+      navigate(`/search?q=${encodeURIComponent(query)}`);
+    }
+  };
 
   const renderProfileDrawer = () => (
     <Drawer
@@ -95,7 +126,15 @@ const Navigation: React.FC = () => {
       transitionDuration={400}
     >
       {user && (
-        <Box sx={{ width: "100%", height: "100%", position: "relative", display: "flex", flexDirection: "column" }}>
+        <Box
+          sx={{
+            width: "100%",
+            height: "100%",
+            position: "relative",
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
           {/* Close button */}
           <IconButton
             onClick={() => setProfileDrawerOpen(false)}
@@ -122,17 +161,19 @@ const Navigation: React.FC = () => {
               sx={{
                 p: 4,
                 pb: 3,
-                background: "linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(236, 72, 153, 0.1) 100%)",
+                background:
+                  "linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(236, 72, 153, 0.1) 100%)",
                 backdropFilter: "blur(10px)",
                 borderBottom: "1px solid rgba(139, 92, 246, 0.2)",
               }}
             >
-              <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
+              <Box
+                sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}
+              >
                 <Avatar
-                  src={
-                    
-                    `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=8b5cf6&color=ffffff&bold=true`
-                  }
+                  src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
+                    user.name
+                  )}&background=8b5cf6&color=ffffff&bold=true`}
                   sx={{
                     width: 80,
                     height: 80,
@@ -145,7 +186,11 @@ const Navigation: React.FC = () => {
                   }}
                 />
                 <Box sx={{ flex: 1 }}>
-                  <Typography variant="h5" fontWeight="bold" sx={{ color: "white", mb: 0.5, lineHeight: 1.2 }}>
+                  <Typography
+                    variant="h5"
+                    fontWeight="bold"
+                    sx={{ color: "white", mb: 0.5, lineHeight: 1.2 }}
+                  >
                     {user.name}
                   </Typography>
                   {user.role === "admin" && (
@@ -199,9 +244,15 @@ const Navigation: React.FC = () => {
             </Typography>
             <List sx={{ px: 2, pt: 1 }}>
               {userItems.map((item, index) => {
-                const isCurrentPath = location.pathname + location.search === item.path
+                const isCurrentPath =
+                  location.pathname + location.search === item.path;
                 return (
-                  <Slide key={item.path} direction="left" in={profileDrawerOpen} timeout={400 + index * 100}>
+                  <Slide
+                    key={item.path}
+                    direction="left"
+                    in={profileDrawerOpen}
+                    timeout={400 + index * 100}
+                  >
                     <ListItemButton
                       onClick={() => handleTabClick(item.path)}
                       sx={{
@@ -209,7 +260,9 @@ const Navigation: React.FC = () => {
                         py: 1.75,
                         mb: 1.5,
                         borderRadius: "14px",
-                        backgroundColor: isCurrentPath ? "rgba(139, 92, 246, 0.25)" : "rgba(255, 255, 255, 0.05)",
+                        backgroundColor: isCurrentPath
+                          ? "rgba(139, 92, 246, 0.25)"
+                          : "rgba(255, 255, 255, 0.05)",
                         backdropFilter: "blur(10px)",
                         color: "white",
                         border: isCurrentPath
@@ -247,7 +300,9 @@ const Navigation: React.FC = () => {
                           minWidth: 44,
                           "& .MuiSvgIcon-root": {
                             fontSize: "1.4rem",
-                            filter: isCurrentPath ? "drop-shadow(0 2px 4px rgba(139, 92, 246, 0.5))" : "none",
+                            filter: isCurrentPath
+                              ? "drop-shadow(0 2px 4px rgba(139, 92, 246, 0.5))"
+                              : "none",
                           },
                         }}
                       >
@@ -269,7 +324,7 @@ const Navigation: React.FC = () => {
                       />
                     </ListItemButton>
                   </Slide>
-                )
+                );
               })}
             </List>
           </Box>
@@ -318,20 +373,22 @@ const Navigation: React.FC = () => {
         </Box>
       )}
     </Drawer>
-  )
+  );
 
   if (isAuthPage) {
-    return null
+    return null;
   }
 
   return (
     <>
-      <nav className="fixed top-0 left-0 right-0 z-100 px-2 pt-2">
-        <div className="max-w-10xl mx-auto">
-          <div className="bg-white/80 backdrop-blur-xl border border-gray-200/50 rounded-2xl shadow-lg shadow-gray-900/5 transition-all duration-300 hover:shadow-xl">
+      <nav className="fixed top-0 left-0 right-0 z-[100] px-2 pt-2">
+        <div className="max-w-8xl mx-auto">
+          {" "}
+          {/* Fixed: max-w-10xl → max-w-7xl (standard) */}
+          <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border border-gray-200/50 dark:border-gray-700/50 rounded-2xl shadow-lg shadow-gray-900/5 transition-all duration-300 hover:shadow-xl">
             <div className="px-4 sm:px-6 lg:px-8">
               <div className="flex justify-between h-16 items-center">
-                {/* Logo with enhanced animation */}
+                {/* Logo */}
                 <div className="flex-shrink-0">
                   <Link
                     to="/"
@@ -340,64 +397,112 @@ const Navigation: React.FC = () => {
                       hover:scale-105 active:scale-95 relative group"
                   >
                     DylanBiotech
-                    {/* Animated underline */}
-                    <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-indigo-600 to-purple-600 
-                      group-hover:w-full transition-all duration-500 ease-out"></span>
+                    <span
+                      className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-indigo-600 to-purple-600 
+                      group-hover:w-full transition-all duration-500 ease-out"
+                    ></span>
                   </Link>
                 </div>
 
-                {/* Desktop Menu with enhanced animations */}
-                <div className="hidden md:flex items-center gap-2">
+                {/* Desktop: Search + Nav */}
+                <div className="hidden md:flex items-center gap-3">
+                  {/* ✅ SearchBar — Desktop */}
+                  <SearchBar
+                    onSearch={handleSearch}
+                    placeholder="Search products, categories..."
+                    className="w-80"
+                  />
+
                   {navItems.map((item) => (
                     <Link
                       key={item.path}
                       to={item.path}
                       className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 
-                        hover:scale-105 active:scale-95 relative overflow-hidden group ${
-                        isActive(item.path)
+                        hover:scale-105 active:scale-95 relative overflow-hidden group ${isActive(item.path)
                           ? "text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 shadow-lg shadow-purple-500/40 hover:shadow-xl hover:shadow-purple-500/50"
-                          : "text-gray-700 hover:text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 hover:shadow-md"
-                      }`}
+                          : "text-gray-700 dark:text-gray-300 hover:text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 dark:hover:from-purple-900/20 dark:hover:to-pink-900/20 hover:shadow-md"
+                        }`}
                     >
                       {item.name}
-                      {/* Animated background for non-active items */}
                       {!isActive(item.path) && (
-                        <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-purple-500/10 to-pink-500/10 
-                          opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"></span>
+                        <span
+                          className="absolute inset-0 w-full h-full bg-gradient-to-r from-purple-500/10 to-pink-500/10 
+                          opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"
+                        ></span>
                       )}
                     </Link>
                   ))}
 
                   {user ? (
-                    <div className="flex items-center gap-3 ml-4 pl-4 border-l border-gray-200">
-                      <span className="text-sm font-medium bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent hidden lg:inline px-2
-                        animate-pulse">
+                    <div className="flex items-center gap-3 ml-4 pl-4 border-l border-gray-200 dark:border-gray-700">
+                      {/* Cart Icon */}
+                      <Link
+                        to="/cart"
+                        className="relative p-2.5 rounded-xl text-gray-700 dark:text-gray-300 hover:text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 dark:hover:from-purple-900/20 dark:hover:to-pink-900/20 
+                          transition-all duration-300 hover:scale-110 active:scale-95 hover:shadow-md group"
+                      >
+                        <ShoppingCart />
+                        {cartCount > 0 && (
+                          <span className="absolute -top-1 -right-1 bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-lg animate-pulse">
+                            {cartCount > 99 ? '99+' : cartCount}
+                          </span>
+                        )}
+                        <span
+                          className="absolute inset-0 w-full h-full rounded-xl bg-purple-500/10 
+                          opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                        ></span>
+                      </Link>
+
+                      {/* Wishlist Icon */}
+                      <Link
+                        to="/wishlist"
+                        className="relative p-2.5 rounded-xl text-gray-700 dark:text-gray-300 hover:text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 dark:hover:from-purple-900/20 dark:hover:to-pink-900/20 
+                          transition-all duration-300 hover:scale-110 active:scale-95 hover:shadow-md group"
+                      >
+                        {wishlistCount > 0 ? <Favorite className="text-pink-500" /> : <FavoriteBorder />}
+                        {wishlistCount > 0 && (
+                          <span className="absolute -top-1 -right-1 bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-lg">
+                            {wishlistCount > 99 ? '99+' : wishlistCount}
+                          </span>
+                        )}
+                        <span
+                          className="absolute inset-0 w-full h-full rounded-xl bg-purple-500/10 
+                          opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                        ></span>
+                      </Link>
+
+                      <span
+                        className="text-sm font-medium bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent hidden lg:inline px-2
+                        animate-pulse"
+                      >
                         Hi, {user?.name?.split(" ")[0]}
                       </span>
 
-                      {/* Profile burger menu with modern styling */}
                       <button
                         onClick={() => setProfileDrawerOpen(true)}
-                        className="p-2.5 rounded-xl text-gray-700 hover:text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 
+                        className="p-2.5 rounded-xl text-gray-700 dark:text-gray-300 hover:text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 dark:hover:from-purple-900/20 dark:hover:to-pink-900/20 
                           transition-all duration-300 hover:scale-110 active:scale-95 hover:shadow-md relative group"
                       >
                         <MenuIcon />
-                        {/* Ripple effect on hover */}
-                        <span className="absolute inset-0 w-full h-full rounded-xl bg-purple-500/10 
-                          opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
+                        <span
+                          className="absolute inset-0 w-full h-full rounded-xl bg-purple-500/10 
+                          opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                        ></span>
                       </button>
                     </div>
                   ) : (
                     <div className="flex items-center gap-3 ml-4">
                       <Link
                         to="/login"
-                        className="px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-700 
-                          hover:text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 
+                        className="px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 
+                          hover:text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 dark:hover:from-purple-900/20 dark:hover:to-pink-900/20 
                           transition-all duration-300 hover:scale-105 active:scale-95 hover:shadow-md relative group"
                       >
                         Login
-                        <span className="absolute inset-0 w-full h-full bg-purple-500/10 
-                          opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"></span>
+                        <span
+                          className="absolute inset-0 w-full h-full bg-purple-500/10 
+                          opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"
+                        ></span>
                       </Link>
                       <Link
                         to="/register"
@@ -409,36 +514,47 @@ const Navigation: React.FC = () => {
                           active:scale-95 active:translate-y-0 relative group"
                       >
                         Register
-                        {/* Animated border */}
-                        <span className="absolute -inset-0.5 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 
-                          rounded-xl opacity-0 group-hover:opacity-10 transition-opacity duration-300 blur-sm"></span>
+                        <span
+                          className="absolute -inset-0.5 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 
+                          rounded-xl opacity-0 group-hover:opacity-10 transition-opacity duration-300 blur-sm"
+                        ></span>
                       </Link>
                     </div>
                   )}
                 </div>
 
-                {/* Mobile menu with enhanced button */}
+                {/* Mobile: Search + Menu/Login */}
                 <div className="md:hidden flex items-center gap-2">
+                  {/* ✅ Compact SearchBar — Mobile */}
+                  <SearchBar
+                    onSearch={handleSearch}
+                    placeholder="Search..."
+                    className="w-32"
+                  />
                   {user ? (
                     <button
                       onClick={() => setProfileDrawerOpen(true)}
-                      className="p-2.5 rounded-xl text-gray-700 hover:text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 
+                      className="p-2.5 rounded-xl text-gray-700 dark:text-gray-300 hover:text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 dark:hover:from-purple-900/20 dark:hover:to-pink-900/20 
                         transition-all duration-300 hover:scale-110 active:scale-95 relative group"
                     >
                       <MenuIcon />
-                      <span className="absolute inset-0 w-full h-full bg-purple-500/10 
-                        opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"></span>
+                      <span
+                        className="absolute inset-0 w-full h-full bg-purple-500/10 
+                        opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"
+                      ></span>
                     </button>
                   ) : (
                     <Link
                       to="/login"
-                      className="px-4 py-2 rounded-xl text-sm font-semibold text-gray-700 
-                        hover:text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 
+                      className="px-4 py-2 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 
+                        hover:text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 dark:hover:from-purple-900/20 dark:hover:to-pink-900/20 
                         transition-all duration-300 hover:scale-105 active:scale-95 relative group"
                     >
                       Login
-                      <span className="absolute inset-0 w-full h-full bg-purple-500/10 
-                        opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"></span>
+                      <span
+                        className="absolute inset-0 w-full h-full bg-purple-500/10 
+                        opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"
+                      ></span>
                     </Link>
                   )}
                 </div>
@@ -448,10 +564,10 @@ const Navigation: React.FC = () => {
         </div>
       </nav>
 
-      {/* Profile Drawer with modern design */}
+      {/* Profile Drawer */}
       {renderProfileDrawer()}
     </>
-  )
-}
+  );
+};
 
-export default Navigation
+export default Navigation;

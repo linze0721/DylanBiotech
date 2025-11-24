@@ -45,6 +45,20 @@ export const listProducts = async (
     delete filters.category;
   }
 
+  // Tag category filter by name (e.g., "Crazy Deals")
+  if (filters.tagCategory) {
+    const TagCategoryModel = require('../models/TagCategory').default;
+    const tagCat = await TagCategoryModel.findOne({ name: filters.tagCategory });
+    if (tagCat) {
+      // Check if tagCategories array contains this tag's ID
+      query.tagCategories = { $in: [tagCat._id] };
+    } else {
+      // If tag doesn't exist, return no products
+      query._id = { $in: [] }; // This will match no documents
+    }
+    delete filters.tagCategory;
+  }
+
   // Search functionality - combine with category if both exist
   if (filters.search) {
     const searchConditions = [

@@ -121,8 +121,15 @@ export default function Categories() {
 
   function getParentName(category: Category): string {
     if (category.isMain) return '-';
-    // Parent info might be populated, check both possible fields
-    const parentId = category.parent || category.parentCategory;
+
+    // Check if parent is populated object
+    if (category.parent && typeof category.parent === 'object') {
+      return (category.parent as any).name;
+    }
+
+    // Fallback for when parent is just an ID or parentCategory
+    const parentId = typeof category.parent === 'string' ? category.parent : category.parentCategory;
+
     if (!parentId) return '-';
     const parent = categories.find((c) => c._id === parentId);
     return parent?.name || '-';
@@ -311,11 +318,10 @@ export default function Categories() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${
-                          category.isMain
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${category.isMain
                             ? 'bg-indigo-100 text-indigo-800'
                             : 'bg-purple-100 text-purple-800'
-                        }`}
+                          }`}
                       >
                         {category.isMain ? (
                           <>
@@ -337,11 +343,10 @@ export default function Categories() {
                       <button
                         onClick={() => handleToggleActive(category)}
                         disabled={updatingId === category._id}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
-                          category.isActive
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${category.isActive
                             ? 'bg-green-100 text-green-800 hover:bg-green-200'
                             : 'bg-red-100 text-red-800 hover:bg-red-200'
-                        } disabled:opacity-50`}
+                          } disabled:opacity-50`}
                       >
                         {updatingId === category._id ? (
                           <>

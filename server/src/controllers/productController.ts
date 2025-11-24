@@ -25,6 +25,16 @@ export const createProduct = asyncHandler(async (req: Request, res: Response) =>
   const files = req.files as { [fieldname: string]: Express.Multer.File[] };
   const productData = { ...req.body };
 
+  // Parse tagCategories if it's a JSON string
+  if (typeof productData.tagCategories === 'string') {
+    try {
+      productData.tagCategories = JSON.parse(productData.tagCategories);
+    } catch (error) {
+      console.error('Failed to parse tagCategories:', error);
+      productData.tagCategories = [];
+    }
+  }
+
   // Upload main image if provided
   if (files?.image && files.image[0]) {
     const result = await uploadToCloudinary(files.image[0].buffer, 'products');
@@ -33,7 +43,7 @@ export const createProduct = asyncHandler(async (req: Request, res: Response) =>
 
   // Handle additional images - files take priority, then URLs
   const imageUrls: string[] = [];
-  
+
   // Upload image files if provided
   if (files?.images && files.images.length > 0) {
     const uploadedImages = await uploadFilesToCloudinary(files.images, 'products');
@@ -50,10 +60,8 @@ export const createProduct = asyncHandler(async (req: Request, res: Response) =>
         imageUrls.push(urlImages);
       }
     } catch {
-      // If not JSON, treat as single URL
-      if (req.body.images.trim()) {
-        imageUrls.push(req.body.images);
-      }
+      // Single URL provided
+      imageUrls.push(req.body.images);
     }
   }
 
@@ -67,8 +75,8 @@ export const createProduct = asyncHandler(async (req: Request, res: Response) =>
 
 // 🌐 LIST Products (Public/Admin)
 export const listProducts = asyncHandler(async (req: Request, res: Response) => {
-  const { page = 1, limit = 10, category, brand, featured, search, ...rest } = req.query;
-  
+  const { page = 1, limit = 10, category, brand, featured, search, tagCategory, ...rest } = req.query;
+
   // Check if user is admin (from auth middleware)
   const isAdmin = (req as any).user?.role === 'admin';
 
@@ -78,6 +86,7 @@ export const listProducts = asyncHandler(async (req: Request, res: Response) => 
     ...(featured !== undefined && { featured: featured === 'true' }),
     ...(search && { search: search as string }),
     category: category as string | undefined,
+    tagCategory: tagCategory as string | undefined,
   };
 
   const result = await productService.listProducts(
@@ -93,13 +102,23 @@ export const listProducts = asyncHandler(async (req: Request, res: Response) => 
 // 🌐 GET Single Product (Public)
 export const getProduct = asyncHandler(async (req: Request, res: Response) => {
   const product = await productService.getProductById(req.params.id);
-  res.json({ success: true,  product });
+  res.json({ success: true, product });
 });
 
 // 🔐 UPDATE Product (Admin only)
 export const updateProduct = asyncHandler(async (req: Request, res: Response) => {
   const files = req.files as { [fieldname: string]: Express.Multer.File[] };
   const productData = { ...req.body };
+
+  // Parse tagCategories if it's a JSON string
+  if (typeof productData.tagCategories === 'string') {
+    try {
+      productData.tagCategories = JSON.parse(productData.tagCategories);
+    } catch (error) {
+      console.error('Failed to parse tagCategories:', error);
+      productData.tagCategories = [];
+    }
+  }
 
   // Upload main image if provided
   if (files?.image && files.image[0]) {

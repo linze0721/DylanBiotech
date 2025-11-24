@@ -85,7 +85,10 @@ export default function AddCategory() {
           description: category.description || '',
           image: category.image || '',
           isMain: category.isMain,
-          parent: category.parent || category.parentCategory,
+          parent:
+            typeof category.parent === 'object' && category.parent !== null
+              ? (category.parent as any)._id
+              : category.parent || category.parentCategory,
           isActive: category.isActive,
         });
       } catch (err) {
@@ -125,10 +128,10 @@ export default function AddCategory() {
         type === 'checkbox'
           ? checked
           : type === 'number'
-          ? parseFloat(value) || 0
-          : name === 'parent' && value === ''
-          ? undefined
-          : value,
+            ? parseFloat(value) || 0
+            : name === 'parent' && value === ''
+              ? undefined
+              : value,
     }));
 
     // Clear error for this field
@@ -211,11 +214,7 @@ export default function AddCategory() {
       newErrors.name = 'Category name cannot exceed 100 characters';
     }
 
-    if (!formData.description.trim()) {
-      newErrors.description = 'Description is required';
-    } else if (formData.description.trim().length < 10) {
-      newErrors.description = 'Description must be at least 10 characters';
-    } else if (formData.description.trim().length > 500) {
+    if (formData.description.trim().length > 0 && formData.description.trim().length > 500) {
       newErrors.description = 'Description cannot exceed 500 characters';
     }
 
@@ -379,9 +378,8 @@ export default function AddCategory() {
               name="name"
               value={formData.name}
               onChange={handleChange}
-              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${
-                errors.name ? 'border-red-300' : 'border-slate-300'
-              }`}
+              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${errors.name ? 'border-red-300' : 'border-slate-300'
+                }`}
               placeholder="e.g., Perfumes, Deodorants"
               maxLength={100}
             />
@@ -392,7 +390,7 @@ export default function AddCategory() {
           {/* Description */}
           <div>
             <label htmlFor="description" className="block text-sm font-medium text-slate-700 mb-2">
-              Description <span className="text-red-500">*</span>
+              Description <span className="text-slate-400 font-normal">(Optional)</span>
             </label>
             <textarea
               id="description"
@@ -400,9 +398,8 @@ export default function AddCategory() {
               value={formData.description}
               onChange={handleChange}
               rows={4}
-              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${
-                errors.description ? 'border-red-300' : 'border-slate-300'
-              }`}
+              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${errors.description ? 'border-red-300' : 'border-slate-300'
+                }`}
               placeholder="Describe this category..."
               maxLength={500}
             />
@@ -417,37 +414,82 @@ export default function AddCategory() {
         <div className="space-y-4">
           <h2 className="text-xl font-semibold text-slate-900">Category Type</h2>
 
-          {/* Is Main Category */}
-          <div className="flex items-center gap-3">
-            <input
-              type="checkbox"
-              id="isMain"
-              name="isMain"
-              checked={formData.isMain}
-              onChange={handleChange}
-              className="w-5 h-5 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"
-            />
-            <label htmlFor="isMain" className="text-sm font-medium text-slate-700">
-              This is a main category (e.g., Male, Female, Unisex)
-            </label>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Main Category Option */}
+            <div
+              onClick={() => {
+                setFormData((prev) => ({ ...prev, isMain: true, parent: undefined }));
+                if (errors.parent) {
+                  setErrors((prev) => {
+                    const newErrors = { ...prev };
+                    delete newErrors.parent;
+                    return newErrors;
+                  });
+                }
+              }}
+              className={`cursor-pointer relative flex items-start p-4 rounded-xl border-2 transition-all ${formData.isMain
+                ? 'border-indigo-600 bg-indigo-50/50'
+                : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                }`}
+            >
+              <div className="flex items-center h-5">
+                <input
+                  type="radio"
+                  name="categoryType"
+                  checked={formData.isMain}
+                  onChange={() => { }} // Handled by div click
+                  className="h-4 w-4 text-indigo-600 border-slate-300 focus:ring-indigo-500"
+                />
+              </div>
+              <div className="ml-3">
+                <label className="font-medium text-slate-900 cursor-pointer">Main Category</label>
+                <p className="text-sm text-slate-500 mt-1">
+                  Top-level category (e.g., Men, Women, Kids). Does not have a parent.
+                </p>
+              </div>
+            </div>
+
+            {/* Sub Category Option */}
+            <div
+              onClick={() => setFormData((prev) => ({ ...prev, isMain: false }))}
+              className={`cursor-pointer relative flex items-start p-4 rounded-xl border-2 transition-all ${!formData.isMain
+                ? 'border-indigo-600 bg-indigo-50/50'
+                : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                }`}
+            >
+              <div className="flex items-center h-5">
+                <input
+                  type="radio"
+                  name="categoryType"
+                  checked={!formData.isMain}
+                  onChange={() => { }} // Handled by div click
+                  className="h-4 w-4 text-indigo-600 border-slate-300 focus:ring-indigo-500"
+                />
+              </div>
+              <div className="ml-3">
+                <label className="font-medium text-slate-900 cursor-pointer">Sub Category</label>
+                <p className="text-sm text-slate-500 mt-1">
+                  Belongs to a main category (e.g., Shirts, Shoes). Requires a parent.
+                </p>
+              </div>
+            </div>
           </div>
 
           {/* Parent Category (only if not main) */}
           {!formData.isMain && (
-            <div>
+            <div className="animate-in slide-in-from-top-2 fade-in duration-200">
               <label htmlFor="parent" className="block text-sm font-medium text-slate-700 mb-2">
-                Parent Category <span className="text-red-500">*</span>
+                Select Parent Category <span className="text-red-500">*</span>
               </label>
               <select
                 id="parent"
                 name="parent"
                 value={formData.parent || ''}
                 onChange={handleChange}
-                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${
-                  errors.parent ? 'border-red-300' : 'border-slate-300'
-                }`}
+                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${errors.parent ? 'border-red-300' : 'border-slate-300'
+                  }`}
               >
-                <option value="">Select a parent category</option>
+                <option value="">-- Select Parent --</option>
                 {mainCategories.map((cat) => (
                   <option key={cat._id} value={cat._id}>
                     {cat.name}
@@ -456,9 +498,10 @@ export default function AddCategory() {
               </select>
               {errors.parent && <p className="mt-1 text-sm text-red-600">{errors.parent}</p>}
               {mainCategories.length === 0 && (
-                <p className="mt-1 text-xs text-slate-500">
-                  No main categories available. Please create a main category first.
-                </p>
+                <div className="mt-2 p-3 bg-yellow-50 text-yellow-700 text-sm rounded-lg flex items-center gap-2">
+                  <FiAlertCircle />
+                  No main categories found. Please create a main category first.
+                </div>
               )}
             </div>
           )}
@@ -528,9 +571,8 @@ export default function AddCategory() {
                 name="image"
                 value={formData.image}
                 onChange={(e) => handleImageUrlChange(e.target.value)}
-                className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${
-                  errors.image ? 'border-red-300' : 'border-slate-300'
-                }`}
+                className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${errors.image ? 'border-red-300' : 'border-slate-300'
+                  }`}
                 placeholder="https://example.com/image.jpg"
               />
             </div>

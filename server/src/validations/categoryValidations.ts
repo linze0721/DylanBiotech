@@ -19,10 +19,9 @@ const categoryNameSchema = z
 // Category description validation
 const categoryDescriptionSchema = z
   .string()
-  .min(10, 'Description must be at least 10 characters')
   .max(500, 'Description cannot exceed 500 characters')
   .trim()
-  .refine((desc) => desc.length >= 10, 'Description is too short');
+  .optional();
 
 // Image URL validation
 const imageUrlSchema = z

@@ -2,7 +2,7 @@
 import Category, { ICategory } from '../models/CategoryModel';
 import { ApiError } from '../utils/apiError';
 
-export const createCategory = async ( data : Partial<ICategory>): Promise<ICategory> => {
+export const createCategory = async (data: Partial<ICategory>): Promise<ICategory> => {
   // Ensure consistency: if parent is provided, it must be a main category
   if (data.parent) {
     const parentCat = await Category.findById(data.parent);
@@ -69,4 +69,32 @@ export const deleteCategory = async (id: string) => {
   // Optional: check if products exist → soft delete instead
   const category = await Category.findByIdAndDelete(id);
   if (!category) throw new ApiError(404, 'Category not found');
+};
+
+export const getCategoryHierarchy = async () => {
+  // Fetch all active main categories
+  const mainCategories = await Category.find({ isMain: true, isActive: true })
+    .select('_id name slug description image')
+    .sort({ name: 1 })
+    .lean();
+
+  // For each main category, fetch its subcategories
+  const categoryHierarchy = await Promise.all(
+    mainCategories.map(async (category) => {
+      const subcategories = await Category.find({
+        parent: category._id,
+        isActive: true,
+      })
+        .select('_id name slug')
+        .sort({ name: 1 })
+        .lean();
+
+      return {
+        ...category,
+        subcategories,
+      };
+    })
+  );
+
+  return categoryHierarchy;
 };

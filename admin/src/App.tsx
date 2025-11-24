@@ -7,6 +7,7 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Products from './pages/Products';
 import AddProduct from './pages/AddProduct';
+import ViewProduct from './pages/ViewProduct';
 import LowStock from './pages/LowStock';
 import Categories from './pages/Categories';
 import AddCategory from './pages/AddCategory';
@@ -35,6 +36,8 @@ export function App() {
                     {/* Products Routes */}
                     <Route path="products" element={<Products />} />
                     <Route path="products/new" element={<AddProduct />} />
+                    <Route path="products/:id" element={<ViewProduct />} />
+                    <Route path="products/:id/edit" element={<AddProduct />} />
                     <Route path="products/low-stock" element={<LowStock />} />
                     {/* Categories Routes */}
                     <Route path="categories" element={<Categories />} />
