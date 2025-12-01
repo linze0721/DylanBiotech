@@ -45,6 +45,26 @@ const ProductFilters: React.FC<ProductFiltersProps> = ({
         fetchFilterOptions();
     }, []);
 
+    // Auto-expand category if selected
+    useEffect(() => {
+        if (selectedMainCategory) {
+            setExpandedCategory(selectedMainCategory);
+        } else if (selectedSubCategory) {
+            // Find parent of subcategory
+            const subCat = categories.find(c => c._id === selectedSubCategory);
+            if (subCat) {
+                const parentId = typeof subCat.parent === 'object' ? subCat.parent?._id : subCat.parent;
+                if (parentId) {
+                    setExpandedCategory(parentId);
+                    // Also ensure main category is selected if not already
+                    if (!selectedMainCategory) {
+                        onMainCategoryChange(parentId);
+                    }
+                }
+            }
+        }
+    }, [selectedMainCategory, selectedSubCategory, categories]);
+
     const handleTagCategoryToggle = (tagName: string) => {
         if (selectedTagCategories.includes(tagName)) {
             onTagCategoryChange(selectedTagCategories.filter(t => t !== tagName));
@@ -99,20 +119,22 @@ const ProductFilters: React.FC<ProductFiltersProps> = ({
                 </button>
                 {expandedSections.tagCategories && (
                     <div className="space-y-2">
-                        {tagCategories.map((tag) => (
-                            <label
-                                key={tag._id}
-                                className="flex items-start gap-2 cursor-pointer group"
-                            >
-                                <input
-                                    type="checkbox"
-                                    checked={selectedTagCategories.includes(tag.name)}
-                                    onChange={() => handleTagCategoryToggle(tag.name)}
-                                    className="mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                                />
-                                <div className="flex-1">
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-sm text-gray-700 group-hover:text-indigo-600">
+                        {tagCategories.map((tag) => {
+                            const isSelected = selectedTagCategories.includes(tag.name);
+                            return (
+                                <label
+                                    key={tag._id}
+                                    className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-colors ${isSelected ? 'bg-indigo-50' : 'hover:bg-gray-50'
+                                        }`}
+                                >
+                                    <input
+                                        type="checkbox"
+                                        checked={isSelected}
+                                        onChange={() => handleTagCategoryToggle(tag.name)}
+                                        className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                    />
+                                    <div className="flex-1 flex items-center justify-between">
+                                        <span className={`text-sm ${isSelected ? 'text-indigo-700 font-medium' : 'text-gray-700'}`}>
                                             {tag.name}
                                         </span>
                                         {tag.color && (
@@ -122,9 +144,9 @@ const ProductFilters: React.FC<ProductFiltersProps> = ({
                                             />
                                         )}
                                     </div>
-                                </div>
-                            </label>
-                        ))}
+                                </label>
+                            );
+                        })}
                     </div>
                 )}
             </div>

@@ -57,3 +57,19 @@ export const getCategoryHierarchy = asyncHandler(async (req: Request, res: Respo
   const categories = await categoryService.getCategoryHierarchy();
   res.json({ success: true, categories });
 });
+
+export const getCategoryDescendantsCount = asyncHandler(async (req: Request, res: Response) => {
+  const count = await categoryService.getCategoryDescendantsCount(req.params.id);
+  res.json({ success: true, count });
+});
+
+export const getCategoryDescendants = asyncHandler(async (req: Request, res: Response) => {
+  const descendants = await categoryService.getCategoryDescendants(req.params.id);
+  res.json({ success: true, descendants });
+});
+
+export const reorderCategories = asyncHandler(async (req: Request, res: Response) => {
+  const { updates } = req.body; // Array of { id, order }
+  const result = await categoryService.reorderCategories(updates);
+  res.json(result);
+});

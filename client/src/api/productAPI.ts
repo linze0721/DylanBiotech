@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axiosClient from './axiosClient';
 import type { Product, ProductVariant } from '../types/product';
 
 interface ProductsResponse {
@@ -18,20 +18,23 @@ interface VariantsResponse {
   variants: ProductVariant[];
 }
 
-export const getProducts = async (params?: any): Promise<Product[]> => {
+export const getProducts = async (params?: any): Promise<ProductsResponse> => {
   try {
-    const response = await axios.get<ProductsResponse | Product[]>('/api/products', { params });
+    const response = await axiosClient.get<ProductsResponse | Product[]>('/products', { params });
     // Handle both flat array and paginated response
-    return Array.isArray(response.data) ? response.data : response.data.products || [];
+    if (Array.isArray(response.data)) {
+      return { products: response.data };
+    }
+    return response.data;
   } catch (error) {
     console.error('Error fetching products:', error);
-    return []; // Return empty array on error
+    return { products: [] }; // Return empty array on error
   }
 };
 
 export const getProductsByTagCategory = async (tagCategoryName: string): Promise<Product[]> => {
   try {
-    const response = await axios.get<ProductsResponse | Product[]>('/api/products', {
+    const response = await axiosClient.get<ProductsResponse | Product[]>('/products', {
       params: { tagCategory: tagCategoryName }
     });
     return Array.isArray(response.data) ? response.data : response.data.products || [];
@@ -43,7 +46,7 @@ export const getProductsByTagCategory = async (tagCategoryName: string): Promise
 
 export const getProductById = async (id: string): Promise<Product | null> => {
   try {
-    const response = await axios.get<ProductResponse>(`/api/products/${id}`);
+    const response = await axiosClient.get<ProductResponse>(`/products/${id}`);
     return response.data.product || null;
   } catch (error) {
     console.error('Error fetching product:', error);
@@ -53,7 +56,7 @@ export const getProductById = async (id: string): Promise<Product | null> => {
 
 export const getProductVariants = async (productId: string): Promise<ProductVariant[]> => {
   try {
-    const response = await axios.get<VariantsResponse>(`/api/products/${productId}/variants`);
+    const response = await axiosClient.get<VariantsResponse>(`/products/${productId}/variants`);
     return response.data.variants || [];
   } catch (error) {
     console.error('Error fetching product variants:', error);

@@ -17,7 +17,7 @@ import {
   Logout as LogoutIcon,
   Close as CloseIcon,
   ChevronRight,
-  AdminPanelSettings,
+  LocationOn as LocationIcon,
 } from "@mui/icons-material";
 import {
   Box,
@@ -31,7 +31,6 @@ import {
   IconButton,
   Fade,
   Slide,
-  Chip,
 } from "@mui/material";
 
 const Navigation: React.FC = () => {
@@ -41,9 +40,87 @@ const Navigation: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [profileDrawerOpen, setProfileDrawerOpen] = useState(false);
+  const [currentLocation, setCurrentLocation] = useState<string | null>(null);
+  const [loadingLocation, setLoadingLocation] = useState(false);
 
   const isAuthPage =
     location.pathname === "/login" || location.pathname === "/register";
+
+  // Get user's current location on mount
+  useEffect(() => {
+    if (!user?.addresses?.find(a => a.isDefault)) {
+      getCurrentLocation();
+    }
+  }, [user]);
+
+  const getCurrentLocation = async () => {
+    if (loadingLocation) return;
+
+    setLoadingLocation(true);
+
+    const fetchIpLocation = async () => {
+      try {
+        const response = await fetch('https://ipapi.co/json/');
+        if (response.ok) {
+          const data = await response.json();
+          if (data.city) {
+            setCurrentLocation(data.city);
+            return;
+          }
+        }
+        setCurrentLocation('Location unavailable');
+      } catch (error) {
+        console.warn('IP location failed', error);
+        setCurrentLocation('Location unavailable');
+      } finally {
+        setLoadingLocation(false);
+      }
+    };
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const { latitude, longitude } = position.coords;
+          try {
+            // Use reverse geocoding to get city name
+            const response = await fetch(
+              `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
+            );
+            const data = await response.json();
+            const city = data.address?.city || data.address?.town || data.address?.state || 'Current Location';
+            setCurrentLocation(city);
+            setLoadingLocation(false);
+          } catch (error) {
+            console.warn('Reverse geocoding failed, trying IP location', error);
+            fetchIpLocation();
+          }
+        },
+        (error) => {
+          console.warn('Geolocation failed, trying IP location', error);
+          fetchIpLocation();
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
+        }
+      );
+    } else {
+      fetchIpLocation();
+    }
+  };
+
+  const handleLocationClick = () => {
+    if (!user) {
+      // Store redirect intent
+      sessionStorage.setItem('redirectAfterLogin', '/profile?tab=addresses');
+      navigate('/login');
+    } else if (!user.addresses?.find(a => a.isDefault)) {
+      navigate('/profile?tab=addresses');
+    } else {
+      navigate('/profile?tab=addresses');
+    }
+  };
 
   // Close drawer when route changes
   useEffect(() => {
@@ -53,13 +130,8 @@ const Navigation: React.FC = () => {
   // Check if a link is active
   const isActive = (path: string) => location.pathname === path;
 
-  // Navigation items
-  const navItems = [
-    { name: "Products", path: "/" },
-    ...(user?.role === "admin"
-      ? [{ name: "Categories", path: "/categories" }]
-      : []),
-  ];
+  // Navigation items - Removed Products and Categories
+  const navItems: { name: string; path: string }[] = [];
 
   const userItems = user
     ? [
@@ -75,15 +147,6 @@ const Navigation: React.FC = () => {
         icon: <Favorite />,
       },
       { name: "Settings", path: "/profile?tab=settings", icon: <Settings /> },
-      ...(user.role === "admin"
-        ? [
-          {
-            name: "Admin Panel",
-            path: "/admin",
-            icon: <AdminPanelSettings />,
-          },
-        ]
-        : []),
     ]
     : [];
 
@@ -193,21 +256,6 @@ const Navigation: React.FC = () => {
                   >
                     {user.name}
                   </Typography>
-                  {user.role === "admin" && (
-                    <Chip
-                      label="Admin"
-                      size="small"
-                      sx={{
-                        backgroundColor: "rgba(139, 92, 246, 0.3)",
-                        color: "white",
-                        fontWeight: 600,
-                        fontSize: "0.7rem",
-                        height: "20px",
-                        backdropFilter: "blur(10px)",
-                        border: "1px solid rgba(139, 92, 246, 0.5)",
-                      }}
-                    />
-                  )}
                 </Box>
               </Box>
               <Typography
@@ -389,19 +437,39 @@ const Navigation: React.FC = () => {
             <div className="px-4 sm:px-6 lg:px-8">
               <div className="flex justify-between h-16 items-center">
                 {/* Logo */}
-                <div className="flex-shrink-0">
+                <div className="flex-shrink-0 flex items-center gap-4">
                   <Link
                     to="/"
                     className="text-2xl font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent 
                       hover:from-indigo-700 hover:via-purple-700 hover:to-pink-700 transition-all duration-300 
                       hover:scale-105 active:scale-95 relative group"
                   >
-                    DylanBiotech
+                    RogueThread
                     <span
                       className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-indigo-600 to-purple-600 
                       group-hover:w-full transition-all duration-500 ease-out"
                     ></span>
                   </Link>
+
+                  {/* Delivering to section */}
+                  <div className="hidden md:flex flex-col">
+                    <span className="text-xs text-gray-500">Delivering to</span>
+                    <button
+                      onClick={handleLocationClick}
+                      className="flex items-center gap-1 text-sm font-semibold text-gray-900 hover:text-indigo-600 transition-colors group"
+                    >
+                      <LocationIcon style={{ fontSize: 16 }} className="text-indigo-600" />
+                      <span className="max-w-[150px] truncate">
+                        {user?.addresses?.find(a => a.isDefault)
+                          ? `${user.addresses.find(a => a.isDefault)?.city}, ${user.addresses.find(a => a.isDefault)?.zipCode}`
+                          : loadingLocation
+                            ? 'Detecting...'
+                            : currentLocation || 'Select location'
+                        }
+                      </span>
+                      <ChevronRight className="text-gray-400 group-hover:text-indigo-600 transition-colors" style={{ fontSize: 16 }} />
+                    </button>
+                  </div>
                 </div>
 
                 {/* Desktop: Search + Nav */}

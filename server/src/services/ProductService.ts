@@ -3,8 +3,30 @@ import ProductModel, { IProduct } from '../models/ProductModel';
 import ProductVariantModel, { IProductVariant } from '../models/ProductVariant';
 import { ApiError } from '../utils/apiError';
 
+// Helper: Escape regex special characters
+const escapeRegExp = (string: string) => {
+  return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+};
+
 // Create Product
 export const createProduct = async (data: Partial<IProduct>): Promise<IProduct> => {
+  // Check for duplicate product (same name, brand, mainCategory, subCategory, childCategory)
+  if (data.name && data.brand && data.mainCategory) {
+    const query: any = {
+      name: { $regex: new RegExp(`^${escapeRegExp(data.name)}$`, 'i') },
+      brand: { $regex: new RegExp(`^${escapeRegExp(data.brand)}$`, 'i') },
+      mainCategory: data.mainCategory,
+      subCategory: data.subCategory || null,
+      childCategory: data.childCategory || null
+    };
+
+    const existingProduct = await ProductModel.findOne(query);
+
+    if (existingProduct) {
+      throw new ApiError(400, 'Product with this name and brand already exists in this category');
+    }
+  }
+
   const product = new ProductModel(data);
   return await product.save();
 };
@@ -14,10 +36,12 @@ export const getProductById = async (id: string): Promise<IProduct> => {
   const product = await ProductModel.findById(id)
     .populate('mainCategory', 'name slug')
     .populate('subCategory', 'name slug')
+    .populate('childCategory', 'name slug')
     .populate('tagCategories', 'name slug color icon')
     .lean();
 
   if (!product) throw new ApiError(404, 'Product not found');
+
   return product;
 };
 
@@ -85,6 +109,7 @@ export const listProducts = async (
   const products = await ProductModel.find(query)
     .populate('mainCategory', 'name slug')
     .populate('subCategory', 'name slug')
+    .populate('childCategory', 'name slug')
     .populate('tagCategories', 'name color icon')
     .skip(skip)
     .limit(limit)
@@ -94,7 +119,7 @@ export const listProducts = async (
   const total = await ProductModel.countDocuments(query);
 
   return {
-    products,
+    products, // Return products directly as DB has correct prices
     total,
     page,
     totalPages: Math.ceil(total / limit),
@@ -106,6 +131,43 @@ export const updateProduct = async (
   id: string,
   data: Partial<IProduct>
 ): Promise<IProduct> => {
+  // Check for duplicates if any identifying field is changing
+  if (data.name || data.brand || data.mainCategory || data.subCategory !== undefined || data.childCategory !== undefined) {
+    const productToUpdate = await ProductModel.findById(id);
+    if (!productToUpdate) throw new ApiError(404, 'Product not found');
+
+    const newName = data.name || productToUpdate.name;
+    const newBrand = data.brand || productToUpdate.brand;
+    const newMainCategory = data.mainCategory || productToUpdate.mainCategory;
+
+    // Handle subCategory carefully. It can be set to null.
+    let newSubCategory = productToUpdate.subCategory;
+    if (data.subCategory !== undefined) {
+      newSubCategory = data.subCategory;
+    }
+
+    // Handle childCategory carefully. It can be set to null.
+    let newChildCategory = productToUpdate.childCategory;
+    if (data.childCategory !== undefined) {
+      newChildCategory = data.childCategory;
+    }
+
+    const query: any = {
+      _id: { $ne: id },
+      name: { $regex: new RegExp(`^${escapeRegExp(newName)}$`, 'i') },
+      brand: { $regex: new RegExp(`^${escapeRegExp(newBrand)}$`, 'i') },
+      mainCategory: newMainCategory,
+      subCategory: newSubCategory || null,
+      childCategory: newChildCategory || null
+    };
+
+    const existingProduct = await ProductModel.findOne(query);
+
+    if (existingProduct) {
+      throw new ApiError(400, 'Product with this name and brand already exists in this category');
+    }
+  }
+
   const product = await ProductModel.findByIdAndUpdate(id, data, {
     new: true,
     runValidators: true,
@@ -124,10 +186,43 @@ export const deleteProduct = async (id: string): Promise<void> => {
 // === Variants ===
 
 export const createVariant = async (data: Partial<IProductVariant>): Promise<IProductVariant> => {
+  // Check for duplicate SKU
+  if (data.sku) {
+    const existingVariant = await ProductVariantModel.findOne({ sku: data.sku });
+    if (existingVariant) {
+      throw new ApiError(400, 'Variant with this SKU already exists');
+    }
+  }
   const variant = new ProductVariantModel(data);
   return await variant.save();
 };
 
+export const updateVariant = async (
+  id: string,
+  data: Partial<IProductVariant>
+): Promise<IProductVariant> => {
+  // Check for duplicate SKU if updating SKU
+  if (data.sku) {
+    const existingVariant = await ProductVariantModel.findOne({
+      sku: data.sku,
+      _id: { $ne: id }
+    });
+    if (existingVariant) {
+      throw new ApiError(400, 'Variant with this SKU already exists');
+    }
+  }
+
+  const variant = await ProductVariantModel.findByIdAndUpdate(id, data, {
+    new: true,
+    runValidators: true,
+  }).lean();
+
+  if (!variant) throw new ApiError(404, 'Variant not found');
+  return variant;
+};
+
 export const getVariantsByProduct = async (productId: string) => {
-  return await ProductVariantModel.find({ product: productId, isActive: true }).lean();
+  // Return variants directly from DB - prices are already calculated and stored
+  const variants = await ProductVariantModel.find({ product: productId, isActive: true }).lean();
+  return variants;
 };

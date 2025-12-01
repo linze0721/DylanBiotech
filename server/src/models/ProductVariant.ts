@@ -7,6 +7,8 @@ export interface IProductVariant extends Document {
   name: string; // e.g., "100ml - Ocean Breeze"
   sku: string; // Stock Keeping Unit (unique)
   price: number;
+  originalPrice?: number; // Optional - price before discount
+  discountPercentage?: number; // Optional - discount percentage (0-100)
   stock: number;
   attributes: Record<string, string>; // e.g., { size: "100ml", scent: "Ocean" }
   image?: string; // optional variant-specific image
@@ -18,6 +20,8 @@ const variantSchema = new Schema<IProductVariant>({
   name: { type: String, required: true },
   sku: { type: String, required: true, unique: true },
   price: { type: Number, required: true, min: 0 },
+  originalPrice: { type: Number, min: 0 }, // Optional - price before discount
+  discountPercentage: { type: Number, min: 0, max: 100 }, // Optional - discount % (0-100)
   stock: { type: Number, required: true, min: 0, default: 0 },
   attributes: { type: Schema.Types.Mixed, default: {} },
   image: String,

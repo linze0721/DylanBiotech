@@ -11,6 +11,8 @@ import { useGoogleAuthHandler } from "@/hooks/useGoogleAuthHandler";
 import { useOtpFlow } from "@/hooks/useOtpFlow";
 import { useAuth } from "@/context/AuthContext";
 import { useAuthForm } from "@/hooks/useAuthForm";
+import { useFirebasePhoneAuth } from "@/hooks/useFirebasePhoneAuth"; // ✅ New Hook
+
 // ✅ Reusable Components
 import { AuthCardLayout } from "./AuthCardLayout";
 import { OtpForm } from "./OtpForm";
@@ -19,80 +21,113 @@ import { AuthErrorAlert } from "./AuthErrorAlert";
 import { PasswordField } from "./PasswordField";
 import { AuthMethodDivider } from "./AuthMethodDivider";
 import { AuthRedirectLink } from "./AuthRedirectLink";
+import { GradientButton } from "../common/GradientButton";
+import { StyledInput } from "../common/StyledInput";
 // ✅ MUI
 import {
   Box,
-  TextField,
-  Button,
   Typography,
   InputAdornment,
   LinearProgress,
-  CircularProgress,
+  Fade,
 } from "@mui/material";
 import { Person, Email, PersonAdd, PhoneAndroid } from "@mui/icons-material";
 
-// ✅ Zod Schema (unchanged)
+// ✅ Zod Schema
 const registerSchema = z
   .object({
     name: z.string().min(1, "Full name is required"),
-    email: z.string().email("Invalid email address"),
-    password: z
-      .string()
-      .min(8, "Password must be at least 8 characters")
-      .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
-      .regex(/[0-9]/, "Password must contain at least one number")
-      .regex(
-        /[^A-Za-z0-9]/,
-        "Password must contain at least one special character"
-      ),
-    confirmPassword: z.string(),
+    identifier: z.string().min(1, "Email or Mobile Number is required"),
+    password: z.string().optional(),
+    confirmPassword: z.string().optional(),
   })
-  .refine((data) => data.password === data.confirmPassword, {
+  .refine((data) => {
+    // If password is provided, confirm password must match
+    if (data.password) {
+      return data.password === data.confirmPassword;
+    }
+    return true;
+  }, {
     message: "Passwords do not match",
     path: ["confirmPassword"],
+  })
+  .refine((data) => {
+    // If identifier is email, password is required
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.identifier);
+    if (isEmail && !data.password) {
+      return false;
+    }
+    return true;
+  }, {
+    message: "Password is required for email registration",
+    path: ["password"]
   });
 
 type RegisterFormData = z.infer<typeof registerSchema>;
 
 const RegisterForm: React.FC = () => {
   useAuthForm();
-  const [step, setStep] = useState<1 | 2>(1); // 👈 NEW: Multi-step state
+  const [step, setStep] = useState<1 | 2>(1);
   const [isOtpMode, setIsOtpMode] = useState(false);
   const [otp, setOtp] = useState("");
   const [submitError, setSubmitError] = useState("");
   const [formData, setFormData] = useState<RegisterFormData | null>(null);
+  const [inputType, setInputType] = useState<"email" | "phone">("email");
+
   const navigate = useNavigate();
   const isMounted = useRef(true);
 
   const { user, token, setUser, setToken } = useAuth();
   const { handleGoogleAuth, isPending: isGooglePending } = useGoogleAuthHandler();
+
+  // Email OTP Flow
   const {
-    sendOtp,
-    isSendingOtp,
-    sendOtpError,
-    verifyOtpAsync,
-    isVerifyingOtp,
-    verifyOtpError,
+    sendOtp: sendEmailOtp,
+    isSendingOtp: isSendingEmailOtp,
+    sendOtpError: sendEmailOtpError,
+    verifyOtpAsync: verifyEmailOtpAsync,
+    isVerifyingOtp: isVerifyingEmailOtp,
+    verifyOtpError: verifyEmailOtpError,
   } = useOtpFlow();
+
+  // Phone Auth Flow
+  const {
+    sendPhoneOtp,
+    verifyPhoneOtp,
+    isSendingOtp: isSendingPhoneOtp,
+    confirmationResult,
+    error: phoneAuthError,
+    resetPhoneAuth
+  } = useFirebasePhoneAuth();
 
   const {
     control,
     handleSubmit,
-    formState: { errors, isSubmitting, isValid },
+    formState: { errors, isSubmitting },
     watch,
     trigger,
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
       name: "",
-      email: "",
+      identifier: "",
       password: "",
       confirmPassword: "",
     },
     mode: "onChange",
   });
 
-  const password = watch("password");
+  const identifierValue = watch("identifier");
+  const password = watch("password") || "";
+
+  // ✅ Detect Input Type
+  useEffect(() => {
+    if (!identifierValue) return;
+    const isPhone = /^[\d\s\+\-]+$/.test(identifierValue);
+    setInputType(isPhone ? "phone" : "email");
+  }, [identifierValue]);
+
+
   const getPasswordStrength = (password: string) => {
     let strength = 0;
     if (password.length >= 8) strength += 25;
@@ -121,9 +156,20 @@ const RegisterForm: React.FC = () => {
   const onSubmit = async (data: RegisterFormData) => {
     setSubmitError("");
     try {
-      await sendOtp(data.email);
-      setFormData(data);
-      setIsOtpMode(true);
+      if (inputType === "email") {
+        // Email Registration
+        await sendEmailOtp(data.identifier);
+        setFormData(data);
+        setIsOtpMode(true);
+      } else {
+        // Phone Registration
+        const formattedPhone = data.identifier.startsWith("+") ? data.identifier : `+91${data.identifier}`;
+        const success = await sendPhoneOtp(formattedPhone);
+        if (success) {
+          setFormData(data);
+          setIsOtpMode(true);
+        }
+      }
     } catch (err: any) {
       setSubmitError("Failed to send OTP. Please try again.");
       console.error("OTP Send Error:", err);
@@ -132,35 +178,63 @@ const RegisterForm: React.FC = () => {
 
   const handleVerifyOtp = async () => {
     if (!formData) return;
-    try {
-      const userData = await verifyOtpAsync({
-        email: formData.email,
-        otp,
-        password: formData.password,
-      });
 
-      setUser({
-        _id: userData._id,
-        name: userData.name,
-        email: userData.email || null,
-        role: userData.role,
-      });
-      setToken(userData.token);
-      localStorage.setItem("token", userData.token);
-      localStorage.setItem(
-        "user",
-        JSON.stringify({
-          _id: userData._id,
-          name: userData.name,
-          email: userData.email,
-          role: userData.role,
-        })
-      );
-    } catch (error: any) {
-      const msg = error.message || "Failed to create account";
-      setSubmitError(msg);
-      console.error("Registration Error:", error);
+    if (inputType === "email") {
+      // Verify Email OTP
+      try {
+        const userData = await verifyEmailOtpAsync({
+          email: formData.identifier,
+          otp,
+          password: formData.password || "", // Should be present for email
+        });
+        handleAuthSuccess(userData);
+      } catch (error: any) {
+        const msg = error.message || "Failed to create account";
+        setSubmitError(msg);
+      }
+    } else {
+      // Verify Phone OTP
+      const credential = await verifyPhoneOtp(otp);
+      if (credential) {
+        try {
+          const idToken = await credential.user.getIdToken();
+          const firebasePhone = credential.user.phoneNumber;
+
+          // Call backend to register/login with phone
+          const res = await fetch("/api/auth/firebase-phone-login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              idToken,
+              phone: firebasePhone,
+              name: formData.name // Pass name for registration
+            }),
+          });
+
+          if (!res.ok) throw new Error("Registration failed");
+          const userData = await res.json();
+          handleAuthSuccess(userData);
+
+        } catch (error: any) {
+          setSubmitError(error.message || "Failed to create account");
+        }
+      }
     }
+  };
+
+  const handleAuthSuccess = (userData: any) => {
+    setUser({
+      _id: userData._id,
+      name: userData.name,
+      email: userData.email || null,
+      phone: userData.phone,
+      role: userData.role,
+      addresses: userData.addresses
+    });
+    setToken(userData.token);
+    localStorage.setItem("token", userData.token);
+    localStorage.setItem("user", JSON.stringify(userData));
+    navigate("/");
   };
 
   useEffect(() => {
@@ -176,13 +250,13 @@ const RegisterForm: React.FC = () => {
   }, []);
 
   const errorMessage =
-    submitError || verifyOtpError?.message || sendOtpError?.message || "";
+    submitError || verifyEmailOtpError?.message || sendEmailOtpError?.message || phoneAuthError || "";
 
   // ✅ Render Step 1: Only Full Name
   if (step === 1) {
     return (
       <AuthCardLayout
-        title="Join DylanBiotech"
+        title="Join RogueThread"
         subtitle="Let's get started"
         icon={<PersonAdd />}
       >
@@ -190,9 +264,8 @@ const RegisterForm: React.FC = () => {
           name="name"
           control={control}
           render={({ field }) => (
-            <TextField
+            <StyledInput
               {...field}
-              fullWidth
               label="Full Name"
               autoComplete="name"
               autoFocus
@@ -207,41 +280,16 @@ const RegisterForm: React.FC = () => {
                   ),
                 },
               }}
-              sx={{
-                mb: 3,
-                "& .MuiOutlinedInput-root": {
-                  borderRadius: 2,
-                  transition: "all 0.3s ease",
-                  "&:hover": {
-                    transform: "translateY(-2px)",
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-                  },
-                },
-              }}
             />
           )}
         />
-        <Button
+        <GradientButton
           fullWidth
-          variant="contained"
           onClick={handleContinue}
           disabled={isSubmitting}
-          sx={{
-            py: 1.5,
-            borderRadius: 2,
-            background: "linear-gradient(45deg, #667eea, #764ba2)",
-            fontSize: "1.1rem",
-            fontWeight: "bold",
-            textTransform: "none",
-            boxShadow: "0 4px 15px rgba(102, 126, 234, 0.4)",
-            "&:hover": {
-              background: "linear-gradient(45deg, #5a6fd8, #6a42a0)",
-              boxShadow: "0 6px 20px rgba(102, 126, 234, 0.6)",
-            },
-          }}
         >
           Continue
-        </Button>
+        </GradientButton>
         <Box sx={{ mt: 3 }}>
           <AuthRedirectLink
             text="Already have an account?"
@@ -253,22 +301,25 @@ const RegisterForm: React.FC = () => {
     );
   }
 
-  // ✅ Render Step 2: Email, Password, etc.
+  // ✅ Render Step 2: Email/Phone, Password, etc.
   if (isOtpMode) {
     return (
       <AuthCardLayout
-        title="Verify Your Email"
-        subtitle="Enter the OTP sent to your email"
-        icon={<Email />}
+        title="Verify Your Account"
+        subtitle={`Enter the OTP sent to your ${inputType}`}
+        icon={inputType === "email" ? <Email /> : <PhoneAndroid />}
       >
         <OtpForm
           otp={otp}
           setOtp={setOtp}
           onVerify={handleVerifyOtp}
-          isVerifying={isVerifyingOtp}
-          onBack={() => setIsOtpMode(false)}
-          error={!!verifyOtpError}
-          onResend={() => sendOtp(formData?.email || "")}
+          isVerifying={isVerifyingEmailOtp || (inputType === "phone" && !confirmationResult)}
+          onBack={() => {
+            setIsOtpMode(false);
+            resetPhoneAuth();
+          }}
+          error={!!verifyEmailOtpError || !!phoneAuthError}
+          onResend={() => inputType === "email" ? sendEmailOtp(formData?.identifier || "") : sendPhoneOtp(formData?.identifier || "")}
           expiryTime={600}
         />
       </AuthCardLayout>
@@ -281,108 +332,83 @@ const RegisterForm: React.FC = () => {
       subtitle="Complete your registration"
       icon={<PersonAdd />}
     >
+      <div id="recaptcha-container"></div>
       <form onSubmit={handleSubmit(onSubmit)}>
         <Controller
-          name="email"
+          name="identifier"
           control={control}
           render={({ field }) => (
-            <TextField
+            <StyledInput
               {...field}
-              fullWidth
-              label="Email Address"
-              autoComplete="email"
-              error={!!errors.email}
-              helperText={errors.email?.message}
+              label="Email or Mobile Number"
+              autoComplete="username"
+              error={!!errors.identifier}
+              helperText={errors.identifier?.message}
               slotProps={{
                 input: {
                   startAdornment: (
                     <InputAdornment position="start">
-                      <Email color="action" />
+                      {inputType === "email" ? <Email color="action" /> : <PhoneAndroid color="action" />}
                     </InputAdornment>
                   ),
                 },
               }}
-              sx={{
-                mb: 3,
-                "& .MuiOutlinedInput-root": {
-                  borderRadius: 2,
-                  transition: "all 0.3s ease",
-                  "&:hover": {
-                    transform: "translateY(-2px)",
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-                  },
-                },
-              }}
             />
           )}
         />
-        <PasswordField
-          name="password"
-          label="Password"
-          control={control}
-          error={!!errors.password}
-          helperText={errors.password?.message}
-          autoComplete="new-password"
-        />
-        {password && (
-          <Box sx={{ mb: 2 }}>
-            <LinearProgress
-              variant="determinate"
-              value={passwordStrength}
-              color={getStrengthColor(passwordStrength)}
-              sx={{ borderRadius: 1, height: 6, mb: 1 }}
+
+        {/* Password Fields - Only if Email */}
+        <Fade in={inputType === "email"} unmountOnExit>
+          <Box>
+            <PasswordField
+              name="password"
+              label="Password"
+              control={control}
+              error={!!errors.password}
+              helperText={errors.password?.message}
+              autoComplete="new-password"
             />
-            <Typography variant="caption" color="text.secondary">
-              Password strength:{" "}
-              {passwordStrength < 25
-                ? "Weak"
-                : passwordStrength < 50
-                ? "Fair"
-                : passwordStrength < 75
-                ? "Good"
-                : "Strong"}
-            </Typography>
+            {password && (
+              <Box sx={{ mb: 2 }}>
+                <LinearProgress
+                  variant="determinate"
+                  value={passwordStrength}
+                  color={getStrengthColor(passwordStrength)}
+                  sx={{ borderRadius: 1, height: 6, mb: 1 }}
+                />
+                <Typography variant="caption" color="text.secondary">
+                  Password strength:{" "}
+                  {passwordStrength < 25
+                    ? "Weak"
+                    : passwordStrength < 50
+                      ? "Fair"
+                      : passwordStrength < 75
+                        ? "Good"
+                        : "Strong"}
+                </Typography>
+              </Box>
+            )}
+            <PasswordField
+              name="confirmPassword"
+              label="Confirm Password"
+              control={control}
+              error={!!errors.confirmPassword}
+              helperText={errors.confirmPassword?.message}
+              autoComplete="new-password"
+            />
           </Box>
-        )}
-        <PasswordField
-          name="confirmPassword"
-          label="Confirm Password"
-          control={control}
-          error={!!errors.confirmPassword}
-          helperText={errors.confirmPassword?.message}
-          autoComplete="new-password"
-        />
+        </Fade>
 
         <AuthErrorAlert message={errorMessage} />
 
-        <Button
+        <GradientButton
           type="submit"
           fullWidth
-          variant="contained"
-          disabled={isSubmitting || isSendingOtp}
+          loading={isSendingEmailOtp || isSendingPhoneOtp}
           startIcon={<PersonAdd />}
-          sx={{
-            py: 1.5,
-            borderRadius: 2,
-            background: "linear-gradient(45deg, #667eea, #764ba2)",
-            fontSize: "1.1rem",
-            fontWeight: "bold",
-            textTransform: "none",
-            boxShadow: "0 4px 15px rgba(102, 126, 234, 0.4)",
-            "&:hover": {
-              background: "linear-gradient(45deg, #5a6fd8, #6a42a0)",
-              boxShadow: "0 6px 20px rgba(102, 126, 234, 0.6)",
-            },
-          }}
         >
-          {isSendingOtp ? (
-            <>
-              Sending OTP... <CircularProgress size={16} />
-            </>
-          ) : (
-            "Create Account"
-          )}
-        </Button>
+          Create Account
+        </GradientButton>
 
         <AuthMethodDivider text="Or sign up with" />
 
@@ -391,16 +417,6 @@ const RegisterForm: React.FC = () => {
           isPending={isGooglePending}
           label="Sign up with Google"
         />
-
-        <Button
-          fullWidth
-          variant="outlined"
-          onClick={() => navigate("/signup-mobile")}
-          sx={{ mt: 2, py: 1.2, borderRadius: 2 }}
-        >
-          <PhoneAndroid sx={{ mr: 1 }} />
-          Sign up with Mobile
-        </Button>
 
         <AuthRedirectLink
           text="Already have an account?"

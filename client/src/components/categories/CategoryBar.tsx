@@ -1,147 +1,137 @@
-import React, { useMemo } from 'react';
-import { Box, Stack, Alert, Button, Typography } from '@mui/material';
-import { Refresh } from '@mui/icons-material';
-import { useCategoryHierarchy } from '../../hooks/useCategories';
+import React, { useEffect, useState } from 'react';
+import { Box, Container, CircularProgress, Alert, useTheme } from '@mui/material';
 import { CategoryItem } from './CategoryItem';
-import { CategorySkeleton } from './CategorySkeleton';
+import { getCategoryHierarchy } from '../../api/categoryAPI';
+import type { CategoryHierarchy } from '../../types/category';
 
+/**
+ * Premium sticky category bar with gradient background
+ * Features: Glassmorphism, blur effect, shadow, modern design
+ */
 interface CategoryBarProps {
-    /**
-     * Optional callback when a category is clicked
-     */
-    onCategoryClick?: (slug: string) => void;
-    /**
-     * Whether the bar should stick to the top (default: true)
-     */
     sticky?: boolean;
-    /**
-     * Offset from the top when sticky (default: 0)
-     * Useful when there's a fixed navbar
-     */
     topOffset?: number;
 }
 
-/**
- * Main CategoryBar component
- * Fetches and displays categories with subcategory dropdowns
- * Positioned below the navbar with sticky behavior
- */
-export const CategoryBar: React.FC<CategoryBarProps> = ({
-    onCategoryClick,
-    sticky = true,
-    topOffset = 0,
-}) => {
-    const { data: categories, isLoading, isError, refetch } = useCategoryHierarchy();
+export const CategoryBar: React.FC<CategoryBarProps> = ({ sticky = true, topOffset = 64 }) => {
+    const [categories, setCategories] = useState<CategoryHierarchy[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
-    // Memoize category items for performance
-    const categoryItems = useMemo(() => {
-        if (!categories || categories.length === 0) return null;
+    useEffect(() => {
+        const fetchCategories = async () => {
+            try {
+                setLoading(true);
+                const data = await getCategoryHierarchy();
+                setCategories(data);
+                setError(null);
+            } catch (err) {
+                setError('Failed to load categories');
+                console.error('Error loading categories:', err);
+            } finally {
+                setLoading(false);
+            }
+        };
 
-        return categories.map((category) => (
-            <CategoryItem
-                key={category._id}
-                category={category}
-                onCategoryClick={onCategoryClick}
-            />
-        ));
-    }, [categories, onCategoryClick]);
+        fetchCategories();
+    }, []);
 
-    // Loading state
-    if (isLoading) {
-        return <CategorySkeleton />;
-    }
-
-    // Error state
-    if (isError) {
+    if (loading) {
         return (
             <Box
                 sx={{
-                    width: '100%',
-                    backgroundColor: 'background.paper',
-                    borderBottom: 1,
-                    borderColor: 'divider',
-                    py: 2,
-                    px: 2,
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    py: 3,
+                    background: (theme) => `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
                 }}
             >
-                <Alert
-                    severity="error"
-                    action={
-                        <Button
-                            color="inherit"
-                            size="small"
-                            startIcon={<Refresh />}
-                            onClick={() => refetch()}
-                        >
-                            Retry
-                        </Button>
-                    }
-                >
-                    Failed to load categories. Please try again.
+                <CircularProgress size={24} sx={{ color: 'white' }} />
+            </Box>
+        );
+    }
+
+    if (error) {
+        return (
+            <Box sx={{ py: 2, px: 2 }}>
+                <Alert severity="error" sx={{ maxWidth: 1200, mx: 'auto' }}>
+                    {error}
                 </Alert>
             </Box>
         );
     }
 
-    // Empty state
-    if (!categories || categories.length === 0) {
-        return (
-            <Box
-                sx={{
-                    width: '100%',
-                    backgroundColor: 'background.paper',
-                    borderBottom: 1,
-                    borderColor: 'divider',
-                    py: 2,
-                    px: 2,
-                    textAlign: 'center',
-                }}
-            >
-                <Typography variant="body2" color="text.secondary">
-                    No categories available
-                </Typography>
-            </Box>
-        );
+    const theme = useTheme();
+
+    if (categories.length === 0) {
+        return null;
     }
 
     return (
         <Box
-            component="nav"
-            aria-label="Category navigation"
             sx={{
-                width: '100%',
-                backgroundColor: sticky ? 'rgba(255, 255, 255, 0.8)' : 'background.paper',
-                backdropFilter: sticky ? 'blur(12px)' : 'none',
-                borderBottom: '1px solid',
-                borderColor: 'rgba(0,0,0,0.05)',
-                transition: 'all 0.3s ease',
-                ...(sticky && {
-                    position: 'sticky',
-                    top: topOffset,
-                    zIndex: 1100,
-                    boxShadow: '0 4px 30px rgba(0, 0, 0, 0.03)',
-                }),
+                position: sticky ? 'sticky' : 'relative',
+                top: sticky ? topOffset : 'auto',
+                zIndex: 1100,
+                background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 50%, ${theme.palette.secondary.main} 100%)`,
+                backdropFilter: 'blur(20px)',
+                boxShadow: '0 4px 30px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255,255,255,0.1)',
+                borderBottom: '1px solid rgba(255, 255, 255, 0.2)',
+                '&::before': {
+                    content: '""',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    background: 'linear-gradient(180deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%)',
+                    pointerEvents: 'none',
+                },
             }}
         >
-            <Stack
-                direction="row"
-                spacing={3} // Increased spacing for elegance
-                justifyContent="center" // Center the items
+            <Container
+                maxWidth="xl"
                 sx={{
-                    py: 2, // Increased vertical padding
-                    px: 2,
-                    overflowX: 'auto',
-                    overflowY: 'hidden',
-                    // Hide scrollbar but keep functionality
-                    '&::-webkit-scrollbar': {
-                        height: 0, // Completely hide scrollbar for cleaner look
-                        display: 'none'
-                    },
-                    scrollbarWidth: 'none', // Firefox
+                    position: 'relative',
+                    zIndex: 1,
                 }}
             >
-                {categoryItems}
-            </Stack>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: { xs: 'flex-start', md: 'center' },
+                        gap: { xs: 1.5, sm: 2 },
+                        py: 1, // Reduced from 1.5
+                        px: { xs: 1, sm: 0 },
+                        overflowX: 'auto',
+                        overflowY: 'hidden',
+                        scrollbarWidth: 'none',
+                        '&::-webkit-scrollbar': {
+                            display: 'none',
+                        },
+                        WebkitOverflowScrolling: 'touch',
+                        // Fade effect on edges for mobile
+                        position: 'relative',
+                        '&::after': {
+                            content: '""',
+                            position: 'absolute',
+                            right: 0,
+                            top: 0,
+                            bottom: 0,
+                            width: { xs: '40px', md: '0px' },
+                            background: 'linear-gradient(270deg, rgba(102, 126, 234, 1) 0%, rgba(102, 126, 234, 0) 100%)',
+                            pointerEvents: 'none',
+                            display: { xs: 'block', md: 'none' },
+                        },
+                    }}
+                >
+                    {categories.map((category) => (
+                        <CategoryItem key={category._id} category={category} />
+                    ))}
+                </Box>
+            </Container>
         </Box>
     );
 };

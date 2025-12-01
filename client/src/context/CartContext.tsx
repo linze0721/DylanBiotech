@@ -4,27 +4,27 @@ import type { Product, ProductVariant } from '../types/product';
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const CART_STORAGE_KEY = 'dylan-biotech-cart';
+const CART_STORAGE_KEY = 'rogue-thread-cart';
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    const [state, setState] = useState<CartState>({
-        items: [],
-        itemCount: 0,
-        subtotal: 0,
-    });
-
-    // Load cart from localStorage on mount
-    useEffect(() => {
+    const [state, setState] = useState<CartState>(() => {
+        // Initialize from localStorage immediately
         try {
             const stored = localStorage.getItem(CART_STORAGE_KEY);
             if (stored) {
-                const parsed = JSON.parse(stored) as CartItem[];
-                updateCartState(parsed);
+                const items = JSON.parse(stored) as CartItem[];
+                const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
+                const subtotal = items.reduce((sum, item) => {
+                    const price = item.variant ? item.variant.price : item.product.price;
+                    return sum + price * item.quantity;
+                }, 0);
+                return { items, itemCount, subtotal };
             }
         } catch (error) {
             console.error('Failed to load cart from localStorage:', error);
         }
-    }, []);
+        return { items: [], itemCount: 0, subtotal: 0 };
+    });
 
     // Save cart to localStorage whenever it changes
     useEffect(() => {
@@ -34,17 +34,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
             console.error('Failed to save cart to localStorage:', error);
         }
     }, [state.items]);
-
-    // Helper to recalculate cart state
-    const updateCartState = useCallback((items: CartItem[]) => {
-        const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
-        const subtotal = items.reduce((sum, item) => {
-            const price = item.variant ? item.variant.price : item.product.price;
-            return sum + price * item.quantity;
-        }, 0);
-
-        setState({ items, itemCount, subtotal });
-    }, []);
 
     // Add item to cart
     const addToCart = useCallback(

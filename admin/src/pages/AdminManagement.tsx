@@ -19,7 +19,6 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  TextField,
   Select,
   MenuItem,
   FormControl,
@@ -36,21 +35,19 @@ import {
   Edit,
   Visibility,
   AdminPanelSettings,
-  Search,
-  FilterList,
   Add,
 } from '@mui/icons-material';
 import {
   listAdmins,
   getAdminById,
   updateAdminPermissions,
-  grantPermission,
-  revokePermission,
   type Admin,
   type AdminLevel,
   type Permission,
 } from '../services/adminApi';
 import { useAuth } from '../context/AuthContext';
+import AdminSearchInput from '../components/common/AdminSearchInput';
+import AdminFilterSelect from '../components/common/AdminFilterSelect';
 
 const ADMIN_LEVEL_LABELS: Record<AdminLevel, string> = {
   1: 'Moderator',
@@ -237,28 +234,24 @@ export default function AdminManagement() {
       <Card>
         <CardContent>
           <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
-            <TextField
+            <AdminSearchInput
               placeholder="Search admins..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              InputProps={{
-                startAdornment: <Search sx={{ mr: 1, color: 'text.secondary' }} />,
-              }}
+              onChange={setSearch}
               sx={{ flex: 1 }}
             />
-            <FormControl sx={{ minWidth: 200 }}>
-              <InputLabel>Admin Level</InputLabel>
-              <Select
-                value={adminLevelFilter}
-                label="Admin Level"
-                onChange={(e) => setAdminLevelFilter(e.target.value as AdminLevel | '')}
-              >
-                <MenuItem value="">All Levels</MenuItem>
-                <MenuItem value={1}>Moderator</MenuItem>
-                <MenuItem value={2}>Admin</MenuItem>
-                <MenuItem value={3}>Super Admin</MenuItem>
-              </Select>
-            </FormControl>
+            <AdminFilterSelect
+              value={adminLevelFilter}
+              label="Admin Level"
+              onChange={(value) => setAdminLevelFilter(value as AdminLevel | '')}
+              options={[
+                { value: '', label: 'All Levels' },
+                { value: 1, label: 'Moderator' },
+                { value: 2, label: 'Admin' },
+                { value: 3, label: 'Super Admin' },
+              ]}
+              minWidth={200}
+            />
           </Box>
 
           {loading ? (
@@ -305,8 +298,8 @@ export default function AdminManagement() {
                                 admin.adminLevel === 3
                                   ? 'error'
                                   : admin.adminLevel === 2
-                                  ? 'primary'
-                                  : 'default'
+                                    ? 'primary'
+                                    : 'default'
                               }
                               size="small"
                             />
@@ -372,19 +365,19 @@ export default function AdminManagement() {
           {selectedAdmin && (
             <Box sx={{ mt: 2 }}>
               <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <Typography variant="subtitle2" color="text.secondary">
                     Name
                   </Typography>
                   <Typography variant="body1">{selectedAdmin.name}</Typography>
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <Typography variant="subtitle2" color="text.secondary">
                     Email
                   </Typography>
                   <Typography variant="body1">{selectedAdmin.email || 'N/A'}</Typography>
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <Typography variant="subtitle2" color="text.secondary">
                     Admin Level
                   </Typography>
@@ -394,12 +387,12 @@ export default function AdminManagement() {
                       selectedAdmin.adminLevel === 3
                         ? 'error'
                         : selectedAdmin.adminLevel === 2
-                        ? 'primary'
-                        : 'default'
+                          ? 'primary'
+                          : 'default'
                     }
                   />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <Typography variant="subtitle2" color="text.secondary">
                     Created
                   </Typography>
@@ -407,7 +400,7 @@ export default function AdminManagement() {
                     {new Date(selectedAdmin.createdAt).toLocaleString()}
                   </Typography>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={{ xs: 12 }}>
                   <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
                     Permissions
                   </Typography>

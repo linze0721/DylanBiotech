@@ -29,18 +29,15 @@ import {
   Tooltip,
   Grid,
   Pagination,
-  Menu,
-  ListItemIcon,
-  ListItemText,
+
 } from '@mui/material';
 import {
   Edit,
   Visibility,
   Delete,
   Restore,
-  Search,
   FilterList,
-  MoreVert,
+
   Person,
   AdminPanelSettings,
   Phone,
@@ -57,6 +54,10 @@ import {
 } from '../services/userApi';
 import { useAuth } from '../context/AuthContext';
 import type { AdminLevel } from '../services/adminApi';
+import ScrollableBox from '../components/ScrollableBox';
+import AdminPageHeader from '../components/common/AdminPageHeader';
+import AdminSearchInput from '../components/common/AdminSearchInput';
+import AdminFilterSelect from '../components/common/AdminFilterSelect';
 
 const ADMIN_LEVEL_LABELS: Record<AdminLevel, string> = {
   1: 'Moderator',
@@ -94,8 +95,7 @@ export default function Users() {
   const [newAdminLevel, setNewAdminLevel] = useState<AdminLevel>(2);
   const [hardDelete, setHardDelete] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
-  const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
-  const [menuUserId, setMenuUserId] = useState<string | null>(null);
+
 
   // Check permissions
   const canViewUsers = currentUser?.permissions?.includes('view_users') || currentUser?.adminLevel === 3;
@@ -221,15 +221,7 @@ export default function Users() {
     }
   };
 
-  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, userId: string) => {
-    setMenuAnchor(event.currentTarget);
-    setMenuUserId(userId);
-  };
 
-  const handleMenuClose = () => {
-    setMenuAnchor(null);
-    setMenuUserId(null);
-  };
 
   const handleFilterReset = () => {
     setSearch('');
@@ -253,11 +245,10 @@ export default function Users() {
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4" component="h1" fontWeight="bold">
-          Users Management
-        </Typography>
-        <Box sx={{ display: 'flex', gap: 1 }}>
+      <AdminPageHeader
+        title="Users Management"
+        description="Manage users, roles, and permissions"
+        action={
           <Button
             variant="outlined"
             startIcon={<FilterList />}
@@ -265,8 +256,8 @@ export default function Users() {
           >
             Reset Filters
           </Button>
-        </Box>
-      </Box>
+        }
+      />
 
       {error && (
         <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>
@@ -283,109 +274,105 @@ export default function Users() {
       <Card>
         <CardContent>
           {/* Filters */}
-          <Grid container spacing={2} sx={{ mb: 3 }}>
-            <Grid item xs={12} md={4}>
-              <TextField
-                fullWidth
-                placeholder="Search users..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                InputProps={{
-                  startAdornment: <Search sx={{ mr: 1, color: 'text.secondary' }} />,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} sm={6} md={2}>
-              <FormControl fullWidth>
-                <InputLabel>Role</InputLabel>
-                <Select
+          <ScrollableBox direction="horizontal">
+            <Grid container spacing={2} sx={{ mb: 3, mt: 1, flexWrap: 'nowrap', minWidth: 'max-content' }}>
+              <Grid sx={{ minWidth: '320px' }}>
+                <AdminSearchInput
+                  value={search}
+                  onChange={setSearch}
+                  placeholder="Search users..."
+                  sx={{ flex: 1 }}
+                />
+              </Grid>
+              <Grid sx={{ minWidth: '220px' }}>
+                <AdminFilterSelect
                   value={roleFilter}
                   label="Role"
-                  onChange={(e) => setRoleFilter(e.target.value as 'user' | 'admin' | '')}
-                >
-                  <MenuItem value="">All Roles</MenuItem>
-                  <MenuItem value="user">User</MenuItem>
-                  <MenuItem value="admin">Admin</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} sm={6} md={2}>
-              <FormControl fullWidth>
-                <InputLabel>Status</InputLabel>
-                <Select
+                  onChange={(value) => setRoleFilter(value as 'user' | 'admin' | '')}
+                  options={[
+                    { value: '', label: 'All Roles' },
+                    { value: 'user', label: 'User' },
+                    { value: 'admin', label: 'Admin' },
+                  ]}
+                  fullWidth
+                />
+              </Grid>
+              <Grid sx={{ minWidth: '220px' }}>
+                <AdminFilterSelect
                   value={deletedFilter}
                   label="Status"
-                  onChange={(e) => setDeletedFilter(e.target.value as 'all' | 'active' | 'deleted')}
-                >
-                  <MenuItem value="active">Active</MenuItem>
-                  <MenuItem value="deleted">Deleted</MenuItem>
-                  <MenuItem value="all">All</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} sm={6} md={2}>
-              <FormControl fullWidth>
-                <InputLabel>Phone</InputLabel>
-                <Select
-                  value={hasPhoneFilter}
+                  onChange={(value) => setDeletedFilter(value as 'all' | 'active' | 'deleted')}
+                  options={[
+                    { value: 'active', label: 'Active' },
+                    { value: 'deleted', label: 'Deleted' },
+                    { value: 'all', label: 'All' },
+                  ]}
+                  fullWidth
+                />
+              </Grid>
+              <Grid sx={{ minWidth: '220px' }}>
+                <AdminFilterSelect
+                  value={hasPhoneFilter === '' ? '' : hasPhoneFilter.toString()}
                   label="Phone"
-                  onChange={(e) => setHasPhoneFilter(e.target.value === '' ? '' : e.target.value === 'true')}
-                >
-                  <MenuItem value="">All</MenuItem>
-                  <MenuItem value="true">Has Phone</MenuItem>
-                  <MenuItem value="false">No Phone</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} sm={6} md={2}>
-              <FormControl fullWidth>
-                <InputLabel>Sort By</InputLabel>
-                <Select
+                  onChange={(value) => setHasPhoneFilter(value === '' ? '' : value === 'true')}
+                  options={[
+                    { value: '', label: 'All' },
+                    { value: 'true', label: 'Has Phone' },
+                    { value: 'false', label: 'No Phone' },
+                  ]}
+                  fullWidth
+                />
+              </Grid>
+              <Grid sx={{ minWidth: '220px' }}>
+                <AdminFilterSelect
                   value={sortBy}
                   label="Sort By"
-                  onChange={(e) => setSortBy(e.target.value as any)}
-                >
-                  <MenuItem value="createdAt">Created Date</MenuItem>
-                  <MenuItem value="name">Name</MenuItem>
-                  <MenuItem value="email">Email</MenuItem>
-                  <MenuItem value="role">Role</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} sm={6} md={2}>
-              <FormControl fullWidth>
-                <InputLabel>Order</InputLabel>
-                <Select
+                  onChange={(value) => setSortBy(value as any)}
+                  options={[
+                    { value: 'createdAt', label: 'Created Date' },
+                    { value: 'name', label: 'Name' },
+                    { value: 'email', label: 'Email' },
+                    { value: 'role', label: 'Role' },
+                  ]}
+                  fullWidth
+                />
+              </Grid>
+              <Grid sx={{ minWidth: '220px' }}>
+                <AdminFilterSelect
                   value={sortOrder}
                   label="Order"
-                  onChange={(e) => setSortOrder(e.target.value as 'asc' | 'desc')}
-                >
-                  <MenuItem value="desc">Descending</MenuItem>
-                  <MenuItem value="asc">Ascending</MenuItem>
-                </Select>
-              </FormControl>
+                  onChange={(value) => setSortOrder(value as 'asc' | 'desc')}
+                  options={[
+                    { value: 'desc', label: 'Descending' },
+                    { value: 'asc', label: 'Ascending' },
+                  ]}
+                  fullWidth
+                />
+              </Grid>
+              <Grid sx={{ minWidth: '220px' }}>
+                <TextField
+                  fullWidth
+
+                  type="date"
+                  label="Created From"
+                  value={createdFrom}
+                  onChange={(e) => setCreatedFrom(e.target.value)}
+                  InputLabelProps={{ shrink: true }}
+                />
+              </Grid>
+              <Grid sx={{ minWidth: '220px' }}>
+                <TextField
+                  fullWidth
+
+                  type="date"
+                  label="Created To"
+                  value={createdTo}
+                  onChange={(e) => setCreatedTo(e.target.value)}
+                  InputLabelProps={{ shrink: true }}
+                />
+              </Grid>
             </Grid>
-            <Grid item xs={12} sm={6} md={3}>
-              <TextField
-                fullWidth
-                type="date"
-                label="Created From"
-                value={createdFrom}
-                onChange={(e) => setCreatedFrom(e.target.value)}
-                InputLabelProps={{ shrink: true }}
-              />
-            </Grid>
-            <Grid item xs={12} sm={6} md={3}>
-              <TextField
-                fullWidth
-                type="date"
-                label="Created To"
-                value={createdTo}
-                onChange={(e) => setCreatedTo(e.target.value)}
-                InputLabelProps={{ shrink: true }}
-              />
-            </Grid>
-          </Grid>
+          </ScrollableBox>
 
           {/* Stats */}
           <Box sx={{ mb: 2, display: 'flex', gap: 2, flexWrap: 'wrap' }}>
@@ -468,10 +455,10 @@ export default function Users() {
                                     : 'Admin'
                                 }
                                 color="primary"
-                                size="small"
+
                               />
                             ) : (
-                              <Chip label="User" size="small" />
+                              <Chip label="User" />
                             )}
                           </TableCell>
                           <TableCell>
@@ -484,15 +471,15 @@ export default function Users() {
                           </TableCell>
                           <TableCell>
                             {user.isDeleted ? (
-                              <Chip label="Deleted" color="error" size="small" />
+                              <Chip label="Deleted" color="error" />
                             ) : (
-                              <Chip label="Active" color="success" size="small" />
+                              <Chip label="Active" color="success" />
                             )}
                           </TableCell>
                           <TableCell align="right">
                             <Tooltip title="View Details">
                               <IconButton
-                                size="small"
+
                                 onClick={() => handleViewUser(user._id)}
                               >
                                 <Visibility />
@@ -501,7 +488,7 @@ export default function Users() {
                             {canManageRoles && !user.isDeleted && (
                               <Tooltip title="Change Role">
                                 <IconButton
-                                  size="small"
+
                                   onClick={() => handleOpenRoleDialog(user)}
                                   color="primary"
                                 >
@@ -512,7 +499,7 @@ export default function Users() {
                             {canDeleteUsers && !user.isDeleted && (
                               <Tooltip title="Delete User">
                                 <IconButton
-                                  size="small"
+
                                   onClick={() => handleOpenDeleteDialog(user)}
                                   color="error"
                                 >
@@ -523,7 +510,7 @@ export default function Users() {
                             {canManageUsers && user.isDeleted && (
                               <Tooltip title="Restore User">
                                 <IconButton
-                                  size="small"
+
                                   onClick={() => handleOpenRestoreDialog(user)}
                                   color="success"
                                 >
@@ -566,25 +553,25 @@ export default function Users() {
           {selectedUser && (
             <Box sx={{ mt: 2 }}>
               <Grid container spacing={2}>
-                <Grid item xs={12}>
+                <Grid size={{ xs: 12 }}>
                   <Typography variant="subtitle2" color="text.secondary">
                     Name
                   </Typography>
                   <Typography variant="body1">{selectedUser.name}</Typography>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={{ xs: 12 }}>
                   <Typography variant="subtitle2" color="text.secondary">
                     Email
                   </Typography>
                   <Typography variant="body1">{selectedUser.email || 'N/A'}</Typography>
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={{ xs: 12 }}>
                   <Typography variant="subtitle2" color="text.secondary">
                     Phone
                   </Typography>
                   <Typography variant="body1">{selectedUser.phone || 'N/A'}</Typography>
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <Typography variant="subtitle2" color="text.secondary">
                     Role
                   </Typography>
@@ -601,7 +588,7 @@ export default function Users() {
                     <Chip label="User" />
                   )}
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <Typography variant="subtitle2" color="text.secondary">
                     Status
                   </Typography>
@@ -611,7 +598,7 @@ export default function Users() {
                     <Chip label="Active" color="success" />
                   )}
                 </Grid>
-                <Grid item xs={12}>
+                <Grid size={{ xs: 12 }}>
                   <Typography variant="subtitle2" color="text.secondary">
                     Created
                   </Typography>
@@ -620,7 +607,7 @@ export default function Users() {
                   </Typography>
                 </Grid>
                 {selectedUser.isDeleted && selectedUser.deletedAt && (
-                  <Grid item xs={12}>
+                  <Grid size={{ xs: 12 }}>
                     <Typography variant="subtitle2" color="text.secondary">
                       Deleted At
                     </Typography>
@@ -664,7 +651,7 @@ export default function Users() {
                 User: <strong>{selectedUser.name}</strong>
               </Typography>
               <FormControl fullWidth sx={{ mt: 3, mb: 2 }}>
-                <InputLabel>Role</InputLabel>
+                <InputLabel shrink>Role</InputLabel>
                 <Select
                   value={newRole}
                   label="Role"
@@ -676,7 +663,7 @@ export default function Users() {
               </FormControl>
               {newRole === 'admin' && (
                 <FormControl fullWidth sx={{ mb: 2 }}>
-                  <InputLabel>Admin Level</InputLabel>
+                  <InputLabel shrink>Admin Level</InputLabel>
                   <Select
                     value={newAdminLevel}
                     label="Admin Level"

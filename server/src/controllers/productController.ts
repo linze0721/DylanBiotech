@@ -110,6 +110,14 @@ export const updateProduct = asyncHandler(async (req: Request, res: Response) =>
   const files = req.files as { [fieldname: string]: Express.Multer.File[] };
   const productData = { ...req.body };
 
+  // DEBUG: Log incoming data
+  console.log('📝 Update Product Data:', JSON.stringify({
+    originalPrice: productData.originalPrice,
+    discountPercentage: productData.discountPercentage,
+    name: productData.name
+  }, null, 2));
+
+
   // Parse tagCategories if it's a JSON string
   if (typeof productData.tagCategories === 'string') {
     try {
@@ -164,6 +172,30 @@ export const createVariant = asyncHandler(async (req: Request, res: Response) =>
 
   const variant = await productService.createVariant(variantData);
   res.status(201).json({ success: true, variant });
+});
+
+// 🔐 UPDATE Variant (Admin only)
+export const updateVariant = asyncHandler(async (req: Request, res: Response) => {
+  const variantData = { ...req.body };
+
+  // Parse attributes if it's a JSON string
+  if (typeof variantData.attributes === 'string') {
+    try {
+      variantData.attributes = JSON.parse(variantData.attributes);
+    } catch (error) {
+      console.error('Failed to parse attributes:', error);
+      variantData.attributes = {};
+    }
+  }
+
+  // Upload variant image if provided
+  if (req.file) {
+    const result = await uploadToCloudinary(req.file.buffer, 'products/variants');
+    variantData.image = result.secure_url;
+  }
+
+  const variant = await productService.updateVariant(req.params.id, variantData);
+  res.json({ success: true, variant });
 });
 
 // 🌐 GET Variants by Product ID (Public)

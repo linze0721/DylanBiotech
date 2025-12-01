@@ -1,64 +1,42 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import { getProductById, getProductVariants } from '../api/productAPI';
-import type { Product, ProductVariant } from '../types/product';
+import { useParams, Link } from 'react-router-dom';
+import { useProduct, useProductVariants } from '../hooks/useProduct';
+import type { ProductVariant } from '../types/product';
 import { FiShoppingCart, FiArrowLeft, FiCheck, FiStar, FiTruck, FiShield, FiHeart } from 'react-icons/fi';
 import { Layout } from '@/components/layout/Layout';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
+import { VariantSelector } from '../components/products/VariantSelector';
 
 const ProductDetail: React.FC = () => {
     const { id } = useParams<{ id: string }>();
-    const navigate = useNavigate();
     const { addToCart } = useCart();
     const { toggleWishlist, isInWishlist } = useWishlist();
 
-    const [product, setProduct] = useState<Product | null>(null);
-    const [variants, setVariants] = useState<ProductVariant[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    // Fetch product and variants using React Query
+    const { data: product, isLoading: productLoading, error: productError } = useProduct(id);
+    const { data: variants = [], isLoading: variantsLoading } = useProductVariants(id);
 
     const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
     const [activeImage, setActiveImage] = useState<string>('');
     const [quantity, setQuantity] = useState(1);
 
+    // Set active image when product loads
     useEffect(() => {
-        const fetchProductData = async () => {
-            if (!id) return;
+        if (product) {
+            setActiveImage(product.image);
+        }
+    }, [product]);
 
-            try {
-                setLoading(true);
-                const productData = await getProductById(id);
-
-                if (!productData) {
-                    setError('Product not found');
-                    return;
-                }
-
-                setProduct(productData);
-                setActiveImage(productData.image);
-
-                // Fetch variants
-                const variantsData = await getProductVariants(id);
-                setVariants(variantsData);
-
-                // Select first variant if available
-                if (variantsData.length > 0) {
-                    setSelectedVariant(variantsData[0]);
-                    if (variantsData[0].image) {
-                        setActiveImage(variantsData[0].image);
-                    }
-                }
-            } catch (err) {
-                setError('Failed to load product details');
-                console.error(err);
-            } finally {
-                setLoading(false);
+    // Select first variant when variants load
+    useEffect(() => {
+        if (variants.length > 0) {
+            setSelectedVariant(variants[0]);
+            if (variants[0].image) {
+                setActiveImage(variants[0].image);
             }
-        };
-
-        fetchProductData();
-    }, [id]);
+        }
+    }, [variants]);
 
     const handleVariantChange = (variant: ProductVariant) => {
         setSelectedVariant(variant);
@@ -79,6 +57,8 @@ const ProductDetail: React.FC = () => {
         alert(isInWishlist(product._id) ? 'Removed from wishlist!' : 'Added to wishlist ♥');
     };
 
+    const loading = productLoading || variantsLoading;
+
     if (loading) {
         return (
             <div className="flex justify-center items-center min-h-screen bg-gray-50">
@@ -87,10 +67,12 @@ const ProductDetail: React.FC = () => {
         );
     }
 
-    if (error || !product) {
+    if (productError || !product) {
         return (
             <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
-                <div className="text-red-600 text-xl font-semibold mb-4">{error || 'Product not found'}</div>
+                <div className="text-red-600 text-xl font-semibold mb-4">
+                    {productError?.message || 'Product not found'}
+                </div>
                 <Link to="/products" className="text-indigo-600 hover:text-indigo-800 flex items-center gap-2">
                     <FiArrowLeft /> Back to Products
                 </Link>
@@ -99,6 +81,8 @@ const ProductDetail: React.FC = () => {
     }
 
     const currentPrice = selectedVariant ? selectedVariant.price : product.price;
+    const currentOriginalPrice = selectedVariant ? selectedVariant.originalPrice : product.originalPrice;
+    const currentDiscountPercentage = selectedVariant ? selectedVariant.discountPercentage : product.discountPercentage;
     const currentStock = selectedVariant ? selectedVariant.stock : product.stock;
     const allImages = [product.image, ...(product.images || [])].filter(Boolean);
 
@@ -119,33 +103,71 @@ const ProductDetail: React.FC = () => {
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
                             {/* Image Gallery */}
                             <div className="p-8 bg-gray-50">
-                                <div className="aspect-square bg-white rounded-xl overflow-hidden shadow-sm mb-4 relative">
-                                    <img
-                                        src={activeImage}
-                                        alt={product.name}
-                                        className="w-full h-full object-contain"
-                                    />
-                                    {product.featured && (
-                                        <div className="absolute top-4 right-4 bg-yellow-400 text-white p-2 rounded-full shadow-sm">
-                                            <FiStar className="text-xl fill-current" />
+                                {/* Desktop/Laptop: Side-by-side layout */}
+                                <div className="hidden lg:flex gap-4">
+                                    {/* Thumbnail images - Left side */}
+                                    {allImages.length > 1 && (
+                                        <div className="flex flex-col gap-3 w-20">
+                                            {allImages.map((img, idx) => (
+                                                <button
+                                                    key={idx}
+                                                    onClick={() => setActiveImage(img)}
+                                                    className={`aspect-square rounded-lg border-2 overflow-hidden transition-all ${activeImage === img
+                                                            ? 'border-indigo-600 ring-2 ring-indigo-200'
+                                                            : 'border-gray-200 hover:border-indigo-300'
+                                                        }`}
+                                                >
+                                                    <img src={img} alt="" className="w-full h-full object-cover" />
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {/* Main image - Right side */}
+                                    <div className="flex-1 aspect-square bg-white rounded-xl overflow-hidden shadow-sm relative">
+                                        <img
+                                            src={activeImage}
+                                            alt={product.name}
+                                            className="w-full h-full object-contain"
+                                        />
+                                        {product.featured && (
+                                            <div className="absolute top-4 right-4 bg-yellow-400 text-white p-2 rounded-full shadow-sm">
+                                                <FiStar className="text-xl fill-current" />
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {/* Mobile/Tablet: Stacked layout */}
+                                <div className="lg:hidden">
+                                    <div className="aspect-square bg-white rounded-xl overflow-hidden shadow-sm mb-4 relative">
+                                        <img
+                                            src={activeImage}
+                                            alt={product.name}
+                                            className="w-full h-full object-contain"
+                                        />
+                                        {product.featured && (
+                                            <div className="absolute top-4 right-4 bg-yellow-400 text-white p-2 rounded-full shadow-sm">
+                                                <FiStar className="text-xl fill-current" />
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {allImages.length > 1 && (
+                                        <div className="grid grid-cols-5 gap-2">
+                                            {allImages.map((img, idx) => (
+                                                <button
+                                                    key={idx}
+                                                    onClick={() => setActiveImage(img)}
+                                                    className={`aspect-square rounded-lg border-2 overflow-hidden ${activeImage === img ? 'border-indigo-600' : 'border-transparent'
+                                                        }`}
+                                                >
+                                                    <img src={img} alt="" className="w-full h-full object-cover" />
+                                                </button>
+                                            ))}
                                         </div>
                                     )}
                                 </div>
-
-                                {allImages.length > 1 && (
-                                    <div className="grid grid-cols-5 gap-2">
-                                        {allImages.map((img, idx) => (
-                                            <button
-                                                key={idx}
-                                                onClick={() => setActiveImage(img)}
-                                                className={`aspect-square rounded-lg border-2 overflow-hidden ${activeImage === img ? 'border-indigo-600' : 'border-transparent'
-                                                    }`}
-                                            >
-                                                <img src={img} alt="" className="w-full h-full object-cover" />
-                                            </button>
-                                        ))}
-                                    </div>
-                                )}
                             </div>
 
                             {/* Product Info */}
@@ -156,16 +178,45 @@ const ProductDetail: React.FC = () => {
                                     </div>
                                     <h1 className="text-3xl font-bold text-gray-900 mb-4">{product.name}</h1>
 
-                                    <div className="flex items-center gap-4 mb-6">
-                                        <div className="text-3xl font-bold text-gray-900">
-                                            ${currentPrice.toFixed(2)}
+                                    <div className="flex items-start gap-4 mb-6">
+                                        <div className="flex flex-col flex-1">
+                                            {/* Discount Badge and Savings */}
+                                            {currentDiscountPercentage && currentDiscountPercentage > 0 && (
+                                                <div className="flex items-center gap-2 mb-2">
+                                                    <span className="inline-block bg-red-500 text-white text-sm font-bold px-3 py-1 rounded-full">
+                                                        {currentDiscountPercentage}% OFF
+                                                    </span>
+                                                    {currentOriginalPrice && (
+                                                        <span className="text-green-600 font-semibold text-sm">
+                                                            You save ₹{(currentOriginalPrice - currentPrice).toFixed(2)}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            )}
+
+                                            {/* Price Display */}
+                                            <div className="flex items-baseline gap-3">
+                                                <div className="text-4xl font-black bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+                                                    ₹{currentPrice.toFixed(2)}
+                                                </div>
+                                                {currentOriginalPrice && currentDiscountPercentage && currentDiscountPercentage > 0 && (
+                                                    <div className="text-xl text-gray-400 line-through">
+                                                        ₹{currentOriginalPrice.toFixed(2)}
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            {/* Price per unit or additional info */}
+                                            <div className="text-xs text-gray-500 mt-1">
+                                                (Inclusive of all taxes)
+                                            </div>
                                         </div>
                                         {currentStock > 0 ? (
-                                            <div className="flex items-center text-green-600 text-sm font-medium bg-green-50 px-3 py-1 rounded-full">
+                                            <div className="flex items-center text-green-600 text-sm font-medium bg-green-50 px-3 py-1 rounded-full h-fit">
                                                 <FiCheck className="mr-1" /> In Stock
                                             </div>
                                         ) : (
-                                            <div className="text-red-600 text-sm font-medium bg-red-50 px-3 py-1 rounded-full">
+                                            <div className="text-red-600 text-sm font-medium bg-red-50 px-3 py-1 rounded-full h-fit">
                                                 Out of Stock
                                             </div>
                                         )}
@@ -175,28 +226,14 @@ const ProductDetail: React.FC = () => {
                                         <p>{product.description}</p>
                                     </div>
 
-                                    {/* Variants */}
+                                    {/* Variants - Amazon Style */}
                                     {variants.length > 0 && (
-                                        <div className="mb-8">
-                                            <label className="block text-sm font-medium text-gray-700 mb-3">
-                                                Select Option
-                                            </label>
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                                {variants.map((variant) => (
-                                                    <button
-                                                        key={variant._id}
-                                                        onClick={() => handleVariantChange(variant)}
-                                                        className={`flex items-center justify-between p-3 rounded-lg border-2 transition-all ${selectedVariant?._id === variant._id
-                                                            ? 'border-indigo-600 bg-indigo-50'
-                                                            : 'border-gray-200 hover:border-indigo-200'
-                                                            }`}
-                                                    >
-                                                        <span className="font-medium text-gray-900">{variant.name}</span>
-                                                        <span className="text-sm text-gray-500">${variant.price.toFixed(2)}</span>
-                                                    </button>
-                                                ))}
-                                            </div>
-                                        </div>
+                                        <VariantSelector
+                                            variants={variants}
+                                            selectedVariant={selectedVariant}
+                                            onVariantChange={handleVariantChange}
+                                            productImage={product.image}
+                                        />
                                     )}
 
                                     {/* Add to Cart */}

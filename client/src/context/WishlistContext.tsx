@@ -4,26 +4,22 @@ import type { Product } from '../types/product';
 
 const WishlistContext = createContext<WishlistContextType | undefined>(undefined);
 
-const WISHLIST_STORAGE_KEY = 'dylan-biotech-wishlist';
+const WISHLIST_STORAGE_KEY = 'rogue-thread-wishlist';
 
 export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    const [state, setState] = useState<WishlistState>({
-        items: [],
-        itemCount: 0,
-    });
-
-    // Load wishlist from localStorage on mount
-    useEffect(() => {
+    const [state, setState] = useState<WishlistState>(() => {
+        // Initialize from localStorage immediately
         try {
             const stored = localStorage.getItem(WISHLIST_STORAGE_KEY);
             if (stored) {
-                const parsed = JSON.parse(stored) as WishlistItem[];
-                setState({ items: parsed, itemCount: parsed.length });
+                const items = JSON.parse(stored) as WishlistItem[];
+                return { items, itemCount: items.length };
             }
         } catch (error) {
             console.error('Failed to load wishlist from localStorage:', error);
         }
-    }, []);
+        return { items: [], itemCount: 0 };
+    });
 
     // Save wishlist to localStorage whenever it changes
     useEffect(() => {

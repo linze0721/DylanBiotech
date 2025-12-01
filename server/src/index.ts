@@ -26,6 +26,8 @@ import productRoutes from './routes/productRoutes';
 import categoryRoutes from './routes/categoryRoutes';
 import adminRoutes from './routes/adminRoutes';
 import tagCategoryRoutes from './routes/tagCategoryRoutes';
+import orderRoutes from './routes/orderRoutes';
+import couponRoutes from './modules/promotions/routes/couponRoutes';
 
 // Health
 import healthRoutes from "./routes/healthRoutes"
@@ -47,9 +49,9 @@ const allowedOrigins = [
 ].filter(Boolean)
 app.use(cors({
   origin: (origin, callback) => {
-    if(!origin || allowedOrigins.includes(origin)){
+    if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
-    }else{
+    } else {
       callback(new Error('CORS not allowed'))
     }
   },
@@ -64,8 +66,9 @@ app.use(morgan('dev'));
 app.use(sanitize);
 app.use(
   rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 100,
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 1000, // Increased from 100 to 1000 for better dev experience
+    message: 'Too many requests from this IP, please try again later.',
   })
 );
 
@@ -73,12 +76,14 @@ app.use(
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // Routes
-app.use("/api/health",healthRoutes)
+app.use("/api/health", healthRoutes)
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/tag-categories', tagCategoryRoutes);
+app.use('/api/orders', orderRoutes);
+app.use('/api/coupons', couponRoutes);
 app.use('/api/admin', adminRoutes);
 
 // Root route

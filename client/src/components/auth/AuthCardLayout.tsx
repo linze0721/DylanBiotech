@@ -3,6 +3,8 @@
 
 import type React from "react";
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
+import { ArrowBack } from "@mui/icons-material";
 import {
   Box,
   Card,
@@ -10,6 +12,8 @@ import {
   Avatar,
   Typography,
   Container,
+  IconButton,
+  Tooltip,
 } from "@mui/material";
 import type { Variants } from "framer-motion";
 
@@ -44,6 +48,8 @@ export const AuthCardLayout: React.FC<AuthCardLayoutProps> = ({
   icon,
   children,
 }) => {
+  const navigate = useNavigate();
+
   return (
     <Box
       sx={{
@@ -53,8 +59,29 @@ export const AuthCardLayout: React.FC<AuthCardLayoutProps> = ({
         alignItems: "center",
         justifyContent: "center",
         py: 4,
+        position: "relative", // Ensure relative positioning for absolute child
       }}
     >
+      {/* Back to Home Button */}
+      <Tooltip title="Back to Home">
+        <IconButton
+          onClick={() => navigate("/")}
+          sx={{
+            position: "absolute",
+            top: 24,
+            left: 24,
+            color: "white",
+            bgcolor: "rgba(255, 255, 255, 0.1)",
+            backdropFilter: "blur(10px)",
+            "&:hover": {
+              bgcolor: "rgba(255, 255, 255, 0.2)",
+            },
+          }}
+        >
+          <ArrowBack />
+        </IconButton>
+      </Tooltip>
+
       <Container maxWidth="sm">
         <motion.div variants={containerVariants} initial="hidden" animate="visible">
           <motion.div variants={cardVariants}>

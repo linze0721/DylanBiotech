@@ -54,7 +54,7 @@ export default function AdminSidebar({
   useEffect(() => {
     navItems.forEach((item) => {
       if (item.children) {
-        const active = item.href === '/admin' 
+        const active = item.href === '/admin'
           ? location.pathname === '/admin'
           : location.pathname.startsWith(item.href);
         if (active && !expandedItems.includes(item.href)) {
@@ -68,26 +68,26 @@ export default function AdminSidebar({
   // Close mind map when clicking outside
   useEffect(() => {
     if (!mindMapOpen) return;
-    
+
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Element;
       const mindMap = target.closest('[data-mindmap]');
       const mindMapButton = target.closest('button[data-mindmap-button]');
-      
+
       // Don't close if clicking inside mind-map or on the button that opened it
       if (mindMap || mindMapButton) {
         return;
       }
-      
+
       // Close if clicking outside
       setMindMapOpen(null);
     };
-    
+
     // Use a small delay to avoid closing immediately when opening
     const timeout = setTimeout(() => {
       document.addEventListener('mousedown', handleClickOutside, true);
     }, 100);
-    
+
     return () => {
       clearTimeout(timeout);
       document.removeEventListener('mousedown', handleClickOutside, true);
@@ -130,9 +130,8 @@ export default function AdminSidebar({
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-16 left-0 z-30 flex h-[calc(100vh-4rem)] flex-col bg-slate-900 text-white shadow-xl transition-all duration-300 ease-in-out lg:fixed lg:top-16 lg:h-[calc(100vh-4rem)] lg:translate-x-0 ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        } ${sidebarCollapsed ? 'lg:w-20' : 'w-72'} ${mindMapOpen ? 'overflow-visible' : ''}`}
+        className={`fixed top-16 left-0 z-30 flex h-[calc(100vh-4rem)] flex-col bg-slate-900 text-white shadow-xl transition-all duration-300 ease-in-out lg:fixed lg:top-16 lg:h-[calc(100vh-4rem)] lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'
+          } ${sidebarCollapsed ? 'lg:w-20' : 'w-72'} ${mindMapOpen ? 'overflow-visible' : ''}`}
         style={{ overflowX: mindMapOpen ? 'visible' : 'hidden' }}
       >
         {/* Navigation */}
@@ -168,11 +167,10 @@ export default function AdminSidebar({
                         <>
                           <button
                             onClick={() => toggleExpanded(item.href)}
-                            className={`w-full flex items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition-all duration-200 ${
-                              active
+                            className={`w-full flex items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition-all duration-200 ${active
                                 ? 'bg-indigo-600 text-white shadow-sm'
                                 : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                            }`}
+                              }`}
                           >
                             <div className="flex items-center gap-3 min-w-0">
                               <span className="text-lg shrink-0">{item.icon}</span>
@@ -193,11 +191,10 @@ export default function AdminSidebar({
                                     <Link
                                       to={child.href}
                                       onClick={onClose}
-                                      className={`flex items-center gap-3 rounded-md px-4 py-2 text-sm transition-all duration-200 ${
-                                        childActive
+                                      className={`flex items-center gap-3 rounded-md px-4 py-2 text-sm transition-all duration-200 ${childActive
                                           ? 'bg-indigo-600/20 text-indigo-300 border-l-2 border-indigo-500 pl-3.5 font-medium'
                                           : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
-                                      }`}
+                                        }`}
                                     >
                                       <span className="text-base shrink-0">{child.icon}</span>
                                       <span className="truncate">{child.name}</span>
@@ -214,11 +211,10 @@ export default function AdminSidebar({
                     <Link
                       to={item.href}
                       onClick={onClose}
-                      className={`group flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition-all duration-200 relative ${
-                        active
+                      className={`group flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition-all duration-200 relative ${active
                           ? 'bg-indigo-600 text-white shadow-sm'
                           : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                      } ${sidebarCollapsed ? 'justify-center px-2' : ''}`}
+                        } ${sidebarCollapsed ? 'justify-center px-2' : ''}`}
                       title={sidebarCollapsed ? item.name : undefined}
                     >
                       <span className="text-lg shrink-0">{item.icon}</span>
@@ -254,7 +250,7 @@ export default function AdminSidebar({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-semibold text-white truncate">{user?.name || 'Admin User'}</div>
-                  <div className="text-xs text-slate-400 truncate">{user?.email || 'admin@dylanbiotech.com'}</div>
+                  <div className="text-xs text-slate-400 truncate">{user?.email || 'admin@roguethread.com'}</div>
                 </div>
               </div>
               <button
@@ -317,12 +313,12 @@ function CollapsedNavItemWithMindMap({
           });
         }
       };
-      
+
       updatePosition();
       // Update position on scroll/resize
       window.addEventListener('scroll', updatePosition, true);
       window.addEventListener('resize', updatePosition);
-      
+
       return () => {
         window.removeEventListener('scroll', updatePosition, true);
         window.removeEventListener('resize', updatePosition);
@@ -345,8 +341,8 @@ function CollapsedNavItemWithMindMap({
       <div className="relative">
         {/* Connection line from parent to mind-map */}
         <div className="absolute -left-2 top-6 w-2 h-px bg-gradient-to-r from-indigo-500/60 to-transparent"></div>
-        
-        <div 
+
+        <div
           className="bg-slate-800/95 backdrop-blur-md rounded-xl shadow-2xl border border-slate-700/50 p-4 min-w-60 ring-1 ring-slate-700/50"
           onClick={(e) => e.stopPropagation()}
         >
@@ -367,26 +363,26 @@ function CollapsedNavItemWithMindMap({
               <span className="text-xs text-slate-400">{children.length} items • Click to navigate</span>
             </div>
           </Link>
-          
+
           {/* Child nodes in mind-map style with connection lines */}
           <div className="space-y-1.5 relative">
             {children.map((child, index) => {
               const childActive = location.pathname === child.href;
               const isLast = index === children.length - 1;
-              
+
               return (
                 <div key={child.href} className="relative group/item">
                   {/* Vertical connection line */}
                   {!isLast && (
                     <div className="absolute left-3.5 top-8 w-px h-full bg-gradient-to-b from-indigo-400/40 to-transparent"></div>
                   )}
-                  
+
                   {/* Horizontal connection line */}
                   <div className="absolute left-0 top-3.5 w-3.5 h-px bg-gradient-to-r from-indigo-400/40 to-transparent"></div>
-                  
+
                   {/* Connection node */}
                   <div className="absolute left-3.5 top-3.5 w-1.5 h-1.5 rounded-full bg-indigo-400/60 group-hover/item:bg-indigo-400 group-hover/item:scale-150 transition-transform"></div>
-                  
+
                   <button
                     type="button"
                     onClick={(e) => {
@@ -395,17 +391,15 @@ function CollapsedNavItemWithMindMap({
                       console.log('Child clicked:', child.href);
                       onChildClick(child.href);
                     }}
-                    className={`relative flex items-center gap-3 pl-6 pr-3 py-2.5 text-sm transition-all duration-200 rounded-lg group/link w-full text-left ${
-                      childActive
+                    className={`relative flex items-center gap-3 pl-6 pr-3 py-2.5 text-sm transition-all duration-200 rounded-lg group/link w-full text-left ${childActive
                         ? 'bg-indigo-600/20 text-indigo-300 font-medium border border-indigo-500/40 shadow-sm'
                         : 'text-slate-300 hover:bg-slate-700/60 hover:text-white hover:border-slate-600/50 border border-transparent'
-                    }`}
+                      }`}
                   >
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-all ${
-                      childActive
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-all ${childActive
                         ? 'bg-indigo-600 text-white shadow-md ring-2 ring-indigo-500/30'
                         : 'bg-slate-700/50 text-slate-300 group-hover/link:bg-indigo-600/20 group-hover/link:text-indigo-300 group-hover/link:scale-110'
-                    }`}>
+                      }`}>
                       {child.icon}
                     </div>
                     <span className="flex-1 font-medium">{child.name}</span>
@@ -425,7 +419,7 @@ function CollapsedNavItemWithMindMap({
   const handleParentClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     // If mind-map is open, close it. Otherwise, open it.
     if (mindMapOpen) {
       onToggle(); // Close mind-map
@@ -447,11 +441,10 @@ function CollapsedNavItemWithMindMap({
           e.stopPropagation();
           onChildClick(item.href);
         }}
-        className={`flex items-center justify-center rounded-lg px-2 py-2.5 text-sm font-medium transition-all duration-200 w-full relative ${
-          active || mindMapOpen
+        className={`flex items-center justify-center rounded-lg px-2 py-2.5 text-sm font-medium transition-all duration-200 w-full relative ${active || mindMapOpen
             ? 'bg-indigo-600 text-white shadow-sm'
             : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-        }`}
+          }`}
         title={mindMapOpen ? `${item.name} - Double click to navigate` : `${item.name} - Click to view options`}
       >
         <span className="text-lg shrink-0">{item.icon}</span>

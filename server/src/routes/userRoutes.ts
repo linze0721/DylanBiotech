@@ -1,15 +1,19 @@
 // src/routes/userRoutes.ts
 import { Router } from 'express';
-import { 
-  getUserProfile, 
-  updateUserProfile ,
+import {
+  getUserProfile,
+  updateUserProfile,
   changePassword,
   deleteUserAccount,
   listUsers,
   getUserById,
   updateUserRole,
   deleteUser,
-  restoreUser
+  restoreUser,
+  addAddress,
+  updateAddress,
+  deleteAddress,
+  setDefaultAddress
 } from '../controllers/userController';
 import { protect } from '../middleware/authMiddleware';
 import { requirePermission } from '../middleware/permissionMiddleware';
@@ -33,6 +37,12 @@ router.put('/profile', protect, validate(updateProfileSchema), updateUserProfile
 router.post('/change-password', protect, validate(changePasswordSchema), changePassword);
 router.route("/delete-account")
   .delete(protect, validate(deleteAccountSchema), deleteUserAccount);
+
+// Address Routes
+router.post('/profile/address', protect, addAddress);
+router.put('/profile/address/:id', protect, updateAddress);
+router.delete('/profile/address/:id', protect, deleteAddress);
+router.put('/profile/address/:id/default', protect, setDefaultAddress);
 
 // Admin-only routes with permission checks (must be before /:id routes to avoid conflicts)
 router.get(

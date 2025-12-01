@@ -84,7 +84,7 @@ const Wishlist: React.FC = () => {
                                     >
                                         {item.product.name}
                                     </Link>
-                                    <p className="text-xl font-bold text-gray-900 mb-4">${item.product.price.toFixed(2)}</p>
+                                    <p className="text-xl font-bold text-gray-900 mb-4">₹{item.product.price.toFixed(2)}</p>
 
                                     {/* Actions */}
                                     <div className="flex gap-2">

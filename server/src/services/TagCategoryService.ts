@@ -1,8 +1,8 @@
 // src/services/tagCategoryService.ts
-import TagCategory,{ ITagCategory } from '../models/TagCategory';
+import TagCategory, { ITagCategory } from '../models/TagCategory';
 import { ApiError } from '../utils/apiError';
 
-export const createTag = async ( data: Partial<ITagCategory>): Promise<ITagCategory> => {
+export const createTag = async (data: Partial<ITagCategory>): Promise<ITagCategory> => {
   const tag = new TagCategory(data);
   return await tag.save();
 };
@@ -19,7 +19,16 @@ export const getAllTags = async (isActive?: boolean, all?: boolean) => {
     query.isActive = true;
   }
 
-  return await TagCategory.find(query).sort({ name: 1 }).lean();
+  const tags = await TagCategory.find(query).sort({ name: 1 }).lean();
+
+  // Populate product counts dynamically
+  const ProductModel = require('../models/ProductModel').default;
+  const tagsWithCounts = await Promise.all(tags.map(async (tag) => {
+    const count = await ProductModel.countDocuments({ tagCategories: tag._id });
+    return { ...tag, productCount: count };
+  }));
+
+  return tagsWithCounts;
 };
 
 export const getTagBySlug = async (slug: string) => {

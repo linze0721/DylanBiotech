@@ -38,11 +38,8 @@ const imageUrlSchema = z
   .refine(
     (url) => /^https?:\/\//.test(url),
     'Image URL must use http:// or https:// protocol'
-  )
-  .refine(
-    (url) => /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(url) || url.includes('cloudinary') || url.includes('data:image'),
-    'Image URL must be a valid image format (jpg, png, gif, webp, svg) or Cloudinary URL'
   );
+// Removed strict extension check to allow Unsplash and other dynamic image URLs
 
 // Product name validation
 const productNameSchema = z
@@ -262,6 +259,46 @@ export const createVariantSchema = {
 export const getVariantsSchema = {
   params: z.object({
     productId: objectIdSchema,
+  }),
+};
+
+export const updateVariantSchema = {
+  params: z.object({
+    id: objectIdSchema,
+  }),
+  body: z.object({
+    name: z
+      .string()
+      .min(1, 'Variant name is required')
+      .max(200, 'Variant name cannot exceed 200 characters')
+      .trim()
+      .optional(),
+    price: priceSchema.optional(),
+    stock: stockSchema.optional(),
+    sku: z
+      .string()
+      .max(100)
+      .optional(),
+    attributes: z
+      .union([
+        z.string().transform((str) => {
+          try {
+            const parsed = JSON.parse(str);
+            return typeof parsed === 'object' && parsed !== null ? parsed : {};
+          } catch {
+            return {};
+          }
+        }),
+        z.record(z.string(), z.string().max(200, 'Attribute value cannot exceed 200 characters'))
+      ])
+      .pipe(
+        z.record(z.string(), z.string().max(200, 'Attribute value cannot exceed 200 characters'))
+          .refine((attrs) => Object.keys(attrs).length <= 20, 'Cannot have more than 20 attributes')
+          .refine((attrs) => Object.keys(attrs).every((key) => key.length <= 50), 'Attribute keys cannot exceed 50 characters')
+      )
+      .optional(),
+    image: imageUrlSchema.optional(),
+    isActive: z.coerce.boolean().optional(),
   }),
 };
 

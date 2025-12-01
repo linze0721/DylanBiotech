@@ -6,12 +6,22 @@ export interface IProduct extends Document {
   brand: string;
   description: string;
   price: number;
-  mainCategory: Types.ObjectId; // Required — e.g., Male, Female
-  subCategory?: Types.ObjectId; // Optional — e.g., Perfume, Deodorant
+  originalPrice?: number; // Optional - price before discount
+  discountPercentage?: number; // Optional - discount percentage (0-100)
+  mainCategory: Types.ObjectId; // Required — Level 0 (Parent), e.g., Men, Women
+  subCategory?: Types.ObjectId; // Optional — Level 1 (Main), e.g., Topwear, Bottomwear
+  childCategory?: Types.ObjectId; // Optional — Level 2 (Sub), e.g., T-Shirts, Jeans
   tagCategories: Types.ObjectId[]; // e.g., [Best Seller, New Arrival]
   stock: number;
   image: string;
   images?: string[]; // optional — for gallery
+  variants?: {
+    _id: Types.ObjectId;
+    name: string;
+    price: number;
+    stock: number;
+    image?: string;
+  }[];
   isActive: boolean;
   featured: boolean;
   rating?: number; // optional
@@ -25,13 +35,20 @@ const productSchema = new Schema<IProduct>({
   brand: { type: String, required: true, trim: true, maxlength: 100 },
   description: { type: String, required: true },
   price: { type: Number, required: true, min: 0 },
-  mainCategory: { 
-    type: Schema.Types.ObjectId, 
-    ref: 'Category', 
-    required: true 
+  originalPrice: { type: Number, min: 0 }, // Optional - price before discount
+  discountPercentage: { type: Number, min: 0, max: 100 }, // Optional - discount % (0-100)
+  mainCategory: {
+    type: Schema.Types.ObjectId,
+    ref: 'Category',
+    required: true
   },
-  subCategory: { 
-    type: Schema.Types.ObjectId, 
+  subCategory: {
+    type: Schema.Types.ObjectId,
+    ref: 'Category',
+    default: null
+  },
+  childCategory: {
+    type: Schema.Types.ObjectId,
     ref: 'Category',
     default: null
   },
@@ -41,8 +58,14 @@ const productSchema = new Schema<IProduct>({
     default: []
   }],
   stock: { type: Number, required: true, min: 0, default: 0 },
-  image: { type: String, required: true }, // main image
+  image: { type: String, required: false }, // main image
   images: [{ type: String }], // optional gallery
+  variants: [{
+    name: { type: String, required: true },
+    price: { type: Number, required: true },
+    stock: { type: Number, required: true },
+    image: { type: String }
+  }],
   isActive: { type: Boolean, default: true },
   featured: { type: Boolean, default: false },
   rating: { type: Number, min: 0, max: 5, default: 0 },
@@ -54,6 +77,7 @@ const productSchema = new Schema<IProduct>({
 // Indexes for performance
 productSchema.index({ mainCategory: 1, isActive: 1 });
 productSchema.index({ subCategory: 1, isActive: 1 });
+productSchema.index({ childCategory: 1, isActive: 1 });
 productSchema.index({ featured: 1, isActive: 1 });
 productSchema.index({ tagCategories: 1 });
 productSchema.index({ name: 'text', description: 'text', brand: 'text' }); // text search

@@ -7,6 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon --exec ts-node --files src/index.ts",
     "seed:categories": "ts-node --files src/utils/seedCategories.ts",
+    "seed:products": "ts-node --files src/scripts/seedProducts.ts",
     "create:admin": "ts-node --files src/utils/createAdmin.ts"
   },
   "keywords": [],
@@ -22,7 +23,7 @@
     "dotenv": "^16.6.1",
     "express": "^5.1.0",
     "express-async-handler": "^1.2.0",
-    "express-rate-limit": "^7.5.0",
+    "express-rate-limit": "^7.5.1",
     "firebase-admin": "^13.5.0",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",

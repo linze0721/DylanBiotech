@@ -14,6 +14,7 @@ import {
   FiActivity,
 } from 'react-icons/fi';
 import { getDashboardStats, type DashboardStats } from '../services/adminApi';
+import AdminPageHeader from '../components/common/AdminPageHeader';
 
 interface StatCardProps {
   title: string;
@@ -55,9 +56,8 @@ function StatCard({ title, value, icon, change, color }: StatCardProps) {
           {change && (
             <div className="flex items-center gap-1 mt-2">
               <span
-                className={`text-xs font-medium ${
-                  change.isPositive ? 'text-green-600' : 'text-red-600'
-                }`}
+                className={`text-xs font-medium ${change.isPositive ? 'text-green-600' : 'text-red-600'
+                  }`}
               >
                 {change.isPositive ? '+' : ''}
                 {change.value}%
@@ -176,19 +176,18 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-    <div>
-        <h1 className="text-3xl font-bold text-slate-900">Dashboard</h1>
-        <p className="text-slate-600 mt-1">Welcome back! Here's what's happening with your store.</p>
-        {error && (
-          <div className="mt-3 rounded-lg bg-yellow-50 border border-yellow-200 p-3">
-            <div className="flex items-center gap-2">
-              <FiAlertCircle className="text-yellow-600" />
-              <p className="text-yellow-800 text-sm">{error}</p>
-            </div>
+      <AdminPageHeader
+        title="Dashboard"
+        description="Welcome back! Here's what's happening with your store."
+      />
+      {error && (
+        <div className="mt-3 rounded-lg bg-yellow-50 border border-yellow-200 p-3">
+          <div className="flex items-center gap-2">
+            <FiAlertCircle className="text-yellow-600" />
+            <p className="text-yellow-800 text-sm">{error}</p>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Main Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -198,8 +197,8 @@ export default function Dashboard() {
           icon={<FiUsers className="text-2xl" />}
           color="blue"
           change={{
-            value: stats.users.newUsersThisWeek > 0 
-              ? Math.round((stats.users.newUsersThisWeek / stats.users.total) * 100) 
+            value: stats.users.newUsersThisWeek > 0
+              ? Math.round((stats.users.newUsersThisWeek / stats.users.total) * 100)
               : 0,
             label: 'this week',
             isPositive: true,

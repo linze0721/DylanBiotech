@@ -3,18 +3,24 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
+import { Address } from "../types/user";
+
 export interface User {
   _id: string;
   name: string;
   email: string | null;
   phone?: string;
   role: "user" | "admin";
+  addresses?: Address[];
 }
 
 interface AuthContextType {
   user: User | null;
+  setUser: React.Dispatch<React.SetStateAction<User | null>>;
   token: string | null;
+  setToken: React.Dispatch<React.SetStateAction<string | null>>;
   login: (email: string, password: string, rememberMe?: boolean) => Promise<void>;
+  register: (name: string, email: string, password: string) => Promise<void>; // ✅ Added register
   loginWithGoogle: (idToken: string) => Promise<void>;
   loginWithOtp: (email: string, otp: string) => Promise<void>;
   logout: () => void;
@@ -126,6 +132,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       name: data.name,
       email: data.email,
       role: data.role,
+      addresses: data.addresses, // ✅ Store addresses
     };
 
     setUser(userData);
@@ -144,6 +151,36 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       localStorage.removeItem("user");
       localStorage.removeItem("tokenExpiry");
     }
+  };
+
+  const register = async (name: string, email: string, password: string) => {
+    const response = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, password }),
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.message || "Registration failed");
+    }
+
+    const data = await response.json();
+    const userData = {
+      _id: data._id,
+      name: data.name,
+      email: data.email,
+      role: data.role,
+      addresses: [],
+    };
+
+    setUser(userData);
+    setToken(data.token);
+
+    // Default to session storage for new registrations
+    sessionStorage.setItem("token", data.token);
+    sessionStorage.setItem("user", JSON.stringify(userData));
   };
 
   const loginWithGoogle = async (idToken: string) => {
@@ -165,6 +202,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       name: data.name,
       email: data.email,
       role: data.role,
+      addresses: data.addresses, // ✅ Store addresses
     };
 
     setUser(userData);
@@ -194,6 +232,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       name: data.name,
       email: data.email,
       role: data.role,
+      addresses: data.addresses, // ✅ Store addresses
     };
 
     setUser(userData);
@@ -221,7 +260,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   return (
     <AuthContext.Provider
-      value={{ user, token, login, loginWithGoogle, loginWithOtp, logout, loading }}
+      value={{ user, setUser, token, setToken, login, register, loginWithGoogle, loginWithOtp, logout, loading }}
     >
       {children}
     </AuthContext.Provider>

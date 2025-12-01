@@ -8,7 +8,6 @@ export interface Breadcrumb {
 }
 
 export interface AdminNavbarProps {
-  sidebarOpen: boolean;
   sidebarCollapsed: boolean;
   onToggleSidebar: () => void;
   onOpenSidebar: () => void;
@@ -17,7 +16,6 @@ export interface AdminNavbarProps {
 }
 
 export default function AdminNavbar({
-  sidebarOpen,
   sidebarCollapsed,
   onToggleSidebar,
   onOpenSidebar,

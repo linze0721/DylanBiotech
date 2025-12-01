@@ -5,20 +5,22 @@ import {
   FiPlus,
   FiEdit2,
   FiTrash2,
-  FiSearch,
-  FiFilter,
   FiRefreshCw,
   FiAlertCircle,
   FiCheckCircle,
   FiX,
   FiTag,
 } from 'react-icons/fi';
+
 import {
   listTagCategories,
   deleteTagCategory,
   updateTagCategory,
   type TagCategory,
 } from '../services/tagCategoryApi';
+import AdminPageHeader from '../components/common/AdminPageHeader';
+import AdminSearchInput from '../components/common/AdminSearchInput';
+import AdminFilterSelect from '../components/common/AdminFilterSelect';
 
 export default function TagCategories() {
   const navigate = useNavigate();
@@ -129,20 +131,19 @@ export default function TagCategories() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-900">Tag Categories</h1>
-          <p className="text-slate-600 mt-1">Manage product tags (Best Seller, New Arrival, etc.)</p>
-        </div>
-        <button
-          onClick={() => navigate('/admin/tag-categories/new')}
-          className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
-        >
-          <FiPlus className="text-lg" />
-          Add Tag Category
-        </button>
-      </div>
+      <AdminPageHeader
+        title="Tag Categories"
+        description="Manage product tags (Best Seller, New Arrival, etc.)"
+        action={
+          <button
+            onClick={() => navigate('/admin/tag-categories/new')}
+            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+          >
+            <FiPlus className="text-lg" />
+            Add Tag Category
+          </button>
+        }
+      />
 
       {/* Error Message */}
       {error && (
@@ -170,29 +171,26 @@ export default function TagCategories() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Search */}
           <div className="relative">
-            <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Search tag categories..."
+            <AdminSearchInput
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              onChange={setSearchTerm}
+              placeholder="Search tag categories..."
+              sx={{ width: '100%' }}
             />
           </div>
 
           {/* Status Filter */}
-          <div className="relative">
-            <FiFilter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value as 'all' | 'active' | 'inactive')}
-              className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent appearance-none bg-white"
-            >
-              <option value="all">All Status</option>
-              <option value="active">Active Only</option>
-              <option value="inactive">Inactive Only</option>
-            </select>
-          </div>
+          <AdminFilterSelect
+            value={filterStatus}
+            label="Status"
+            onChange={(value) => setFilterStatus(value as 'all' | 'active' | 'inactive')}
+            options={[
+              { value: 'all', label: 'All Status' },
+              { value: 'active', label: 'Active Only' },
+              { value: 'inactive', label: 'Inactive Only' },
+            ]}
+            fullWidth
+          />
         </div>
 
         {/* Refresh Button */}
@@ -313,11 +311,10 @@ export default function TagCategories() {
                       <button
                         onClick={() => handleToggleActive(tag)}
                         disabled={updatingId === tag._id}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
-                          tag.isActive
-                            ? 'bg-green-100 text-green-800 hover:bg-green-200'
-                            : 'bg-red-100 text-red-800 hover:bg-red-200'
-                        } disabled:opacity-50`}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${tag.isActive
+                          ? 'bg-green-100 text-green-800 hover:bg-green-200'
+                          : 'bg-red-100 text-red-800 hover:bg-red-200'
+                          } disabled:opacity-50`}
                       >
                         {updatingId === tag._id ? (
                           <>

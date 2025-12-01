@@ -3,7 +3,9 @@ import ImpressiveCarousel from "../components/carousal/AnimatedCarousel";
 import type { CarouselItem } from "../types/carousel";
 import { Layout } from "@/components/layout/Layout";
 import { CategoryBar } from "@/components/categories";
-import CrazyDeals from "../components/deals/CrazyDeals";
+import FlashDrops from "../components/deals/FlashDrops";
+import { FeaturedProducts, TrendingNow, NewArrivals } from "../components/products";
+
 
 
 const HomePage: React.FC = () => {
@@ -29,7 +31,7 @@ const HomePage: React.FC = () => {
       id: 4,
       type: "text",
       title: "Trusted by Leading Hospitals",
-      text: '"DylanBiotech cut our diagnostic time by 70%." – Johns Hopkins Medical Team',
+      text: '"RogueThread cut our diagnostic time by 70%." – Johns Hopkins Medical Team',
     },
   ];
 
@@ -50,8 +52,17 @@ const HomePage: React.FC = () => {
             />
           </section>
 
-          {/* Crazy Deals Section */}
-          <CrazyDeals />
+          {/* New Arrivals Section */}
+          <NewArrivals />
+
+          {/* Flash Drops Section */}
+          <FlashDrops />
+
+          {/* Featured Products Section */}
+          <FeaturedProducts />
+
+          {/* Trending Now Section */}
+          <TrendingNow />
 
         </main>
       </div>

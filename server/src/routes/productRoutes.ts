@@ -13,6 +13,7 @@ import {
   updateProductSchema,
   deleteProductSchema,
   createVariantSchema,
+  updateVariantSchema,
   getVariantsSchema,
 } from '../validations/productValidations';
 
@@ -63,6 +64,15 @@ router.post(
   upload.single('image'),
   validate(createVariantSchema),
   productCtrl.createVariant
+);
+
+router.put(
+  '/variants/:id',
+  protect,
+  requirePermission(Permission.UPDATE_PRODUCTS),
+  upload.single('image'),
+  validate(updateVariantSchema),
+  productCtrl.updateVariant
 );
 
 export default router;

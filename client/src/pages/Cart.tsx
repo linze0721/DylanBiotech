@@ -1,11 +1,12 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { Layout } from '@/components/layout/Layout';
 import { FiMinus, FiPlus, FiTrash2, FiShoppingBag, FiArrowRight } from 'react-icons/fi';
 
 const Cart: React.FC = () => {
     const { items, itemCount, subtotal, updateQuantity, removeFromCart, clearCart } = useCart();
+    const navigate = useNavigate();
 
     const TAX_RATE = 0.18; // 18% GST
     const SHIPPING_COST = itemCount > 0 ? (subtotal > 500 ? 0 : 50) : 0;
@@ -89,7 +90,7 @@ const Cart: React.FC = () => {
                                                         Variant: <span className="font-medium">{item.variant.name}</span>
                                                     </p>
                                                 )}
-                                                <p className="text-xl font-bold text-gray-900">${price.toFixed(2)}</p>
+                                                <p className="text-xl font-bold text-gray-900">₹{price.toFixed(2)}</p>
                                             </div>
 
                                             {/* Quantity & Remove */}
@@ -143,11 +144,11 @@ const Cart: React.FC = () => {
                                 <div className="space-y-4 mb-6">
                                     <div className="flex justify-between text-gray-600">
                                         <span>Subtotal</span>
-                                        <span className="font-medium">${subtotal.toFixed(2)}</span>
+                                        <span className="font-medium">₹{subtotal.toFixed(2)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
                                         <span>Tax (GST 18%)</span>
-                                        <span className="font-medium">${tax.toFixed(2)}</span>
+                                        <span className="font-medium">₹{tax.toFixed(2)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
                                         <span>Shipping</span>
@@ -155,13 +156,13 @@ const Cart: React.FC = () => {
                                             {SHIPPING_COST === 0 ? (
                                                 <span className="text-green-600">FREE</span>
                                             ) : (
-                                                `$${SHIPPING_COST.toFixed(2)}`
+                                                `₹${SHIPPING_COST.toFixed(2)}`
                                             )}
                                         </span>
                                     </div>
                                     {subtotal > 0 && subtotal < 500 && (
                                         <p className="text-xs text-gray-500">
-                                            Add ${(500 - subtotal).toFixed(2)} more for FREE shipping!
+                                            Add ₹{(500 - subtotal).toFixed(2)} more for FREE shipping!
                                         </p>
                                     )}
                                 </div>
@@ -169,13 +170,13 @@ const Cart: React.FC = () => {
                                 <div className="border-t border-gray-200 pt-4 mb-6">
                                     <div className="flex justify-between text-lg font-bold text-gray-900">
                                         <span>Total</span>
-                                        <span>${total.toFixed(2)}</span>
+                                        <span>₹{total.toFixed(2)}</span>
                                     </div>
                                 </div>
 
                                 <button
                                     className="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition-colors flex items-center justify-center gap-2"
-                                    onClick={() => alert('Checkout functionality coming soon!')}
+                                    onClick={() => navigate('/checkout')}
                                 >
                                     Proceed to Checkout <FiArrowRight />
                                 </button>

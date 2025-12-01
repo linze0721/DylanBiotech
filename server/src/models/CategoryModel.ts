@@ -1,15 +1,15 @@
 import mongoose, { Schema, Document, Types } from 'mongoose';
 
 export interface ICategory extends Document {
-  _id: Types.ObjectId;
   name: string;
-  description: string;
-  image?: string;
   slug: string;
+  description?: string;
+  image?: string;
   isActive: boolean;
-  isMain: boolean; // true = main category (Male/Female/Unisex), false = subcategory
-  parent?: Types.ObjectId; // if subcategory, points to main category
-  level: number; // 0 = main, 1 = sub, 2 = sub-sub (if needed later)
+  isMain: boolean; // true = parent category (Level 0), false = child category (Level 1 or 2)
+  parent?: Types.ObjectId; // points to parent category (Level 0 or 1)
+  level: number; // 0 = parent, 1 = main, 2 = sub
+  order: number; // for custom ordering within same level/parent
   productCount: number;
   createdAt: Date;
   updatedAt: Date;
@@ -34,7 +34,6 @@ const categorySchema = new Schema<ICategory>({
   slug: {
     type: String,
     required: [true, 'Slug is required'], // Will be auto-generated in pre-validate hook
-    unique: true,
     lowercase: true,
     trim: true,
     validate: {
@@ -61,7 +60,11 @@ const categorySchema = new Schema<ICategory>({
   level: {
     type: Number,
     required: true,
-    default: 0 // 0 = main, 1 = sub, 2 = sub-sub (future-proof)
+    default: 0 // 0 = parent, 1 = main, 2 = sub
+  },
+  order: {
+    type: Number,
+    default: 0 // for custom ordering within same level/parent
   },
   productCount: {
     type: Number,
@@ -124,9 +127,12 @@ categorySchema.virtual('url').get(function () {
   return `/categories/${doc.slug}`;
 });
 
+// Compound index for name + parent (allows duplicate names under different parents)
+categorySchema.index({ name: 1, parent: 1 }, { unique: true });
+
 // Index for performance
 categorySchema.index({ isMain: 1, isActive: 1 });
 categorySchema.index({ parent: 1, isActive: 1 });
-// categorySchema.index({ slug: 1 });
+categorySchema.index({ level: 1, isActive: 1 });
 
 export default mongoose.model<ICategory>('Category', categorySchema);

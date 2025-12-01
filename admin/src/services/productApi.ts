@@ -1,48 +1,13 @@
-// src/services/productApi.ts
 import { apiFetch } from '../utils/apiFetch';
+import type {
+  Product,
+  CreateProductData,
+  ProductVariant,
+  CreateVariantData,
+  CategoryRef
+} from '../types/product';
 
-export interface CategoryRef {
-  _id: string;
-  name: string;
-  slug?: string;
-}
-
-export interface Product {
-  _id: string;
-  name: string;
-  brand: string;
-  description: string;
-  price: number;
-  mainCategory: string | CategoryRef;
-  subCategory?: string | CategoryRef;
-  tagCategories: string[] | Array<{ _id: string; name: string; color?: string; icon?: string }>;
-  stock: number;
-  image: string;
-  images?: string[];
-  isActive: boolean;
-  featured: boolean;
-  rating?: number;
-  reviews?: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface CreateProductData {
-  name: string;
-  brand: string;
-  description: string;
-  price: number;
-  mainCategory: string;
-  subCategory?: string;
-  tagCategories?: string[];
-  stock?: number;
-  image: string;
-  images?: string[];
-  isActive?: boolean;
-  featured?: boolean;
-  rating?: number;
-  reviews?: number;
-}
+export type { Product, CreateProductData, ProductVariant, CreateVariantData, CategoryRef };
 
 export interface ApiResponse<T> {
   success: boolean;
@@ -175,30 +140,7 @@ export async function listProducts(params: ListProductsParams = {}): Promise<Lis
 
 // ===== Product Variants =====
 
-export interface ProductVariant {
-  _id: string;
-  product: string;
-  name: string;
-  sku: string;
-  price: number;
-  stock: number;
-  attributes: Record<string, string>;
-  image?: string;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
 
-export interface CreateVariantData {
-  product: string;
-  name: string;
-  sku: string;
-  price: number;
-  stock: number;
-  attributes?: Record<string, string>;
-  image?: string;
-  isActive?: boolean;
-}
 
 export interface VariantApiResponse<T> {
   success: boolean;
@@ -235,6 +177,39 @@ export async function createVariantWithFiles(formData: FormData): Promise<Produc
   const data = await response.json();
   if (!data.success || !data.variant) {
     throw new Error(data.message || 'Failed to create variant');
+  }
+
+  return data.variant;
+}
+
+/**
+ * Update a product variant (with file upload support)
+ */
+export async function updateVariantWithFiles(id: string, formData: FormData): Promise<ProductVariant> {
+  const token = localStorage.getItem('accessToken');
+  const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const response = await fetch(`${API_BASE_URL}/products/variants/${id}`, {
+    method: 'PUT',
+    headers,
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({
+      message: `HTTP error! status: ${response.status}`,
+    }));
+    throw new Error(error.message || 'Request failed');
+  }
+
+  const data = await response.json();
+  if (!data.success || !data.variant) {
+    throw new Error(data.message || 'Failed to update variant');
   }
 
   return data.variant;

@@ -1,0 +1,215 @@
+// src/models/OrderModel.ts
+import mongoose, { Schema, Document, Types } from 'mongoose';
+
+// Order Item Interface
+export interface IOrderItem {
+    product: Types.ObjectId;
+    productName: string;
+    productImage: string;
+    brand: string;
+    variant?: {
+        _id: Types.ObjectId;
+        name: string;
+        image?: string;
+    };
+    quantity: number;
+    price: number; // Price at time of order (snapshot)
+}
+
+// Shipping Address Interface (embedded copy for historical record)
+export interface IShippingAddress {
+    name: string;
+    phone: string;
+    street: string;
+    landmark?: string;
+    city: string;
+    state: string;
+    zipCode: string;
+    country: string;
+}
+
+// Payment Info Interface
+export interface IPaymentInfo {
+    method: 'COD' | 'Online' | 'Card' | 'UPI' | 'Wallet';
+    status: 'Pending' | 'Paid' | 'Failed' | 'Refunded';
+    transactionId?: string;
+    paidAt?: Date;
+}
+
+// Order Status Enum
+export enum OrderStatus {
+    PENDING = 'Pending',
+    CONFIRMED = 'Confirmed',
+    PROCESSING = 'Processing',
+    SHIPPED = 'Shipped',
+    DELIVERED = 'Delivered',
+    CANCELLED = 'Cancelled'
+}
+
+// Main Order Interface
+export interface IOrder extends Document {
+    _id: Types.ObjectId;
+    userId: Types.ObjectId;
+    orderNumber: string; // Unique order number for user reference
+    items: IOrderItem[];
+    shippingAddress: IShippingAddress;
+
+    // Pricing breakdown (snapshot at order time)
+    subtotal: number;
+    tax: number;
+    taxRate: number;
+    shippingCost: number;
+    discount: number;
+    coupon?: {
+        code: string;
+        discountAmount: number;
+    };
+    total: number;
+
+    // Payment
+    paymentInfo: IPaymentInfo;
+
+    // Order tracking
+    status: OrderStatus;
+    statusHistory: {
+        status: OrderStatus;
+        timestamp: Date;
+        note?: string;
+    }[];
+
+    trackingNumber?: string;
+    estimatedDelivery?: Date;
+    deliveredAt?: Date;
+
+    // Cancellation
+    isCancelled: boolean;
+    cancelledAt?: Date;
+    cancellationReason?: string;
+
+    // Notes
+    orderNotes?: string;
+
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+// Order Item Schema
+const orderItemSchema = new Schema({
+    product: { type: Schema.Types.ObjectId, ref: 'Product', required: true },
+    productName: { type: String, required: true },
+    productImage: { type: String, required: true },
+    brand: { type: String, required: true },
+    variant: {
+        _id: { type: Schema.Types.ObjectId },
+        name: { type: String },
+        image: { type: String }
+    },
+    quantity: { type: Number, required: true, min: 1 },
+    price: { type: Number, required: true, min: 0 }
+});
+
+// Shipping Address Schema
+const shippingAddressSchema = new Schema({
+    name: { type: String, required: true },
+    phone: { type: String, required: true },
+    street: { type: String, required: true },
+    landmark: { type: String },
+    city: { type: String, required: true },
+    state: { type: String, required: true },
+    zipCode: { type: String, required: true },
+    country: { type: String, required: true }
+});
+
+// Payment Info Schema
+const paymentInfoSchema = new Schema({
+    method: {
+        type: String,
+        enum: ['COD', 'Online', 'Card', 'UPI', 'Wallet'],
+        required: true
+    },
+    status: {
+        type: String,
+        enum: ['Pending', 'Paid', 'Failed', 'Refunded'],
+        default: 'Pending'
+    },
+    transactionId: { type: String },
+    paidAt: { type: Date }
+});
+
+// Main Order Schema
+const orderSchema = new Schema<IOrder>(
+    {
+        userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+        orderNumber: { type: String, required: true, unique: true },
+        items: [orderItemSchema],
+        shippingAddress: { type: shippingAddressSchema, required: true },
+
+        // Pricing
+        subtotal: { type: Number, required: true, min: 0 },
+        tax: { type: Number, required: true, min: 0 },
+        taxRate: { type: Number, required: true, default: 0.18 },
+        shippingCost: { type: Number, required: true, min: 0 },
+        discount: { type: Number, default: 0, min: 0 },
+        coupon: {
+            code: { type: String },
+            discountAmount: { type: Number }
+        },
+        total: { type: Number, required: true, min: 0 },
+
+        // Payment
+        paymentInfo: { type: paymentInfoSchema, required: true },
+
+        // Order tracking
+        status: {
+            type: String,
+            enum: Object.values(OrderStatus),
+            default: OrderStatus.PENDING
+        },
+        statusHistory: [{
+            status: { type: String, enum: Object.values(OrderStatus), required: true },
+            timestamp: { type: Date, default: Date.now },
+            note: { type: String }
+        }],
+
+        trackingNumber: { type: String },
+        estimatedDelivery: { type: Date },
+        deliveredAt: { type: Date },
+
+        // Cancellation
+        isCancelled: { type: Boolean, default: false },
+        cancelledAt: { type: Date },
+        cancellationReason: { type: String },
+
+        // Notes
+        orderNotes: { type: String }
+    },
+    {
+        timestamps: true
+    }
+);
+
+// Indexes for faster queries
+orderSchema.index({ userId: 1, createdAt: -1 });
+orderSchema.index({ orderNumber: 1 });
+orderSchema.index({ status: 1 });
+
+// Generate unique order number
+orderSchema.pre('save', async function (next) {
+    if (this.isNew) {
+        // Generate order number: ORD-YYYYMMDD-XXXXX
+        const date = new Date();
+        const dateStr = date.toISOString().slice(0, 10).replace(/-/g, '');
+        const randomStr = Math.random().toString(36).substring(2, 7).toUpperCase();
+        this.orderNumber = `ORD-${dateStr}-${randomStr}`;
+
+        // Initialize status history
+        this.statusHistory = [{
+            status: this.status,
+            timestamp: new Date(),
+            note: 'Order created'
+        }];
+    }
+    next();
+});
+
+export default mongoose.model<IOrder>('Order', orderSchema);

@@ -10,6 +10,7 @@ import {
   FiTrendingUp,
   FiBarChart2,
   FiShield,
+  FiShoppingCart,
 } from 'react-icons/fi';
 import { type NavItem } from '../../components/sidebar/AdminSidebar';
 
@@ -43,6 +44,8 @@ export const sidebarConfig: NavItem[] = [
       { name: 'Add Tag', href: '/admin/tag-categories/new', icon: <FiTag /> },
     ],
   },
+  { name: 'Coupons', href: '/admin/coupons', icon: <FiTag /> },
+  { name: 'Orders', href: '/admin/orders', icon: <FiShoppingCart /> },
   { name: 'Users', href: '/admin/users', icon: <FiUsers /> },
   { name: 'Admin Management', href: '/admin/admins', icon: <FiShield />, requireSuperAdmin: true },
   { name: 'Analytics', href: '/admin/analytics', icon: <FiBarChart2 /> },

@@ -3,6 +3,7 @@ import { Request, Response } from "express";
 import asyncHandler from "express-async-handler";
 import { UserService } from "../services/UserService";
 import User from "../models/UserModel";
+import Address from "../models/AddressModel";
 
 const userService = new UserService();
 
@@ -18,12 +19,17 @@ export const getUserProfile = asyncHandler(
       res.status(404);
       throw new Error("User not found");
     }
+
+    // Get user's addresses
+    const addresses = await Address.find({ userId: user._id }).sort({ createdAt: -1 });
+
     res.json({
       _id: user._id,
       name: user.name,
       email: user.email,
       phone: user.phone,
       role: user.role,
+      addresses: addresses,
       adminLevel: user.role === 'admin' ? user.adminLevel : undefined,
       permissions: user.role === 'admin' ? user.permissions : undefined,
     });
@@ -108,6 +114,159 @@ export const deleteUserAccount = asyncHandler(
     res.json({ message: "Your account has been permanently deleted." });
   }
 );
+
+/**
+ * @desc    Add new address
+ * @route   POST /api/users/profile/address
+ * @access  Private
+ */
+export const addAddress = asyncHandler(async (req: Request, res: Response) => {
+  const userId = (req as any).user._id;
+  const { name, phone, street, landmark, city, state, zipCode, country, type, isDefault } = req.body;
+
+  // If setting as default or it's the first address, unset other defaults
+  if (isDefault) {
+    await Address.updateMany({ userId }, { isDefault: false });
+  } else {
+    // Check if this is the first address
+    const existingAddresses = await Address.countDocuments({ userId });
+    if (existingAddresses === 0) {
+      // First address should be default
+      req.body.isDefault = true;
+    }
+  }
+
+  const newAddress = await Address.create({
+    userId,
+    name,
+    phone,
+    street,
+    landmark,
+    city,
+    state,
+    zipCode,
+    country,
+    type,
+    isDefault: req.body.isDefault || false
+  });
+
+  const addresses = await Address.find({ userId }).sort({ createdAt: -1 });
+
+  res.status(201).json({
+    success: true,
+    addresses,
+  });
+});
+
+/**
+ * @desc    Update address
+ * @route   PUT /api/users/profile/address/:id
+ * @access  Private
+ */
+export const updateAddress = asyncHandler(async (req: Request, res: Response) => {
+  const userId = (req as any).user._id;
+  const addressId = req.params.id;
+
+  const address = await Address.findOne({ _id: addressId, userId });
+
+  if (!address) {
+    res.status(404);
+    throw new Error("Address not found");
+  }
+
+  const { name, phone, street, landmark, city, state, zipCode, country, type, isDefault } = req.body;
+
+  address.name = name || address.name;
+  address.phone = phone || address.phone;
+  address.street = street || address.street;
+  address.landmark = landmark !== undefined ? landmark : address.landmark;
+  address.city = city || address.city;
+  address.state = state || address.state;
+  address.zipCode = zipCode || address.zipCode;
+  address.country = country || address.country;
+  address.type = type || address.type;
+
+  if (isDefault && !address.isDefault) {
+    // Unset other defaults
+    await Address.updateMany({ userId, _id: { $ne: addressId } }, { isDefault: false });
+    address.isDefault = true;
+  }
+
+  await address.save();
+
+  const addresses = await Address.find({ userId }).sort({ createdAt: -1 });
+
+  res.json({
+    success: true,
+    addresses,
+  });
+});
+
+/**
+ * @desc    Delete address
+ * @route   DELETE /api/users/profile/address/:id
+ * @access  Private
+ */
+export const deleteAddress = asyncHandler(async (req: Request, res: Response) => {
+  const userId = (req as any).user._id;
+  const addressId = req.params.id;
+
+  const address = await Address.findOne({ _id: addressId, userId });
+
+  if (!address) {
+    res.status(404);
+    throw new Error("Address not found");
+  }
+
+  // If deleting default address, make another one default if exists
+  if (address.isDefault) {
+    const otherAddress = await Address.findOne({ userId, _id: { $ne: addressId } });
+    if (otherAddress) {
+      otherAddress.isDefault = true;
+      await otherAddress.save();
+    }
+  }
+
+  await Address.deleteOne({ _id: addressId });
+
+  const addresses = await Address.find({ userId }).sort({ createdAt: -1 });
+
+  res.json({
+    success: true,
+    addresses,
+  });
+});
+
+/**
+ * @desc    Set default address
+ * @route   PUT /api/users/profile/address/:id/default
+ * @access  Private
+ */
+export const setDefaultAddress = asyncHandler(async (req: Request, res: Response) => {
+  const userId = (req as any).user._id;
+  const addressId = req.params.id;
+
+  const address = await Address.findOne({ _id: addressId, userId });
+
+  if (!address) {
+    res.status(404);
+    throw new Error("Address not found");
+  }
+
+  // Unset all other defaults
+  await Address.updateMany({ userId }, { isDefault: false });
+
+  // Set this as default
+  address.isDefault = true;
+  await address.save();
+
+  const addresses = await Address.find({ userId }).sort({ createdAt: -1 });
+
+  res.json({
+    success: true,
+    addresses,
+  });
+});
 
 /**
  * @desc    List all users (Admin only)
@@ -278,8 +437,8 @@ export const deleteUser = asyncHandler(
 
       res.json({
         success: true,
-        message: hardDelete 
-          ? "User permanently deleted" 
+        message: hardDelete
+          ? "User permanently deleted"
           : "User deleted successfully (soft delete)",
       });
     } catch (error: any) {

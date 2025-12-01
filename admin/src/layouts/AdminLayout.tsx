@@ -42,16 +42,16 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     return breadcrumbs;
   };
 
-      // Get page title
-      const getPageTitle = (): string => {
-        return (
-          sidebarConfig.find((item) => isActive(item.href))?.name ||
-          sidebarConfig
-            .flatMap((item) => (item.children ? item.children : [item]))
-            .find((item) => location.pathname === item.href)?.name ||
-          'Admin'
-        );
-      };
+  // Get page title
+  const getPageTitle = (): string => {
+    return (
+      sidebarConfig.find((item) => isActive(item.href))?.name ||
+      sidebarConfig
+        .flatMap((item) => (item.children ? item.children : [item]))
+        .find((item) => location.pathname === item.href)?.name ||
+      'Admin'
+    );
+  };
 
   // Filter nav items based on user permissions
   const isSuperAdmin = user?.adminLevel === 3;
@@ -81,7 +81,6 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
       {/* Top Navbar Component */}
       <AdminNavbar
-        sidebarOpen={sidebarOpen}
         sidebarCollapsed={sidebarCollapsed}
         onToggleSidebar={() => setSidebarCollapsed(!sidebarCollapsed)}
         onOpenSidebar={() => setSidebarOpen(true)}
@@ -90,9 +89,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       />
 
       {/* Main content */}
-      <div className={`flex flex-1 flex-col w-full transition-all duration-300 pt-16 ${
-        sidebarCollapsed ? 'lg:ml-20' : 'lg:ml-72'
-      }`}>
+      <div className={`flex flex-1 flex-col w-full transition-all duration-300 pt-16 ${sidebarCollapsed ? 'lg:ml-20' : 'lg:ml-72'
+        }`}>
         {/* Page content */}
         <main className="flex-1 p-4 lg:p-6 bg-gradient-to-br from-gray-50 via-white to-gray-50 min-h-0">
           <div className="max-w-7xl mx-auto">

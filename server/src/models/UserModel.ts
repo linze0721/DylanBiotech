@@ -26,16 +26,12 @@ const userSchema = new Schema<IUser>({
   email: { type: String, required: false, unique: true },
   password: { type: String, required: false },
   role: { type: String, enum: ['user', 'admin'], default: 'user' },
-  adminLevel: { 
-    type: Number, 
+  adminLevel: {
+    type: Number,
     enum: [AdminLevel.MODERATOR, AdminLevel.ADMIN, AdminLevel.SUPER_ADMIN],
-    default: null,
-    required: function(this: IUser) {
-      return this.role === 'admin';
-    }
   },
-  permissions: { 
-    type: [String], 
+  permissions: {
+    type: [String],
     enum: Object.values(Permission),
     default: []
   },
@@ -71,10 +67,10 @@ userSchema.methods.matchPassword = async function (enteredPassword: string) {
 // Check if user has a specific permission
 userSchema.methods.hasPermission = function (permission: Permission): boolean {
   if (this.role !== 'admin') return false;
-  
+
   // Super admin has all permissions
   if (this.adminLevel === AdminLevel.SUPER_ADMIN) return true;
-  
+
   // Check custom permissions
   return this.permissions && this.permissions.includes(permission);
 };

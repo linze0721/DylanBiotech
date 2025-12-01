@@ -1,9 +1,7 @@
-// src/pages/Products.tsx
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   FiPlus,
-  FiSearch,
   FiEdit,
   FiTrash2,
   FiEye,
@@ -15,8 +13,13 @@ import {
   FiStar,
   FiPackage,
 } from 'react-icons/fi';
+
 import { listProducts, deleteProduct, type Product, type ListProductsParams } from '../services/productApi';
 import { listCategories, type Category } from '../services/categoryApi';
+import AdminPageHeader from '../components/common/AdminPageHeader';
+
+import AdminSearchInput from '../components/common/AdminSearchInput';
+import AdminFilterSelect from '../components/common/AdminFilterSelect';
 
 export default function Products() {
   const navigate = useNavigate();
@@ -44,10 +47,16 @@ export default function Products() {
   const [showFilters, setShowFilters] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  // Load products
+  // Debounce search term
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState(searchTerm);
+
   useEffect(() => {
-    loadProducts();
-  }, [page, selectedCategory, selectedBrand, featuredFilter]);
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm);
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
   // Load categories for filter
   useEffect(() => {
@@ -81,7 +90,7 @@ export default function Products() {
         ...(selectedCategory && { category: selectedCategory }),
         ...(selectedBrand && { brand: selectedBrand }),
         ...(featuredFilter !== null && { featured: featuredFilter }),
-        ...(searchTerm && { search: searchTerm }),
+        ...(debouncedSearchTerm && { search: debouncedSearchTerm }),
       };
 
       const response = await listProducts(params);
@@ -97,20 +106,16 @@ export default function Products() {
     }
   };
 
-  // Handle search (debounced)
+  // Reset page when filters change
   useEffect(() => {
-    const timer = setTimeout(() => {
-      if (searchTerm) {
-        // Reset to page 1 when searching
-        setPage(1);
-        loadProducts();
-      } else {
-        loadProducts();
-      }
-    }, 500);
+    setPage(1);
+  }, [debouncedSearchTerm, selectedCategory, selectedBrand, featuredFilter]);
 
-    return () => clearTimeout(timer);
-  }, [searchTerm]);
+  // Load products
+  useEffect(() => {
+    loadProducts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, debouncedSearchTerm, selectedCategory, selectedBrand, featuredFilter]);
 
   const handleDelete = async (id: string, name: string) => {
     if (!window.confirm(`Are you sure you want to delete "${name}"? This action cannot be undone.`)) {
@@ -142,20 +147,19 @@ export default function Products() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-900">Products</h1>
-          <p className="text-slate-600 mt-1">Manage all your products</p>
-        </div>
-        <button
-          onClick={() => navigate('/admin/products/new')}
-          className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium"
-        >
-          <FiPlus className="text-lg" />
-          Add Product
-        </button>
-      </div>
+      <AdminPageHeader
+        title="Products"
+        description="Manage all your products"
+        action={
+          <button
+            onClick={() => navigate('/admin/products/new')}
+            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+          >
+            <FiPlus className="text-lg" />
+            Add Product
+          </button>
+        }
+      />
 
       {/* Error Message */}
       {error && (
@@ -175,24 +179,20 @@ export default function Products() {
         <div className="flex flex-col lg:flex-row gap-4">
           {/* Search */}
           <div className="flex-1">
-            <div className="relative">
-              <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search products by name, brand, or description..."
-                className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-              />
-            </div>
+            <AdminSearchInput
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="Search products by name, brand, or description..."
+              sx={{ flex: 1 }}
+            />
           </div>
 
           {/* Filter Toggle */}
           <button
             onClick={() => setShowFilters(!showFilters)}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors ${showFilters || hasActiveFilters
-                ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
-                : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+              ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
+              : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
               }`}
           >
             <FiFilter className="text-lg" />
@@ -220,62 +220,50 @@ export default function Products() {
         {showFilters && (
           <div className="mt-4 pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Category Filter */}
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">Category</label>
-              <select
-                value={selectedCategory}
-                onChange={(e) => {
-                  setSelectedCategory(e.target.value);
-                  setPage(1);
-                }}
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-              >
-                <option value="">All Categories</option>
-                {categories.map((cat) => (
-                  <option key={cat._id} value={cat._id}>
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <AdminFilterSelect
+              value={selectedCategory}
+              label="Category"
+              onChange={(value) => {
+                setSelectedCategory(value);
+                setPage(1);
+              }}
+              options={[
+                { value: '', label: 'All Categories' },
+                ...categories.map((cat) => ({ value: cat._id, label: cat.name })),
+              ]}
+              fullWidth
+            />
 
             {/* Brand Filter */}
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">Brand</label>
-              <select
-                value={selectedBrand}
-                onChange={(e) => {
-                  setSelectedBrand(e.target.value);
-                  setPage(1);
-                }}
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-              >
-                <option value="">All Brands</option>
-                {brands.map((brand) => (
-                  <option key={brand} value={brand}>
-                    {brand}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <AdminFilterSelect
+              value={selectedBrand}
+              label="Brand"
+              onChange={(value) => {
+                setSelectedBrand(value);
+                setPage(1);
+              }}
+              options={[
+                { value: '', label: 'All Brands' },
+                ...brands.map((brand) => ({ value: brand, label: brand })),
+              ]}
+              fullWidth
+            />
 
             {/* Featured Filter */}
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">Featured</label>
-              <select
-                value={featuredFilter === null ? '' : featuredFilter.toString()}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setFeaturedFilter(value === '' ? null : value === 'true');
-                  setPage(1);
-                }}
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-              >
-                <option value="">All Products</option>
-                <option value="true">Featured Only</option>
-                <option value="false">Not Featured</option>
-              </select>
-            </div>
+            <AdminFilterSelect
+              value={featuredFilter === null ? '' : featuredFilter.toString()}
+              label="Featured"
+              onChange={(value) => {
+                setFeaturedFilter(value === '' ? null : value === 'true');
+                setPage(1);
+              }}
+              options={[
+                { value: '', label: 'All Products' },
+                { value: 'true', label: 'Featured Only' },
+                { value: 'false', label: 'Not Featured' },
+              ]}
+              fullWidth
+            />
           </div>
         )}
       </div>
@@ -383,7 +371,7 @@ export default function Products() {
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="text-sm font-medium text-slate-900">${product.price.toFixed(2)}</span>
+                        <span className="text-sm font-medium text-slate-900">₹{product.price.toFixed(2)}</span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span
@@ -397,8 +385,8 @@ export default function Products() {
                         <div className="flex items-center gap-2">
                           <span
                             className={`px-2 py-1 text-xs font-medium rounded-full ${product.isActive
-                                ? 'bg-green-100 text-green-800'
-                                : 'bg-red-100 text-red-800'
+                              ? 'bg-green-100 text-green-800'
+                              : 'bg-red-100 text-red-800'
                               }`}
                           >
                             {product.isActive ? 'Active' : 'Inactive'}
@@ -474,8 +462,8 @@ export default function Products() {
                           key={pageNum}
                           onClick={() => setPage(pageNum)}
                           className={`px-3 py-1 text-sm rounded-lg transition-colors ${page === pageNum
-                              ? 'bg-indigo-600 text-white'
-                              : 'text-slate-700 hover:bg-slate-100'
+                            ? 'bg-indigo-600 text-white'
+                            : 'text-slate-700 hover:bg-slate-100'
                             }`}
                         >
                           {pageNum}

@@ -15,13 +15,20 @@ export interface Category {
     updatedAt: string;
 }
 
+export interface MainCategory {
+    _id: string;
+    name: string;
+    slug: string;
+    subcategories: Category[]; // Level 2 categories
+}
+
 export interface CategoryHierarchy {
     _id: string;
     name: string;
     slug: string;
     description?: string;
     image?: string;
-    subcategories: Category[];
+    mainCategories: MainCategory[]; // Level 1 categories with their Level 2 children
 }
 
 export interface CreateCategoryInput {

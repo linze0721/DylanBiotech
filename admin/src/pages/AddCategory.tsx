@@ -55,9 +55,15 @@ export default function AddCategory() {
     isActive: true,
   });
 
+  // Category level: 0 = Parent, 1 = Main, 2 = Sub
+  const [categoryLevel, setCategoryLevel] = useState(0);
+
   // File upload
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [parentCategories, setParentCategories] = useState<Category[]>([]);
   const [mainCategories, setMainCategories] = useState<Category[]>([]);
+  const [filteredMainCategories, setFilteredMainCategories] = useState<Category[]>([]);
+  const [selectedParentId, setSelectedParentId] = useState<string>('');
 
   // Form errors
   const [errors, setErrors] = useState<FormErrors>({});
@@ -80,11 +86,29 @@ export default function AddCategory() {
           return;
         }
 
+        // Determine level based on category.level
+        setCategoryLevel(category.level);
+
+        // If level 2, we need to find the grandparent
+        if (category.level === 2) {
+          const parentId = typeof category.parent === 'object' ? category.parent._id : category.parent;
+          if (parentId) {
+            const parentCat = await getCategoryById(parentId);
+            if (parentCat && parentCat.parent) {
+              const grandParentId = typeof parentCat.parent === 'object' ? parentCat.parent._id : parentCat.parent;
+              setSelectedParentId(grandParentId || '');
+            }
+          }
+        } else if (category.level === 1) {
+          const parentId = typeof category.parent === 'object' ? category.parent._id : category.parent;
+          setSelectedParentId(parentId || '');
+        }
+
         setFormData({
           name: category.name,
           description: category.description || '',
           image: category.image || '',
-          isMain: category.isMain,
+          isMain: category.level === 0,
           parent:
             typeof category.parent === 'object' && category.parent !== null
               ? (category.parent as any)._id
@@ -103,19 +127,52 @@ export default function AddCategory() {
     loadCategory();
   }, [categoryId, navigate]);
 
-  // Load main categories for parent dropdown
+  // Load all categories
   useEffect(() => {
-    async function loadMainCategories() {
+    async function loadAllCategories() {
       try {
-        const allCategories = await listCategories();
-        const mains = allCategories.filter((cat) => cat.isMain && cat.isActive);
+        const allCategories = await listCategories({ all: true });
+        const parents = allCategories.filter((cat) => cat.level === 0 && cat.isActive);
+        const mains = allCategories.filter((cat) => cat.level === 1 && cat.isActive);
+        setParentCategories(parents);
         setMainCategories(mains);
       } catch (err) {
-        console.error('Failed to load main categories:', err);
+        console.error('Failed to load categories:', err);
       }
     }
-    loadMainCategories();
+    loadAllCategories();
   }, []);
+
+  // Filter main categories when parent is selected
+  useEffect(() => {
+    if (selectedParentId) {
+      const filtered = mainCategories.filter((cat) => {
+        const parentId = typeof cat.parent === 'object' ? cat.parent._id : cat.parent;
+        return parentId === selectedParentId;
+      });
+      setFilteredMainCategories(filtered);
+    } else {
+      setFilteredMainCategories([]);
+    }
+  }, [selectedParentId, mainCategories]);
+
+  // Handle level change
+  const handleLevelChange = (level: number) => {
+    setCategoryLevel(level);
+    setFormData((prev) => ({
+      ...prev,
+      isMain: level === 0,
+      parent: undefined,
+    }));
+    setSelectedParentId('');
+    if (errors.parent) {
+      setErrors((prev) => {
+        const newErrors = { ...prev };
+        delete newErrors.parent;
+        return newErrors;
+      });
+    }
+  };
 
   // Handle input change
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -142,14 +199,6 @@ export default function AddCategory() {
         return newErrors;
       });
     }
-
-    // If isMain changes, clear parent
-    if (name === 'isMain') {
-      setFormData((prev) => ({
-        ...prev,
-        parent: checked ? undefined : prev.parent,
-      }));
-    }
   };
 
   // Handle image file upload
@@ -165,7 +214,6 @@ export default function AddCategory() {
         return;
       }
       setImageFile(file);
-      // Clear URL if file is selected
       setFormData((prev) => ({ ...prev, image: '' }));
       if (errors.image) {
         setErrors((prev) => {
@@ -180,7 +228,6 @@ export default function AddCategory() {
   // Handle image URL change
   const handleImageUrlChange = (url: string) => {
     setFormData((prev) => ({ ...prev, image: url }));
-    // Clear file if URL is provided
     if (url) {
       setImageFile(null);
     }
@@ -218,17 +265,17 @@ export default function AddCategory() {
       newErrors.description = 'Description cannot exceed 500 characters';
     }
 
-    if (!formData.isMain && !formData.parent) {
-      newErrors.parent = 'Sub categories must have a parent category';
+    // Level 0 (Parent) should not have a parent
+    if (categoryLevel === 0 && formData.parent) {
+      newErrors.parent = 'Parent categories cannot have a parent';
     }
 
-    if (formData.isMain && formData.parent) {
-      newErrors.parent = 'Main categories cannot have a parent';
+    // Level 1 (Main) and Level 2 (Sub) must have a parent
+    if ((categoryLevel === 1 || categoryLevel === 2) && !formData.parent) {
+      newErrors.parent = 'This category level requires a parent category';
     }
 
-    if (!imageFile && !formData.image) {
-      // Image is optional, so we don't require it
-    } else if (formData.image && !isValidImageUrl(formData.image)) {
+    if (formData.image && !isValidImageUrl(formData.image)) {
       newErrors.image = 'Please enter a valid image URL';
     }
 
@@ -251,11 +298,10 @@ export default function AddCategory() {
       setLoading(true);
 
       if (imageFile) {
-        // Use FormData for file upload
         const formDataToSend = new FormData();
         formDataToSend.append('name', formData.name.trim());
         formDataToSend.append('description', formData.description.trim());
-        formDataToSend.append('isMain', formData.isMain.toString());
+        formDataToSend.append('isMain', (categoryLevel === 0).toString());
         if (formData.parent) {
           formDataToSend.append('parent', formData.parent);
         }
@@ -268,11 +314,10 @@ export default function AddCategory() {
           await createCategoryWithFile(formDataToSend);
         }
       } else {
-        // Use JSON for URL-only
         const dataToSend: CreateCategoryData | UpdateCategoryData = {
           name: formData.name.trim(),
           description: formData.description.trim(),
-          isMain: formData.isMain,
+          isMain: categoryLevel === 0,
           parent: formData.parent,
           isActive: formData.isActive ?? true,
         };
@@ -380,7 +425,7 @@ export default function AddCategory() {
               onChange={handleChange}
               className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${errors.name ? 'border-red-300' : 'border-slate-300'
                 }`}
-              placeholder="e.g., Perfumes, Deodorants"
+              placeholder="e.g., Men, Topwear, T-Shirts"
               maxLength={100}
             />
             {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
@@ -405,78 +450,88 @@ export default function AddCategory() {
             />
             {errors.description && <p className="mt-1 text-sm text-red-600">{errors.description}</p>}
             <p className="mt-1 text-xs text-slate-500">
-              {formData.description.length}/500 characters (minimum 10)
+              {formData.description.length}/500 characters
             </p>
           </div>
         </div>
 
-        {/* Category Type */}
+        {/* Category Level */}
         <div className="space-y-4">
-          <h2 className="text-xl font-semibold text-slate-900">Category Type</h2>
+          <h2 className="text-xl font-semibold text-slate-900">Category Level</h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Main Category Option */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Level 0: Parent Category */}
             <div
-              onClick={() => {
-                setFormData((prev) => ({ ...prev, isMain: true, parent: undefined }));
-                if (errors.parent) {
-                  setErrors((prev) => {
-                    const newErrors = { ...prev };
-                    delete newErrors.parent;
-                    return newErrors;
-                  });
-                }
-              }}
-              className={`cursor-pointer relative flex items-start p-4 rounded-xl border-2 transition-all ${formData.isMain
+              onClick={() => handleLevelChange(0)}
+              className={`cursor-pointer relative flex flex-col p-4 rounded-xl border-2 transition-all ${categoryLevel === 0
                 ? 'border-indigo-600 bg-indigo-50/50'
                 : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                 }`}
             >
-              <div className="flex items-center h-5">
+              <div className="flex items-center gap-2 mb-2">
                 <input
                   type="radio"
-                  name="categoryType"
-                  checked={formData.isMain}
-                  onChange={() => { }} // Handled by div click
+                  name="categoryLevel"
+                  checked={categoryLevel === 0}
+                  onChange={() => { }}
                   className="h-4 w-4 text-indigo-600 border-slate-300 focus:ring-indigo-500"
                 />
+                <label className="font-medium text-slate-900 cursor-pointer">Parent (Level 0)</label>
               </div>
-              <div className="ml-3">
-                <label className="font-medium text-slate-900 cursor-pointer">Main Category</label>
-                <p className="text-sm text-slate-500 mt-1">
-                  Top-level category (e.g., Men, Women, Kids). Does not have a parent.
-                </p>
-              </div>
+              <p className="text-sm text-slate-500 ml-6">
+                Top-level category<br />(e.g., Men, Women, Kids)
+              </p>
             </div>
 
-            {/* Sub Category Option */}
+            {/* Level 1: Main Category */}
             <div
-              onClick={() => setFormData((prev) => ({ ...prev, isMain: false }))}
-              className={`cursor-pointer relative flex items-start p-4 rounded-xl border-2 transition-all ${!formData.isMain
+              onClick={() => handleLevelChange(1)}
+              className={`cursor-pointer relative flex flex-col p-4 rounded-xl border-2 transition-all ${categoryLevel === 1
                 ? 'border-indigo-600 bg-indigo-50/50'
                 : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                 }`}
             >
-              <div className="flex items-center h-5">
+              <div className="flex items-center gap-2 mb-2">
                 <input
                   type="radio"
-                  name="categoryType"
-                  checked={!formData.isMain}
-                  onChange={() => { }} // Handled by div click
+                  name="categoryLevel"
+                  checked={categoryLevel === 1}
+                  onChange={() => { }}
                   className="h-4 w-4 text-indigo-600 border-slate-300 focus:ring-indigo-500"
                 />
+                <label className="font-medium text-slate-900 cursor-pointer">Main (Level 1)</label>
               </div>
-              <div className="ml-3">
-                <label className="font-medium text-slate-900 cursor-pointer">Sub Category</label>
-                <p className="text-sm text-slate-500 mt-1">
-                  Belongs to a main category (e.g., Shirts, Shoes). Requires a parent.
-                </p>
+              <p className="text-sm text-slate-500 ml-6">
+                Under a parent<br />(e.g., Topwear, Bottomwear)
+              </p>
+            </div>
+
+            {/* Level 2: Sub Category */}
+            <div
+              onClick={() => handleLevelChange(2)}
+              className={`cursor-pointer relative flex flex-col p-4 rounded-xl border-2 transition-all ${categoryLevel === 2
+                ? 'border-indigo-600 bg-indigo-50/50'
+                : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                }`}
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <input
+                  type="radio"
+                  name="categoryLevel"
+                  checked={categoryLevel === 2}
+                  onChange={() => { }}
+                  className="h-4 w-4 text-indigo-600 border-slate-300 focus:ring-indigo-500"
+                />
+                <label className="font-medium text-slate-900 cursor-pointer">Sub (Level 2)</label>
               </div>
+              <p className="text-sm text-slate-500 ml-6">
+                Under a main category<br />(e.g., T-Shirts, Jeans)
+              </p>
             </div>
           </div>
 
-          {/* Parent Category (only if not main) */}
-          {!formData.isMain && (
+          {/* Parent Selection for Level 1 */}
+          {categoryLevel === 1 && (
             <div className="animate-in slide-in-from-top-2 fade-in duration-200">
               <label htmlFor="parent" className="block text-sm font-medium text-slate-700 mb-2">
                 Select Parent Category <span className="text-red-500">*</span>
@@ -489,18 +544,75 @@ export default function AddCategory() {
                 className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${errors.parent ? 'border-red-300' : 'border-slate-300'
                   }`}
               >
-                <option value="">-- Select Parent --</option>
-                {mainCategories.map((cat) => (
+                <option value="">-- Select Parent Category --</option>
+                {parentCategories.map((cat) => (
                   <option key={cat._id} value={cat._id}>
                     {cat.name}
                   </option>
                 ))}
               </select>
               {errors.parent && <p className="mt-1 text-sm text-red-600">{errors.parent}</p>}
-              {mainCategories.length === 0 && (
+              {parentCategories.length === 0 && (
                 <div className="mt-2 p-3 bg-yellow-50 text-yellow-700 text-sm rounded-lg flex items-center gap-2">
                   <FiAlertCircle />
-                  No main categories found. Please create a main category first.
+                  No parent categories found. Please create a parent category (Level 0) first.
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Parent Selection for Level 2 (Two dropdowns: Parent then Main) */}
+          {categoryLevel === 2 && (
+            <div className="space-y-4 animate-in slide-in-from-top-2 fade-in duration-200">
+              <div>
+                <label htmlFor="grandParent" className="block text-sm font-medium text-slate-700 mb-2">
+                  Select Parent Category <span className="text-red-500">*</span>
+                </label>
+                <select
+                  id="grandParent"
+                  value={selectedParentId}
+                  onChange={(e) => {
+                    setSelectedParentId(e.target.value);
+                    setFormData((prev) => ({ ...prev, parent: undefined }));
+                  }}
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                >
+                  <option value="">-- Select Parent --</option>
+                  {parentCategories.map((cat) => (
+                    <option key={cat._id} value={cat._id}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {selectedParentId && (
+                <div>
+                  <label htmlFor="parent" className="block text-sm font-medium text-slate-700 mb-2">
+                    Select Main Category <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    id="parent"
+                    name="parent"
+                    value={formData.parent || ''}
+                    onChange={handleChange}
+                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${errors.parent ? 'border-red-300' : 'border-slate-300'
+                      }`}
+                  >
+                    <option value="">-- Select Main Category --</option>
+                    {filteredMainCategories.map((cat) => (
+                      <option key={cat._id} value={cat._id}>
+                        {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.parent && <p className="mt-1 text-sm text-red-600">{errors.parent}</p>}
+                  {filteredMainCategories.length === 0 && (
+                    <div className="mt-2 p-3 bg-yellow-50 text-yellow-700 text-sm rounded-lg flex items-center gap-2">
+                      <FiAlertCircle />
+                      No main categories found under the selected parent. Please create a main category (Level 1) first.
+                    </div>
+                  )}
                 </div>
               )}
             </div>

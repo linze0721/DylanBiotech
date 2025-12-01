@@ -18,6 +18,8 @@ const router = Router();
 // Public
 router.get('/', validate(listCategoriesSchema), ctrl.listCategories);
 router.get('/hierarchy', ctrl.getCategoryHierarchy);
+router.get('/:id/descendants-count', ctrl.getCategoryDescendantsCount);
+router.get('/:id/descendants', ctrl.getCategoryDescendants);
 router.get('/:slug', validate(getCategorySchema), ctrl.getCategory);
 
 // Admin routes with permission checks
@@ -36,6 +38,12 @@ router.put(
   upload.single('image'),
   validate(updateCategorySchema),
   ctrl.updateCategory
+);
+router.post(
+  '/reorder',
+  protect,
+  requirePermission(Permission.MANAGE_CATEGORIES),
+  ctrl.reorderCategories
 );
 router.delete(
   '/:id',

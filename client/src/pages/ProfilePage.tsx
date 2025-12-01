@@ -3,10 +3,11 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
 import { apiFetch } from "../utils/apiFetch";
-import { ProfileTab } from "../components/profile/ProfileTab"; // Will be used for "My Services"
+// import { ProfileTab } from "../components/profile/ProfileTab"; // Will be used for "My Services"
 import { OrdersTab } from "../components/profile/OrdersTab";
 import { FavoritesTab } from "../components/profile/FavoritesTab";
 import { SettingsTab } from "../components/profile/SettingsTab";
+import { AddressTab } from "../components/profile/AddressTab";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   Box,
@@ -23,12 +24,13 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import { Layout } from "../components/layout/Layout";
 
 // ✅ Updated tab structure
-type TabValue = "services" | "orders" | "favorites" | "settings";
+type TabValue = "services" | "orders" | "favorites" | "settings" | "addresses";
 
 const TABS: { value: TabValue; label: string }[] = [
   { value: "services", label: "My Services" },
   { value: "orders", label: "Order History" },
   { value: "favorites", label: "Favorites" },
+  { value: "addresses", label: "Addresses" },
   { value: "settings", label: "Settings" },
 ];
 
@@ -42,7 +44,7 @@ export default function ProfilePage() {
     const tabParam = urlParams.get("tab");
     if (
       tabParam &&
-      ["services", "orders", "favorites", "settings"].includes(tabParam)
+      ["services", "orders", "favorites", "settings", "addresses"].includes(tabParam)
     ) {
       return tabParam as TabValue;
     }
@@ -122,20 +124,22 @@ export default function ProfilePage() {
     avatar: profileData?.avatar || "",
   };
 
-const renderContent = () => {
-  switch (activeTab) {
-    case "services":
-      return <Typography>My Services — Coming Soon</Typography>;
-    case "orders":
-      return <OrdersTab />;
-    case "favorites":
-      return <FavoritesTab />;
-    case "settings":
-      return <SettingsTab profileData={safeProfile} />;
-    default:
-      return <Typography>My Services — Coming Soon</Typography>;
-  }
-};
+  const renderContent = () => {
+    switch (activeTab) {
+      case "services":
+        return <Typography>My Services — Coming Soon</Typography>;
+      case "orders":
+        return <OrdersTab />;
+      case "favorites":
+        return <FavoritesTab />;
+      case "addresses":
+        return <AddressTab />;
+      case "settings":
+        return <SettingsTab profileData={safeProfile} />;
+      default:
+        return <Typography>My Services — Coming Soon</Typography>;
+    }
+  };
   return (
     <>
       <Navbar />

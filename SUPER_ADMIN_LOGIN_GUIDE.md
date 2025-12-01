@@ -16,7 +16,7 @@
 
 3. Follow the prompts:
    - **Enter admin name**: Type the admin's full name (e.g., "John Doe")
-   - **Enter admin email**: Type a valid email address (e.g., "admin@dylanbiotech.com")
+   - **Enter admin email**: Type a valid email address (e.g., "admin@roguethread.com")
    - **Enter admin password**: 
      - Must be at least 8 characters
      - Must contain at least one uppercase letter
@@ -63,7 +63,7 @@ Once logged in, you should see:
 ## Example Credentials
 
 If you created an admin with:
-- **Email**: `admin@dylanbiotech.com`
+- **Email**: `admin@roguethread.com`
 - **Password**: `Admin123!`
 
 You would login with these exact credentials.

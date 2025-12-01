@@ -18,6 +18,10 @@ import AdminManagement from './pages/AdminManagement';
 import Analytics from './pages/Analytics';
 import Settings from './pages/Settings';
 import Profile from './pages/Profile';
+import Orders from './pages/Orders';
+import OrderDetails from './pages/OrderDetails';
+import Coupons from './pages/Coupons';
+import AddCoupon from './pages/AddCoupon';
 
 export function App() {
   return (
@@ -45,6 +49,13 @@ export function App() {
                     {/* Tag Categories Routes */}
                     <Route path="tag-categories" element={<TagCategories />} />
                     <Route path="tag-categories/new" element={<AddTagCategory />} />
+                    {/* Coupons Routes */}
+                    <Route path="coupons" element={<Coupons />} />
+                    <Route path="coupons/new" element={<AddCoupon />} />
+                    <Route path="coupons/:id" element={<AddCoupon />} />
+                    {/* Orders Routes */}
+                    <Route path="orders" element={<Orders />} />
+                    <Route path="orders/:id" element={<OrderDetails />} />
                     {/* Other Routes */}
                     <Route path="users" element={<Users />} />
                     <Route path="admins" element={<AdminManagement />} />

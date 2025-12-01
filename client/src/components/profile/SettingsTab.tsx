@@ -37,7 +37,6 @@ import {
   DarkMode,
   Delete,
   Edit,
-  LocationOn,
   Lock,
   Notifications,
   PrivacyTip,
@@ -72,7 +71,7 @@ interface SettingsTabProps {
   };
 }
 
-export const SettingsTab: React.FC<SettingsTabProps> = ({ profileData }) => {
+export const SettingsTab: React.FC<SettingsTabProps> = () => {
   const { logout } = useAuth();
   const navigate = useNavigate();
 
@@ -166,7 +165,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({ profileData }) => {
     <>
       <Grid container spacing={3}>
         {/* 🔒 Security Card */}
-        <Grid size={{xs:12, md:6}}>
+        <Grid size={{ xs: 12, md: 6 }}>
           <Card
             elevation={0}
             sx={{
@@ -233,7 +232,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({ profileData }) => {
         </Grid>
 
         {/* ⚙️ Preferences Card */}
-        <Grid size={{xs:12, md:6}}>
+        <Grid size={{ xs: 12, md: 6 }}>
           <Card
             elevation={0}
             sx={{
@@ -289,7 +288,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({ profileData }) => {
         </Grid>
 
         {/* 📝 Account Card */}
-        <Grid size={{xs:12, md:6}}>
+        <Grid size={{ xs: 12, md: 6 }}>
           <Card
             elevation={0}
             sx={{
@@ -306,20 +305,6 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({ profileData }) => {
                 <ListItem disablePadding>
                   <ListItemButton>
                     <ListItemIcon>
-                      <Avatar sx={{ bgcolor: "secondary.main" }}>
-                        <LocationOn />
-                      </Avatar>
-                    </ListItemIcon>
-                    <ListItemText
-                      primary="Address book"
-                      secondary="Manage shipping addresses"
-                    />
-                    <Edit color="action" />
-                  </ListItemButton>
-                </ListItem>
-                <ListItem disablePadding>
-                  <ListItemButton>
-                    <ListItemIcon>
                       <Avatar sx={{ bgcolor: "error.main" }}>
                         <PrivacyTip />
                       </Avatar>
@@ -333,7 +318,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({ profileData }) => {
         </Grid>
 
         {/* ☠️ Danger Zone */}
-        <Grid size={{xs:12, md:6}}>
+        <Grid size={{ xs: 12, md: 6 }}>
           <Card
             elevation={0}
             sx={{

@@ -1,13 +1,13 @@
 // src/context/AuthContext.tsx
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  login as loginApi, 
-  logout as logoutApi, 
-  getCurrentUser, 
-  isAuthenticated, 
+import {
+  login as loginApi,
+  logout as logoutApi,
+  getCurrentUser,
+  isAuthenticated,
   type User,
-  type LoginCredentials 
+  type LoginCredentials
 } from '../services/authApi';
 
 interface AuthContextType {
@@ -31,7 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const checkAuth = async () => {
       const currentPath = window.location.pathname;
       const isLoginPage = currentPath === '/admin/login';
-      
+
       if (isAuthenticated()) {
         try {
           const userData = await getCurrentUser();
@@ -70,13 +70,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (credentials: LoginCredentials) => {
     try {
       const response = await loginApi(credentials);
-      
+
       // Verify user is an admin
       if (response.role !== 'admin') {
         logoutApi();
         throw new Error('Access denied. Admin privileges required.');
       }
-      
+
       setUser({
         _id: response._id,
         name: response.name,
@@ -86,7 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         adminLevel: response.adminLevel,
         permissions: response.permissions,
       });
-      
+
       navigate('/admin');
     } catch (error: any) {
       logoutApi();

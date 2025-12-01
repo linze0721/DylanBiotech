@@ -7,12 +7,15 @@ export interface Category {
   slug: string;
   description?: string;
   image?: string;
+  isActive: boolean;
   isMain: boolean;
   parent?: string | { _id: string; name: string };
-  parentCategory?: string; // For backward compatibility
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
+  parentCategory?: string;
+  level: number; // 0 = parent, 1 = main, 2 = sub
+  order: number;
+  productCount?: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface ApiResponse<T> {
@@ -71,7 +74,19 @@ export async function getSubCategories(mainCategoryId: string): Promise<Category
   return categories.filter((cat) => {
     const parentId =
       typeof cat.parent === 'object' && cat.parent !== null ? cat.parent._id : cat.parent;
-    return parentId === mainCategoryId || cat.parentCategory === mainCategoryId;
+    return (parentId === mainCategoryId || cat.parentCategory === mainCategoryId) && cat.level === 1;
+  });
+}
+
+/**
+ * Get child categories for a sub category (third level)
+ */
+export async function getChildCategories(subCategoryId: string): Promise<Category[]> {
+  const categories = await listCategories({ isMain: false, isActive: true });
+  return categories.filter((cat) => {
+    const parentId =
+      typeof cat.parent === 'object' && cat.parent !== null ? cat.parent._id : cat.parent;
+    return (parentId === subCategoryId || cat.parentCategory === subCategoryId) && cat.level === 2;
   });
 }
 
@@ -228,5 +243,33 @@ export async function deleteCategory(id: string): Promise<void> {
   await apiFetch(`/categories/${id}`, {
     method: 'DELETE',
   });
+}
+
+/**
+ * Get count of all descendants (children, grandchildren) for a category
+ */
+export async function getCategoryDescendantsCount(id: string): Promise<number> {
+  const response = await apiFetch<{ success: boolean; count: number }>(`/categories/${id}/descendants-count`);
+  return response.count || 0;
+}
+
+/**
+ * Get list of all descendants for a category
+ */
+export async function getCategoryDescendants(id: string): Promise<Category[]> {
+  const response = await apiFetch<{ success: boolean; descendants: Category[] }>(`/categories/${id}/descendants`);
+  return response.descendants || [];
+}
+
+/**
+ * Reorder categories
+ */
+export async function reorderCategories(updates: Array<{ id: string; order: number }>): Promise<{ success: boolean; updated: number }> {
+  const response = await apiFetch<{ success: boolean; updated: number }>('/categories/reorder', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ updates }),
+  });
+  return response;
 }
 

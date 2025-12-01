@@ -1,10 +1,13 @@
 // src/main.tsx (or index.tsx)
 import './lib/firebaseClient';
+import './index.css'; // ✅ Import global styles
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter as Router } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'; // Optional but recommended
+import { ThemeProvider, CssBaseline } from '@mui/material';
+import theme from './theme';
 import App from './App';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -28,17 +31,20 @@ const root = ReactDOM.createRoot(document.getElementById('root')!);
 root.render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}> {/* ✅ Wrap with QueryClientProvider */}
-      <HelmetProvider>
-        <AuthProvider>
-          <CartProvider>
-            <WishlistProvider>
-              <Router>
-                <App />
-              </Router>
-            </WishlistProvider>
-          </CartProvider>
-        </AuthProvider>
-      </HelmetProvider>
+      <ThemeProvider theme={theme}>
+        <CssBaseline />
+        <HelmetProvider>
+          <AuthProvider>
+            <CartProvider>
+              <WishlistProvider>
+                <Router>
+                  <App />
+                </Router>
+              </WishlistProvider>
+            </CartProvider>
+          </AuthProvider>
+        </HelmetProvider>
+      </ThemeProvider>
       <ReactQueryDevtools initialIsOpen={false} /> {/* ✅ Devtools (optional, but super helpful) */}
     </QueryClientProvider>
   </React.StrictMode>

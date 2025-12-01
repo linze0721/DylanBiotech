@@ -34,7 +34,7 @@ export interface NavbarConfig {
 
 export const navbarConfig: NavbarConfig = {
   logo: {
-    text: 'DB',
+    text: 'RT',
     backgroundColor: 'bg-indigo-600',
     title: {
       expanded: 'Collapse sidebar',

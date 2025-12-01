@@ -192,7 +192,7 @@ export default function ViewProduct() {
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-slate-500 mb-1">Price</label>
-                                <p className="text-slate-900 font-medium text-lg">${product.price.toFixed(2)}</p>
+                                <p className="text-slate-900 font-medium text-lg">₹{product.price.toFixed(2)}</p>
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-slate-500 mb-1">Stock</label>
@@ -273,7 +273,7 @@ export default function ViewProduct() {
                                                     </div>
                                                 </td>
                                                 <td className="py-3 px-4 text-sm text-slate-600 font-mono">{variant.sku}</td>
-                                                <td className="py-3 px-4 text-sm text-slate-900">${variant.price.toFixed(2)}</td>
+                                                <td className="py-3 px-4 text-sm text-slate-900">₹{variant.price.toFixed(2)}</td>
                                                 <td className="py-3 px-4 text-sm text-slate-600">{variant.stock}</td>
                                                 <td className="py-3 px-4 text-sm text-slate-600">
                                                     <div className="flex flex-wrap gap-1">

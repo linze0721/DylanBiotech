@@ -17,7 +17,11 @@ interface FirebasePhoneLoginResponse {
   token: string;
 }
 
-export const MobileLoginFirebase = () => {
+interface MobileLoginFirebaseProps {
+  onBack?: () => void;
+}
+
+export const MobileLoginFirebase: React.FC<MobileLoginFirebaseProps> = ({ onBack }) => {
   const [phone, setPhone] = useState("+91");
   const [otp, setOtp] = useState("");
   const [confirmationResult, setConfirmationResult] = useState<any>(null);
@@ -133,7 +137,7 @@ export const MobileLoginFirebase = () => {
         role: userData.role,
       }));
       // ✅ IMMEDIATE REDIRECT TO UNMOUNT COMPONENT
-    navigate("/");
+      navigate("/");
     } catch (err: any) {
       setError("Verification failed. Please try again.");
     }
@@ -166,6 +170,18 @@ export const MobileLoginFirebase = () => {
               "Send OTP"
             )}
           </Button>
+
+          {onBack && (
+            <Button
+              fullWidth
+              variant="text"
+              onClick={onBack}
+              sx={{ mt: 1 }}
+            >
+              Back to Login
+            </Button>
+          )}
+
           {error && (
             <Typography color="error" sx={{ mt: 1, textAlign: "center" }}>
               {error}

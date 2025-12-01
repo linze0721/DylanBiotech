@@ -1,88 +1,66 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useSearchParams, useNavigate } from 'react-router-dom';
-import { getProducts } from '../api/productAPI';
-import type { Product } from '../types/product';
-import { FiShoppingCart, FiEye, FiHeart, FiFilter } from 'react-icons/fi';
+import React, { useEffect, useState, useMemo } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useProducts } from '../hooks/useProducts';
+import { FiFilter } from 'react-icons/fi';
 import { Layout } from '@/components/layout/Layout';
-import { useCart } from '../context/CartContext';
-import { useWishlist } from '../context/WishlistContext';
 import ProductFilters from '../components/filters/ProductFilters';
+import { ProductCard } from '../components/common/ProductCard';
 
 const Products: React.FC = () => {
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
-    const { addToCart } = useCart();
-    const { toggleWishlist, isInWishlist } = useWishlist();
-
-    // URL parameters
-    const tagCategoryParam = searchParams.get('tagCategory');
-    const mainCategoryParam = searchParams.get('mainCategory');
-    const subCategoryParam = searchParams.get('subCategory');
-
-    // State
-    const [products, setProducts] = useState<Product[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
     // Filter states
     const [selectedTagCategories, setSelectedTagCategories] = useState<string[]>([]);
     const [selectedMainCategory, setSelectedMainCategory] = useState('');
     const [selectedSubCategory, setSelectedSubCategory] = useState('');
+    const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-    // Initialize filters from URL
+    // Initialize filters from URL parameters
     useEffect(() => {
-        if (tagCategoryParam) {
-            setSelectedTagCategories([tagCategoryParam]);
+        const tag = searchParams.get('tagCategory');
+        if (tag) {
+            setSelectedTagCategories([tag]);
         }
-        if (mainCategoryParam) {
-            setSelectedMainCategory(mainCategoryParam);
+        const main = searchParams.get('mainCategory');
+        if (main) {
+            setSelectedMainCategory(main);
         }
-        if (subCategoryParam) {
-            setSelectedSubCategory(subCategoryParam);
+        const sub = searchParams.get('subCategory');
+        if (sub) {
+            setSelectedSubCategory(sub);
+        }
+        const cat = searchParams.get('category');
+        if (cat) {
+            // Prefer category param for main category filter
+            setSelectedMainCategory(cat);
         }
     }, []);
 
-    // Fetch products when filters change
-    useEffect(() => {
-        const fetchProducts = async () => {
-            try {
-                setLoading(true);
-                setError(null);
+    // Build filter params for React Query
+    const filters = useMemo(() => {
+        const params: any = {};
 
-                const params: any = {};
+        // Tag category filter
+        if (selectedTagCategories.length > 0) {
+            params.tagCategory = selectedTagCategories[0];
+        }
 
-                // Tag category filter
-                if (selectedTagCategories.length > 0) {
-                    params.tagCategory = selectedTagCategories[0]; // Backend supports one at a time
-                }
+        // Main category filter
+        if (selectedMainCategory) {
+            params.category = selectedMainCategory;
+        }
 
-                // Main category filter
-                if (selectedMainCategory) {
-                    params.category = selectedMainCategory;
-                }
+        // Sub category filter (overrides main category)
+        if (selectedSubCategory) {
+            params.category = selectedSubCategory;
+        }
 
-                // Sub category filter (overrides main category)
-                if (selectedSubCategory) {
-                    params.category = selectedSubCategory;
-                }
-
-                const data = await getProducts(params);
-                setProducts(data);
-            } catch (err) {
-                setError('Failed to load products. Please try again later.');
-                console.error(err);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        // Immediate fetch on filter change (no debounce)
-        const debounceTimer = setTimeout(() => {
-            fetchProducts();
-        }, 0);
-        return () => clearTimeout(debounceTimer);
+        return params;
     }, [selectedTagCategories, selectedMainCategory, selectedSubCategory]);
+
+    // Fetch products using React Query
+    const { data: products = [], isLoading: loading, error } = useProducts(filters);
 
     // Update URL when filters change
     useEffect(() => {
@@ -125,7 +103,7 @@ const Products: React.FC = () => {
             <Layout>
                 <div className="flex justify-center items-center min-h-screen bg-gray-50">
                     <div className="text-center text-red-600">
-                        <p className="text-xl font-semibold">{error}</p>
+                        <p className="text-xl font-semibold">Failed to load products. Please try again later.</p>
                     </div>
                 </div>
             </Layout>
@@ -210,70 +188,11 @@ const Products: React.FC = () => {
                             ) : (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                                     {products.map((product) => (
-                                        <div
+                                        <ProductCard
                                             key={product._id}
-                                            className="group bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden"
-                                        >
-                                            {/* Wishlist Button */}
-                                            <div className="relative">
-                                                <button
-                                                    onClick={() => toggleWishlist(product)}
-                                                    className="absolute top-3 right-3 z-10 bg-white p-2 rounded-full shadow-md hover:scale-110 transition-transform"
-                                                >
-                                                    <FiHeart
-                                                        className={`text-lg ${isInWishlist(product._id) ? 'fill-red-500 text-red-500' : 'text-gray-600'}`}
-                                                    />
-                                                </button>
-
-                                                {/* Product Image */}
-                                                <Link to={`/products/${product._id}`} className="block relative aspect-square bg-gray-100">
-                                                    <img
-                                                        src={product.image}
-                                                        alt={product.name}
-                                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                                    />
-                                                </Link>
-                                            </div>
-
-                                            {/* Product Info */}
-                                            <div className="p-4">
-                                                <div className="text-xs text-indigo-600 font-semibold mb-1">{product.brand}</div>
-                                                <Link
-                                                    to={`/products/${product._id}`}
-                                                    className="text-base font-bold text-gray-900 hover:text-indigo-600 block mb-2 line-clamp-2 min-h-[3rem]"
-                                                >
-                                                    {product.name}
-                                                </Link>
-
-                                                {/* Price */}
-                                                <div className="flex items-baseline gap-2 mb-4">
-                                                    <span className="text-2xl font-bold text-gray-900">
-                                                        ${product.price.toFixed(2)}
-                                                    </span>
-                                                </div>
-
-                                                {/* Actions */}
-                                                <div className="flex gap-2">
-                                                    <button
-                                                        onClick={() => {
-                                                            addToCart(product);
-                                                            alert('Added to cart! ✓');
-                                                        }}
-                                                        disabled={product.stock === 0}
-                                                        className="flex-1 bg-indigo-600 text-white py-2.5 rounded-lg font-semibold hover:bg-indigo-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                                                    >
-                                                        <FiShoppingCart />
-                                                        {product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
-                                                    </button>
-                                                    <Link
-                                                        to={`/products/${product._id}`}
-                                                        className="bg-gray-100 text-gray-700 p-2.5 rounded-lg hover:bg-gray-200 transition-colors flex items-center justify-center"
-                                                    >
-                                                        <FiEye className="text-xl" />
-                                                    </Link>
-                                                </div>
-                                            </div>
-                                        </div>
+                                            product={product}
+                                            variant="default"
+                                        />
                                     ))}
                                 </div>
                             )}

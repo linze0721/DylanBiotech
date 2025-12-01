@@ -22,6 +22,8 @@ export interface Product {
     reviews?: number;
     createdAt: string;
     updatedAt: string;
+    originalPrice?: number;
+    discountPercentage?: number;
 }
 
 export interface ProductVariant {
@@ -36,4 +38,6 @@ export interface ProductVariant {
     isActive: boolean;
     createdAt: string;
     updatedAt: string;
+    originalPrice?: number;
+    discountPercentage?: number;
 }
