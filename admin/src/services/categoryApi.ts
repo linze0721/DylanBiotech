@@ -125,38 +125,16 @@ export interface CreateCategoryData {
 }
 
 export async function createCategoryWithFile(formData: FormData): Promise<Category> {
-  const token = localStorage.getItem('accessToken');
-  const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
-
-  const headers: Record<string, string> = {};
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  const response = await fetch(`${API_BASE_URL}/categories`, {
+  const response = await apiFetch<ApiResponse<Category>>('/categories', {
     method: 'POST',
-    headers,
     body: formData,
   });
 
-  if (!response.ok) {
-    if (response.status === 401) {
-      localStorage.removeItem('accessToken');
-      window.location.href = '/admin/login';
-    }
-
-    const error = await response.json().catch(() => ({
-      message: `HTTP error! status: ${response.status}`,
-    }));
-    throw new Error(error.message || 'Request failed');
+  if (!response.success || !response.category) {
+    throw new Error(response.message || 'Failed to create category');
   }
 
-  const data = await response.json();
-  if (!data.success || !data.category) {
-    throw new Error(data.message || 'Failed to create category');
-  }
-
-  return data.category;
+  return response.category;
 }
 
 /**
@@ -186,38 +164,16 @@ export interface UpdateCategoryData {
 }
 
 export async function updateCategoryWithFile(id: string, formData: FormData): Promise<Category> {
-  const token = localStorage.getItem('accessToken');
-  const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
-
-  const headers: Record<string, string> = {};
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  const response = await fetch(`${API_BASE_URL}/categories/${id}`, {
+  const response = await apiFetch<ApiResponse<Category>>(`/categories/${id}`, {
     method: 'PUT',
-    headers,
     body: formData,
   });
 
-  if (!response.ok) {
-    if (response.status === 401) {
-      localStorage.removeItem('accessToken');
-      window.location.href = '/admin/login';
-    }
-
-    const error = await response.json().catch(() => ({
-      message: `HTTP error! status: ${response.status}`,
-    }));
-    throw new Error(error.message || 'Request failed');
+  if (!response.success || !response.category) {
+    throw new Error(response.message || 'Failed to update category');
   }
 
-  const data = await response.json();
-  if (!data.success || !data.category) {
-    throw new Error(data.message || 'Failed to update category');
-  }
-
-  return data.category;
+  return response.category;
 }
 
 /**

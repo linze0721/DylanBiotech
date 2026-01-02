@@ -1,290 +1,578 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
-    Box,
-    Typography,
-    Paper,
     Button,
     IconButton,
     TextField,
-    FormControlLabel,
+    Card,
+    Collapse,
+    Alert,
+    Checkbox,
+    Chip,
+    InputAdornment,
     Switch,
-    Accordion,
-    AccordionSummary,
-    AccordionDetails,
-    Divider,
-    Grid,
-    Avatar,
+    FormControlLabel,
+    Tooltip,
 } from '@mui/material';
-import { FiTrash2, FiChevronDown, FiImage, FiUpload, FiPlus } from 'react-icons/fi';
+import {
+    FiPlus,
+    FiTrash2,
+    FiChevronDown,
+    FiChevronUp,
+    FiImage,
+    FiX,
+    FiRefreshCw,
+    FiLayers,
+    FiDollarSign,
+    FiTag,
+    FiPackage,
+    FiHash,
+    FiCopy,
+} from 'react-icons/fi';
 import type { ProductVariant } from '../../types/product';
+import type { TagCategory } from '../../services/tagCategoryApi';
 import { VariantGenerator } from './VariantGenerator';
+import BulkVariantActions from './BulkVariantActions';
 
 interface ProductVariantsProps {
     hasVariants: boolean;
     setHasVariants: (has: boolean) => void;
     variants: ProductVariant[];
+    setVariants: (variants: ProductVariant[]) => void;
     handleAddVariant: () => void;
     handleRemoveVariant: (index: number) => void;
-    handleVariantChange: (index: number, field: string, value: any) => void;
-    handleVariantAttributeChange: (index: number, key: string, value: string) => void;
-    handleAddAttribute: (index: number) => void;
-    handleRemoveAttribute: (index: number, key: string) => void;
+    handleVariantChange: (index: number, field: string | Record<string, any>, value?: any) => void;
+    handleVariantSpecificationChange: (index: number, key: string, value: string) => void;
+    handleVariantSpecificationKeyChange: (index: number, oldKey: string, newKey: string) => void;
+    handleAddSpecification: (index: number) => void;
+    handleRemoveSpecification: (index: number, key: string) => void;
     handleGenerateSKU: (index: number) => void;
     handleVariantImageFile: (index: number, e: React.ChangeEvent<HTMLInputElement>) => void;
     variantImageFiles: { [key: number]: File | null };
+    variantAdditionalImageFiles: { [variantIndex: number]: (File | null)[] };
+    handleAddVariantImage: (variantIndex: number) => void;
+    handleRemoveVariantImage: (variantIndex: number, imageIndex: number) => void;
+    handleVariantImageUrlChange: (variantIndex: number, imageIndex: number, url: string) => void;
+    handleVariantAdditionalImageFile: (variantIndex: number, imageIndex: number, e: React.ChangeEvent<HTMLInputElement>) => void;
+    getImagePreview: (file: File | null, url: string) => string | null;
+    tagCategories: TagCategory[];
     errors?: string;
-    setVariants?: (variants: ProductVariant[]) => void;
 }
+
+// Clothing-specific specification presets
+const SPEC_PRESETS = [
+    { key: 'Color', icon: '🎨', values: ['Black', 'White', 'Navy', 'Grey', 'Red', 'Blue', 'Green'] },
+    { key: 'Size', icon: '📏', values: ['XS', 'S', 'M', 'L', 'XL', 'XXL'] },
+    { key: 'Material', icon: '🧵', values: ['Cotton', 'Polyester', 'Linen', 'Denim', 'Silk', 'Wool'] },
+    { key: 'Pattern', icon: '🔷', values: ['Solid', 'Striped', 'Checked', 'Printed', 'Floral'] },
+    { key: 'Sleeve', icon: '👕', values: ['Full Sleeve', 'Half Sleeve', 'Sleeveless', '3/4 Sleeve'] },
+    { key: 'Fit', icon: '✂️', values: ['Slim', 'Regular', 'Loose', 'Oversized'] },
+];
 
 export const ProductVariants: React.FC<ProductVariantsProps> = ({
     hasVariants,
-    setHasVariants,
     variants,
     handleAddVariant,
     handleRemoveVariant,
     handleVariantChange,
-    handleVariantAttributeChange,
-    handleAddAttribute,
-    handleRemoveAttribute,
+    handleVariantSpecificationChange,
+    handleVariantSpecificationKeyChange,
+    handleAddSpecification,
+    handleRemoveSpecification,
     handleGenerateSKU,
     handleVariantImageFile,
     variantImageFiles,
-    errors,
+    variantAdditionalImageFiles,
+    handleAddVariantImage,
+    handleRemoveVariantImage,
+    handleVariantAdditionalImageFile,
+    getImagePreview,
     setVariants,
+    tagCategories,
+    errors
 }) => {
+    const [expandedVariant, setExpandedVariant] = useState<number | null>(0);
+    const [selectedVariants, setSelectedVariants] = useState<number[]>([]);
 
-    const getVariantImagePreview = (index: number, variant: ProductVariant) => {
-        const file = variantImageFiles[index];
-        if (file) {
-            return URL.createObjectURL(file);
-        }
-        if (variant.image) {
-            return variant.image;
-        }
-        return null;
+    const toggleExpand = (index: number) => {
+        setExpandedVariant(expandedVariant === index ? null : index);
     };
 
-    const handleGenerateVariants = (newVariants: ProductVariant[]) => {
-        if (setVariants) {
-            // Ask confirmation if replacing existing variants?
-            if (variants.length > 0) {
-                if (window.confirm('This will replace your existing variants. Are you sure?')) {
-                    setVariants(newVariants);
-                }
-            } else {
-                setVariants(newVariants);
-            }
+    const handleSelectVariant = (index: number) => {
+        setSelectedVariants(prev =>
+            prev.includes(index)
+                ? prev.filter(i => i !== index)
+                : [...prev, index]
+        );
+    };
+
+    const handleSelectAll = (checked: boolean) => {
+        if (checked) {
+            setSelectedVariants(variants.map((_, i) => i));
+        } else {
+            setSelectedVariants([]);
         }
     };
+
+    const handleBulkUpdatePrice = (price: number) => {
+        const newVariants = [...variants];
+        selectedVariants.forEach(index => {
+            newVariants[index] = { ...newVariants[index], price };
+        });
+        setVariants(newVariants);
+    };
+
+    const handleBulkUpdateTag = (tag: string) => {
+        const newVariants = [...variants];
+        selectedVariants.forEach(index => {
+            newVariants[index] = { ...newVariants[index], tag };
+        });
+        setVariants(newVariants);
+    };
+
+    const handleBulkImageUpload = () => {
+        alert("Bulk image upload requires backend support. Use individual uploads.");
+    };
+
+    const handleGenerateAllSKUs = () => {
+        selectedVariants.forEach(index => handleGenerateSKU(index));
+    };
+
+    const handleClearSelection = () => {
+        setSelectedVariants([]);
+    };
+
+    const handleDuplicateVariant = (index: number) => {
+        const variantToDuplicate = variants[index];
+        const newVariant = {
+            ...variantToDuplicate,
+            name: `${variantToDuplicate.name} (Copy)`,
+            sku: '',
+            _id: undefined,
+        };
+        const newVariants = [...variants, newVariant];
+        setVariants(newVariants);
+    };
+
+    const handleQuickAddSpec = (variantIndex: number, specKey: string) => {
+        if (!(variants[variantIndex].specifications || {})[specKey]) {
+            handleVariantSpecificationChange(variantIndex, specKey, '');
+        }
+    };
+
+    if (!hasVariants) return null;
 
     return (
-        <Paper sx={{ p: 3, mb: 3 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Typography variant="h6" fontWeight="bold">
-                    Product Variants
-                </Typography>
-                <FormControlLabel
-                    control={
-                        <Switch
-                            checked={hasVariants}
-                            onChange={(e) => setHasVariants(e.target.checked)}
-                            color="primary"
-                        />
-                    }
-                    label="This product has variants"
-                />
-            </Box>
+        <div className="space-y-4">
+            {/* Header */}
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                    <div className="p-2 bg-primary/10 rounded-lg">
+                        <FiLayers className="text-primary text-xl" />
+                    </div>
+                    <div>
+                        <h3 className="text-lg font-semibold text-text-primary">Product Variants</h3>
+                        <p className="text-sm text-text-secondary">{variants.length} variant{variants.length !== 1 ? 's' : ''} configured</p>
+                    </div>
+                </div>
+                <Button
+                    variant="contained"
+                    startIcon={<FiPlus />}
+                    onClick={handleAddVariant}
+                    size="small"
+                    className="!bg-primary !shadow-sm"
+                >
+                    Add Variant
+                </Button>
+            </div>
 
-            {hasVariants && (
-                <Box>
-                    {setVariants && (
-                        <VariantGenerator
-                            onGenerate={handleGenerateVariants}
-                            existingVariantsCount={variants.length}
-                        />
-                    )}
+            {errors && <Alert severity="error">{errors}</Alert>}
 
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-                        Manage your individual variants below.
-                    </Typography>
+            {/* Variant Generator */}
+            <VariantGenerator
+                onGenerate={(newVariants) => setVariants(newVariants)}
+                existingVariantsCount={variants.length}
+            />
 
-                    {variants.map((variant, index) => (
-                        <Accordion key={index} defaultExpanded sx={{ mb: 2, border: '1px solid', borderColor: 'divider' }}>
-                            <AccordionSummary expandIcon={<FiChevronDown />}>
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, width: '100%' }}>
-                                    <Typography fontWeight="medium">
-                                        #{index + 1} {variant.name || '(New Variant)'}
-                                    </Typography>
-                                    {variant.sku && (
-                                        <Typography variant="caption" sx={{ bgcolor: 'grey.100', px: 1, py: 0.5, borderRadius: 1 }}>
-                                            SKU: {variant.sku}
-                                        </Typography>
-                                    )}
-                                    <Box sx={{ flexGrow: 1 }} />
-                                    <IconButton
+            {/* Bulk Actions */}
+            <BulkVariantActions
+                selectedCount={selectedVariants.length}
+                totalVariants={variants.length}
+                tagCategories={tagCategories}
+                onUpdatePrice={handleBulkUpdatePrice}
+                onUpdateTag={handleBulkUpdateTag}
+                onUploadImage={handleBulkImageUpload}
+                onClearSelection={handleClearSelection}
+                onGenerateAllSKUs={handleGenerateAllSKUs}
+            />
+
+            {/* Select All */}
+            {variants.length > 0 && (
+                <div className="flex items-center gap-2 px-2">
+                    <Checkbox
+                        size="small"
+                        checked={variants.length > 0 && selectedVariants.length === variants.length}
+                        indeterminate={selectedVariants.length > 0 && selectedVariants.length < variants.length}
+                        onChange={(e) => handleSelectAll(e.target.checked)}
+                    />
+                    <span className="text-sm text-text-secondary">Select All ({selectedVariants.length}/{variants.length})</span>
+                </div>
+            )}
+
+            {/* Variant Cards */}
+            <div className="space-y-3">
+                {variants.map((variant, index) => (
+                    <Card
+                        key={index}
+                        variant="outlined"
+                        className={`overflow-hidden transition-all ${selectedVariants.includes(index) ? 'ring-2 ring-primary' : ''
+                            } ${expandedVariant === index ? 'shadow-md' : 'shadow-sm'}`}
+                    >
+                        {/* Card Header - Compact Summary */}
+                        <div
+                            className="px-4 py-3 bg-gradient-to-r from-slate-50 to-white flex items-center gap-3 cursor-pointer hover:bg-slate-100/50 transition-colors"
+                            onClick={() => toggleExpand(index)}
+                        >
+                            <Checkbox
+                                size="small"
+                                checked={selectedVariants.includes(index)}
+                                onClick={(e) => e.stopPropagation()}
+                                onChange={() => handleSelectVariant(index)}
+                            />
+
+                            {/* Mini Image Preview */}
+                            <div className="w-12 h-12 rounded-lg border border-slate-200 overflow-hidden bg-slate-100 flex-shrink-0">
+                                {(variantImageFiles[index] || variant.image) ? (
+                                    <img
+                                        src={getImagePreview(variantImageFiles[index], variant.image || '') || ''}
+                                        alt={variant.name}
+                                        className="w-full h-full object-cover"
+                                    />
+                                ) : (
+                                    <div className="w-full h-full flex items-center justify-center text-slate-400">
+                                        <FiImage />
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Variant Info */}
+                            <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2">
+                                    <h4 className="font-semibold text-text-primary truncate">
+                                        {variant.name || `Variant ${index + 1}`}
+                                    </h4>
+                                    <Chip
                                         size="small"
-                                        color="error"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleRemoveVariant(index);
-                                        }}
-                                    >
+                                        label={variant.isActive ? 'Active' : 'Inactive'}
+                                        color={variant.isActive ? 'success' : 'default'}
+                                        className="!h-5 !text-xs"
+                                    />
+                                </div>
+                                <div className="flex items-center gap-3 text-xs text-text-secondary mt-1">
+                                    <span className="flex items-center gap-1">
+                                        <FiHash className="text-slate-400" />
+                                        {variant.sku || 'No SKU'}
+                                    </span>
+                                    <span className="flex items-center gap-1">
+                                        <FiDollarSign className="text-slate-400" />
+                                        ₹{variant.price?.toLocaleString() || 0}
+                                    </span>
+                                    <span className="flex items-center gap-1">
+                                        <FiPackage className="text-slate-400" />
+                                        {variant.stock || 0} in stock
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* Actions */}
+                            <div className="flex items-center gap-1">
+                                <Tooltip title="Duplicate">
+                                    <IconButton size="small" onClick={(e) => { e.stopPropagation(); handleDuplicateVariant(index); }}>
+                                        <FiCopy className="text-slate-500" />
+                                    </IconButton>
+                                </Tooltip>
+                                <Tooltip title="Delete">
+                                    <IconButton size="small" color="error" onClick={(e) => { e.stopPropagation(); handleRemoveVariant(index); }}>
                                         <FiTrash2 />
                                     </IconButton>
-                                </Box>
-                            </AccordionSummary>
-                            <AccordionDetails>
-                                <Grid container spacing={3}>
-                                    <Grid size={{ xs: 12, md: 2 }}>
-                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
-                                            <Avatar
-                                                src={getVariantImagePreview(index, variant) || undefined}
-                                                variant="rounded"
-                                                sx={{ width: 80, height: 80, bgcolor: 'grey.100' }}
-                                            >
-                                                <FiImage size={32} className="text-slate-400" />
-                                            </Avatar>
-                                            <Button
-                                                component="label"
+                                </Tooltip>
+                                <IconButton size="small">
+                                    {expandedVariant === index ? <FiChevronUp /> : <FiChevronDown />}
+                                </IconButton>
+                            </div>
+                        </div>
+
+                        {/* Expanded Content */}
+                        <Collapse in={expandedVariant === index}>
+                            <div className="px-4 py-4 border-t border-slate-100 space-y-5">
+                                {/* Row 1: Name, SKU, Active */}
+                                <div className="grid grid-cols-12 gap-3">
+                                    <div className="col-span-5">
+                                        <TextField
+                                            fullWidth
+                                            size="small"
+                                            label="Variant Name"
+                                            value={variant.name}
+                                            onChange={(e) => handleVariantChange(index, 'name', e.target.value)}
+                                            placeholder="e.g. Red / XL"
+                                        />
+                                    </div>
+                                    <div className="col-span-4">
+                                        <TextField
+                                            fullWidth
+                                            size="small"
+                                            label="SKU"
+                                            value={variant.sku}
+                                            onChange={(e) => handleVariantChange(index, 'sku', e.target.value.toUpperCase())}
+                                            InputProps={{
+                                                endAdornment: (
+                                                    <InputAdornment position="end">
+                                                        <Tooltip title="Generate SKU">
+                                                            <IconButton size="small" onClick={() => handleGenerateSKU(index)}>
+                                                                <FiRefreshCw className="text-sm" />
+                                                            </IconButton>
+                                                        </Tooltip>
+                                                    </InputAdornment>
+                                                ),
+                                            }}
+                                        />
+                                    </div>
+                                    <div className="col-span-3 flex items-center justify-center">
+                                        <FormControlLabel
+                                            control={
+                                                <Switch
+                                                    checked={variant.isActive}
+                                                    onChange={(e) => handleVariantChange(index, 'isActive', e.target.checked)}
+                                                    size="small"
+                                                />
+                                            }
+                                            label={<span className="text-sm">Active</span>}
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Row 2: Pricing - Compact Layout */}
+                                <div className="bg-slate-50 rounded-lg p-3">
+                                    <div className="flex items-center gap-2 mb-3">
+                                        <FiDollarSign className="text-primary" />
+                                        <span className="font-medium text-sm">Pricing</span>
+                                    </div>
+                                    <div className="grid grid-cols-4 gap-3">
+                                        <TextField
+                                            size="small"
+                                            label="Selling Price"
+                                            type="number"
+                                            value={variant.price}
+                                            onChange={(e) => handleVariantChange(index, 'price', parseFloat(e.target.value) || 0)}
+                                            InputProps={{
+                                                startAdornment: <InputAdornment position="start">₹</InputAdornment>,
+                                            }}
+                                        />
+                                        <TextField
+                                            size="small"
+                                            label="MRP"
+                                            type="number"
+                                            value={variant.originalPrice || ''}
+                                            onChange={(e) => handleVariantChange(index, 'originalPrice', parseFloat(e.target.value) || 0)}
+                                            InputProps={{
+                                                startAdornment: <InputAdornment position="start">₹</InputAdornment>,
+                                            }}
+                                        />
+                                        <TextField
+                                            size="small"
+                                            label="Cost"
+                                            type="number"
+                                            value={variant.costPrice || ''}
+                                            onChange={(e) => handleVariantChange(index, 'costPrice', parseFloat(e.target.value) || 0)}
+                                            InputProps={{
+                                                startAdornment: <InputAdornment position="start">₹</InputAdornment>,
+                                            }}
+                                        />
+                                        <TextField
+                                            size="small"
+                                            label="Stock"
+                                            type="number"
+                                            value={variant.stock}
+                                            onChange={(e) => handleVariantChange(index, 'stock', parseInt(e.target.value) || 0)}
+                                            InputProps={{
+                                                startAdornment: <InputAdornment position="start"><FiPackage className="text-slate-400" /></InputAdornment>,
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Row 3: Specifications - Chip Style */}
+                                <div className="bg-slate-50 rounded-lg p-3">
+                                    <div className="flex items-center justify-between mb-3">
+                                        <div className="flex items-center gap-2">
+                                            <FiTag className="text-primary" />
+                                            <span className="font-medium text-sm">Specifications</span>
+                                        </div>
+                                        <Button size="small" startIcon={<FiPlus />} onClick={() => handleAddSpecification(index)}>
+                                            Add Custom
+                                        </Button>
+                                    </div>
+
+                                    {/* Quick Add Spec Chips */}
+                                    <div className="flex flex-wrap gap-2 mb-3">
+                                        {SPEC_PRESETS.filter(preset => !(variant.specifications || {})[preset.key]).map(preset => (
+                                            <Chip
+                                                key={preset.key}
+                                                label={`${preset.icon} ${preset.key}`}
                                                 size="small"
-                                                startIcon={<FiUpload />}
-                                                sx={{ fontSize: '0.75rem' }}
+                                                variant="outlined"
+                                                onClick={() => handleQuickAddSpec(index, preset.key)}
+                                                className="!cursor-pointer hover:!bg-primary/10 hover:!border-primary"
+                                            />
+                                        ))}
+                                    </div>
+
+                                    {/* Spec Grid */}
+                                    <div className="grid grid-cols-2 gap-2">
+                                        {Object.entries(variant.specifications || {}).map(([key, value]) => (
+                                            <div key={key} className="flex gap-2 items-center bg-white rounded-lg p-2 border border-slate-200">
+                                                <TextField
+                                                    size="small"
+                                                    value={key}
+                                                    onChange={(e) => handleVariantSpecificationKeyChange(index, key, e.target.value)}
+                                                    className="flex-1"
+                                                    variant="standard"
+                                                    placeholder="Key"
+                                                    InputProps={{ disableUnderline: true, className: '!font-medium' }}
+                                                />
+                                                <span className="text-slate-300">:</span>
+                                                <TextField
+                                                    size="small"
+                                                    value={value}
+                                                    onChange={(e) => handleVariantSpecificationChange(index, key, e.target.value)}
+                                                    className="flex-1"
+                                                    variant="standard"
+                                                    placeholder="Value"
+                                                    InputProps={{ disableUnderline: true }}
+                                                />
+                                                <IconButton size="small" onClick={() => handleRemoveSpecification(index, key)}>
+                                                    <FiX className="text-slate-400 text-sm" />
+                                                </IconButton>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    {Object.keys(variant.specifications || {}).length === 0 && (
+                                        <p className="text-sm text-slate-400 text-center py-2">Click a preset above or add custom specs</p>
+                                    )}
+                                </div>
+
+                                {/* Row 4: Images - Grid Style */}
+                                <div className="bg-slate-50 rounded-lg p-3">
+                                    <div className="flex items-center gap-2 mb-3">
+                                        <FiImage className="text-primary" />
+                                        <span className="font-medium text-sm">Images</span>
+                                    </div>
+                                    <div className="flex gap-3 overflow-x-auto pb-2">
+                                        {/* Main Image */}
+                                        <div className="flex-shrink-0">
+                                            <p className="text-xs text-text-secondary mb-1 text-center">Main</p>
+                                            <label
+                                                htmlFor={`variant-main-${index}`}
+                                                className="block w-20 h-20 rounded-lg border-2 border-dashed border-slate-300 hover:border-primary cursor-pointer overflow-hidden bg-white"
                                             >
-                                                Upload
-                                                <input
-                                                    type="file"
-                                                    hidden
-                                                    accept="image/*"
-                                                    onChange={(e) => handleVariantImageFile(index, e)}
-                                                />
-                                            </Button>
-                                        </Box>
-                                    </Grid>
-                                    <Grid size={{ xs: 12, md: 5 }}>
-                                        <Grid container spacing={2}>
-                                            <Grid size={{ xs: 12 }}>
-                                                <TextField
-                                                    label="Variant Name"
-                                                    value={variant.name}
-                                                    onChange={(e) => handleVariantChange(index, 'name', e.target.value)}
-                                                    fullWidth
-                                                    required
-                                                    error={!!variant.errors?.name}
-                                                    helperText={variant.errors?.name}
-                                                />
-                                            </Grid>
-                                            <Grid size={{ xs: 12 }}>
-                                                <Box sx={{ display: 'flex', gap: 1 }}>
-                                                    <TextField
-                                                        label="SKU"
-                                                        value={variant.sku}
-                                                        onChange={(e) => handleVariantChange(index, 'sku', e.target.value)}
-                                                        fullWidth
-                                                        required
-                                                        error={!!variant.errors?.sku}
-                                                        helperText={variant.errors?.sku}
+                                                {(variantImageFiles[index] || variant.image) ? (
+                                                    <img
+                                                        src={getImagePreview(variantImageFiles[index], variant.image || '') || ''}
+                                                        alt="Main"
+                                                        className="w-full h-full object-cover"
                                                     />
-                                                    <Button variant="outlined" onClick={() => handleGenerateSKU(index)}>
-                                                        Generate
-                                                    </Button>
-                                                </Box>
-                                            </Grid>
-                                        </Grid>
-                                    </Grid>
-                                    <Grid size={{ xs: 12, md: 5 }}>
-                                        <Grid container spacing={2}>
-                                            <Grid size={{ xs: 6 }}>
-                                                <TextField
-                                                    label="Price"
-                                                    type="number"
-                                                    value={variant.price}
-                                                    onChange={(e) => handleVariantChange(index, 'price', parseFloat(e.target.value))}
-                                                    fullWidth
-                                                    required
-                                                    error={!!variant.errors?.price}
-                                                    helperText={variant.errors?.price}
-                                                />
-                                            </Grid>
-                                            <Grid size={{ xs: 6 }}>
-                                                <TextField
-                                                    label="Stock"
-                                                    type="number"
-                                                    value={variant.stock}
-                                                    onChange={(e) => handleVariantChange(index, 'stock', parseFloat(e.target.value))}
-                                                    fullWidth
-                                                    required
-                                                    error={!!variant.errors?.stock}
-                                                    helperText={variant.errors?.stock}
-                                                />
-                                            </Grid>
-                                            <Grid size={{ xs: 12 }}>
-                                                <FormControlLabel
-                                                    control={
-                                                        <Switch
-                                                            checked={variant.isActive}
-                                                            onChange={(e) => handleVariantChange(index, 'isActive', e.target.checked)}
-                                                        />
-                                                    }
-                                                    label="Active Variant"
-                                                />
-                                            </Grid>
-                                        </Grid>
-                                    </Grid>
+                                                ) : (
+                                                    <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 hover:text-primary">
+                                                        <FiImage className="text-lg" />
+                                                        <span className="text-xs mt-1">Add</span>
+                                                    </div>
+                                                )}
+                                            </label>
+                                            <input
+                                                type="file"
+                                                id={`variant-main-${index}`}
+                                                className="hidden"
+                                                accept="image/*"
+                                                onChange={(e) => handleVariantImageFile(index, e)}
+                                            />
+                                        </div>
 
-                                    <Grid size={{ xs: 12 }}>
-                                        <Divider sx={{ my: 1 }} />
-                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                                            <Typography variant="subtitle2">Attributes</Typography>
-                                            <Button size="small" startIcon={<FiPlus />} onClick={() => handleAddAttribute(index)}>
-                                                Add Attribute
-                                            </Button>
-                                        </Box>
-                                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-                                            {Object.entries(variant.attributes).map(([key, value]) => (
-                                                <Box key={key} sx={{ display: 'flex', alignItems: 'center', gap: 1, bgcolor: 'action.hover', p: 1, borderRadius: 1 }}>
-                                                    <Typography variant="body2" fontWeight="bold">{key}:</Typography>
-                                                    <TextField
-                                                        variant="standard"
-                                                        placeholder="Value"
-                                                        value={value}
-                                                        onChange={(e) => handleVariantAttributeChange(index, key, e.target.value)}
-                                                        InputProps={{ disableUnderline: true }}
-                                                        sx={{ width: 100 }}
-                                                    />
-                                                    <IconButton size="small" onClick={() => handleRemoveAttribute(index, key)}>
-                                                        <FiTrash2 size={14} />
-                                                    </IconButton>
-                                                </Box>
-                                            ))}
-                                            {Object.keys(variant.attributes).length === 0 && (
-                                                <Typography variant="body2" color="text.secondary" fontStyle="italic">
-                                                    No attributes added. Click "Add Attribute" to define properties like Size or Color.
-                                                </Typography>
-                                            )}
-                                        </Box>
-                                    </Grid>
-                                </Grid>
-                            </AccordionDetails>
-                        </Accordion>
-                    ))}
+                                        {/* Gallery Images */}
+                                        {(variant.images || []).map((img, imgIndex) => {
+                                            const file = variantAdditionalImageFiles[index]?.[imgIndex];
+                                            const preview = getImagePreview(file, typeof img === 'string' ? img : '');
+                                            return (
+                                                <div key={imgIndex} className="flex-shrink-0 relative group">
+                                                    <p className="text-xs text-text-secondary mb-1 text-center">#{imgIndex + 1}</p>
+                                                    <div className="w-20 h-20 rounded-lg border border-slate-200 overflow-hidden bg-white">
+                                                        {preview ? (
+                                                            <img src={preview} alt={`Gallery ${imgIndex + 1}`} className="w-full h-full object-cover" />
+                                                        ) : (
+                                                            <label
+                                                                htmlFor={`variant-gallery-${index}-${imgIndex}`}
+                                                                className="w-full h-full flex flex-col items-center justify-center text-slate-400 hover:text-primary cursor-pointer"
+                                                            >
+                                                                <FiPlus />
+                                                                <input
+                                                                    type="file"
+                                                                    id={`variant-gallery-${index}-${imgIndex}`}
+                                                                    className="hidden"
+                                                                    accept="image/*"
+                                                                    onChange={(e) => handleVariantAdditionalImageFile(index, imgIndex, e)}
+                                                                />
+                                                            </label>
+                                                        )}
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleRemoveVariantImage(index, imgIndex)}
+                                                        className="absolute -top-1 -right-1 p-1 bg-red-500 text-white rounded-full shadow opacity-0 group-hover:opacity-100 transition-opacity"
+                                                    >
+                                                        <FiX className="text-xs" />
+                                                    </button>
+                                                </div>
+                                            );
+                                        })}
 
-                    <Button
-                        variant="outlined"
-                        startIcon={<FiPlus />}
-                        onClick={handleAddVariant}
-                        fullWidth
-                        sx={{ mt: 2, py: 1.5, borderStyle: 'dashed' }}
-                    >
-                        Add Another Variant
-                    </Button>
+                                        {/* Add Gallery Slot */}
+                                        {(variant.images?.length || 0) < 5 && (
+                                            <div className="flex-shrink-0">
+                                                <p className="text-xs text-transparent mb-1">Add</p>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleAddVariantImage(index)}
+                                                    className="w-20 h-20 rounded-lg border-2 border-dashed border-slate-300 hover:border-primary hover:bg-primary/5 flex flex-col items-center justify-center text-slate-400 hover:text-primary transition-colors"
+                                                >
+                                                    <FiPlus className="text-lg" />
+                                                    <span className="text-xs mt-1">Add</span>
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        </Collapse>
+                    </Card>
+                ))}
 
-                    {errors && (
-                        <Typography color="error" variant="body2" sx={{ mt: 2 }}>
-                            {errors}
-                        </Typography>
-                    )}
-                </Box>
-            )}
-        </Paper>
+                {/* Empty State */}
+                {variants.length === 0 && (
+                    <div className="text-center py-12 bg-slate-50 rounded-xl border-2 border-dashed border-slate-200">
+                        <div className="w-16 h-16 bg-white rounded-full shadow-sm flex items-center justify-center mx-auto mb-4">
+                            <FiLayers className="text-3xl text-primary" />
+                        </div>
+                        <h3 className="text-lg font-semibold text-text-primary mb-1">No Variants Added</h3>
+                        <p className="text-text-secondary mb-4 max-w-md mx-auto">
+                            Add variants manually or use the generator above to create combinations automatically
+                        </p>
+                        <Button variant="contained" startIcon={<FiPlus />} onClick={handleAddVariant}>
+                            Add First Variant
+                        </Button>
+                    </div>
+                )}
+            </div>
+        </div>
     );
 };
+
+export default ProductVariants;

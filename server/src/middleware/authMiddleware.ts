@@ -7,13 +7,18 @@ import { JWT_ACCESS_SECRET } from '../config/env';
 // protect middleware with correct return type: Promise<void>
 export const protect = asyncHandler(async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   const authHeader = req.headers.authorization;
+  let token: string | undefined;
 
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    token = authHeader.split(' ')[1];
+  } else if (req.cookies?.auth_token) {
+    token = req.cookies.auth_token;
+  }
+
+  if (!token) {
     res.status(401);
     throw new Error('Not authorized, no token');
   }
-
-  const token = authHeader.split(' ')[1];
 
   try {
     const decoded = jwt.verify(token, JWT_ACCESS_SECRET) as { id: string };
@@ -47,6 +52,31 @@ export const isAdmin = (req: Request, res: Response, next: NextFunction): void =
   } else {
     res.status(403);
     const error = new Error('Not authorized as admin');
-    next(error);
   }
 };
+
+export const optionalProtect = asyncHandler(async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  const authHeader = req.headers.authorization;
+  let token: string | undefined;
+
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    token = authHeader.split(' ')[1];
+  } else if (req.cookies?.auth_token) {
+    token = req.cookies.auth_token;
+  }
+
+  if (token) {
+    try {
+      const decoded = jwt.verify(token, JWT_ACCESS_SECRET) as { id: string };
+      const user = await User.findById(decoded.id).select('-password');
+
+      if (user && !user.isDeleted) {
+        req.user = user;
+      }
+    } catch (error) {
+      // If token is invalid/expired, just continue as guest
+      console.error('Optional auth failed:', error);
+    }
+  }
+  next();
+});

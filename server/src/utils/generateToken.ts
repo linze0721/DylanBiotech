@@ -23,19 +23,19 @@ export const generateSecureToken = (): string => {
 
 /**
  * Issue a new pair of access and refresh tokens.
- * - Access token: short-lived JWT (15 minutes)
+ * - Access token: JWT valid for 7 days
  * - Refresh token: opaque, random string (30 days), stored hashed in DB
  *
  * @param userId - The user ID to embed in tokens
  * @returns Object containing access token and raw refresh token (for cookie)
  */
 export const issueTokens = async (userId: string) => {
-  // 🔑 Short-lived access token (15 minutes)
+  // 🔑 Access token valid for 7 days (improved UX, fewer refreshes)
   const accessToken = jwt.sign(
     { id: userId },
     JWT_ACCESS_SECRET,
     {
-      expiresIn: '15m',
+      expiresIn: '7d',
       issuer: 'RogueThread',
       subject: userId,
     }

@@ -4,6 +4,25 @@ export interface CategoryRef {
     slug?: string;
 }
 
+export interface ProductSpecifications {
+    additionalInfo?: {
+        manufacturer?: string;
+        packer?: string;
+        importer?: string;
+        itemWeight?: string;
+        dimensions?: string;
+        netQuantity?: string;
+        genericName?: string;
+        countryOfOrigin?: string;
+    };
+    keyFeatures?: string[];
+}
+
+export interface VariantSpecifications {
+    // Dynamic key-value pairs
+    [key: string]: string | undefined;
+}
+
 export interface Product {
     _id: string;
     name: string;
@@ -24,6 +43,9 @@ export interface Product {
     updatedAt: string;
     originalPrice?: number;
     discountPercentage?: number;
+    productType?: 'physical' | 'digital' | 'service';
+    digitalFile?: string;
+    specifications?: ProductSpecifications;
 }
 
 export interface ProductVariant {
@@ -33,8 +55,9 @@ export interface ProductVariant {
     sku: string;
     price: number;
     stock: number;
-    attributes: Record<string, string>;
+    specifications: Record<string, string>;
     image?: string;
+    images?: string[];
     isActive: boolean;
     createdAt: string;
     updatedAt: string;

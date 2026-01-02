@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FiShoppingCart, FiHeart, FiEye } from 'react-icons/fi';
+import { FiShoppingCart, FiHeart } from 'react-icons/fi';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import type { Product } from '../../types/product';
@@ -26,12 +26,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     const isDefault = variant === 'default';
 
     return (
-        <div
+        <Link
+            to={`/products/${product._id}`}
             className={`group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden transform hover:-translate-y-2 relative flex flex-col h-full ${className}`}
         >
             {/* Badges */}
             {isCrazyDeal && (
-                <div className="absolute top-3 right-3 z-10 bg-gradient-to-r from-red-500 to-pink-500 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg animate-bounce">
+                <div className="absolute top-3 right-3 z-10 bg-rose-600 text-white px-3 py-1 rounded-full text-xs font-bold shadow-md animate-bounce">
                     HOT DEAL
                 </div>
             )}
@@ -45,7 +46,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
             {/* Discount Badge */}
             {product.discountPercentage && !isCrazyDeal && (
-                <div className="absolute top-3 left-3 z-10 bg-red-500 text-white text-xs px-2 py-1 rounded-full font-bold shadow-md">
+                <div className="absolute top-3 left-3 z-10 bg-rose-600 text-white text-xs px-2 py-1 rounded-full font-bold shadow-sm">
                     {product.discountPercentage}% OFF
                 </div>
             )}
@@ -61,13 +62,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                         }`}
                 >
                     <FiHeart
-                        className={`text-lg ${isInWishlist(product._id) ? 'fill-pink-500 text-pink-500' : 'text-gray-600'}`}
+                        className={`text-lg ${isInWishlist(product._id) ? 'fill-rose-500 text-rose-500' : 'text-gray-400'}`}
                     />
                 </button>
             )}
 
             {/* Product Image */}
-            <Link to={`/products/${product._id}`} className="block relative aspect-square bg-gray-100 overflow-hidden">
+            <div className="block relative aspect-square bg-gray-100 overflow-hidden">
                 <img
                     src={product.image}
                     alt={product.name}
@@ -77,17 +78,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 {isDefault && (
                     <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 )}
-            </Link>
+            </div>
 
             {/* Product Info */}
             <div className={`flex flex-col flex-grow ${isCrazyDeal ? 'p-2' : 'p-2.5'}`}>
                 <div className="text-[10px] text-indigo-600 font-semibold mb-0.5 uppercase tracking-wide">{product.brand}</div>
-                <Link
-                    to={`/products/${product._id}`}
-                    className={`font-bold text-gray-900 hover:text-indigo-600 block mb-0.5 line-clamp-2 transition-colors ${isCrazyDeal ? 'text-xs min-h-[1.75rem]' : 'text-xs min-h-[2rem]'}`}
+                <span
+                    className={`font-bold text-gray-900 group-hover:text-indigo-600 block mb-0.5 line-clamp-2 transition-colors ${isCrazyDeal ? 'text-xs min-h-[1.75rem]' : 'text-xs min-h-[2rem]'}`}
                 >
                     {product.name}
-                </Link>
+                </span>
 
 
                 {/* Crazy Deal Specific: Show Discount and Pricing */}
@@ -96,7 +96,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                         {/* Discount Badge and Original Price */}
                         {product.discountPercentage && product.discountPercentage > 0 && (
                             <div className="flex items-center justify-between gap-2">
-                                <span className="inline-block bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded">
+                                <span className="inline-block bg-rose-600 text-white text-xs font-bold px-2 py-0.5 rounded">
                                     {product.discountPercentage}% OFF
                                 </span>
                                 {product.originalPrice && (
@@ -109,7 +109,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
                         {/* Final Price - Large and Attractive */}
                         <div className="flex items-baseline gap-1">
-                            <span className="text-2xl font-black bg-gradient-to-r from-red-600 to-pink-600 bg-clip-text text-transparent">
+                            <span className="text-2xl font-black text-rose-600">
                                 ₹{product.price.toFixed(2)}
                             </span>
                             {product.originalPrice && product.discountPercentage && product.discountPercentage > 0 && (
@@ -124,23 +124,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 {/* Price - Hidden for Crazy Deals */}
                 {!isCrazyDeal && (
                     <div className="mb-1.5 mt-auto">
-                        {/* Show discount badge if exists */}
-                        {product.discountPercentage && product.discountPercentage > 0 && (
+                        {/* Show savings if discount exists */}
+                        {product.discountPercentage && product.discountPercentage > 0 && product.originalPrice && (
                             <div className="flex items-center gap-1 mb-1">
-                                <span className="inline-block bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">
-                                    {product.discountPercentage}% OFF
+                                <span className="text-[9px] text-green-600 font-semibold">
+                                    Save ₹{(product.originalPrice - product.price).toFixed(0)}
                                 </span>
-                                {product.originalPrice && (
-                                    <span className="text-[9px] text-green-600 font-semibold">
-                                        Save ₹{(product.originalPrice - product.price).toFixed(0)}
-                                    </span>
-                                )}
                             </div>
                         )}
 
                         {/* Price display */}
                         <div className="flex items-baseline gap-1.5">
-                            <span className="text-lg font-extrabold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+                            <span className="text-lg font-extrabold text-indigo-700">
                                 ₹{product.price.toFixed(2)}
                             </span>
                             {product.originalPrice && product.discountPercentage && product.discountPercentage > 0 && (
@@ -172,15 +167,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                             <FiShoppingCart className="text-sm mr-1.5" />
                             {product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
                         </GradientButton>
-                        <Link
-                            to={`/products/${product._id}`}
-                            className="bg-gray-100 text-gray-700 p-1.5 rounded-lg hover:bg-gray-200 transition-colors flex items-center justify-center shadow-sm hover:shadow-md"
-                        >
-                            <FiEye className="text-base" />
-                        </Link>
                     </div>
                 )}
             </div>
-        </div>
+        </Link>
     );
 };

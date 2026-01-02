@@ -7,6 +7,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
 import { SearchBar } from "../common/SearchBar";
+import { Button } from "../common/Button";
 import {
   Menu as MenuIcon,
   Person,
@@ -142,8 +143,8 @@ const Navigation: React.FC = () => {
         icon: <ShoppingCart />,
       },
       {
-        name: "Favorites",
-        path: "/profile?tab=favorites",
+        name: "Wishlist",
+        path: "/profile?tab=wishlist",
         icon: <Favorite />,
       },
       { name: "Settings", path: "/profile?tab=settings", icon: <Settings /> },
@@ -180,10 +181,9 @@ const Navigation: React.FC = () => {
         sx: {
           width: { xs: "85%", sm: "340px" },
           maxWidth: "400px",
-          background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-          backdropFilter: "blur(20px)",
-          borderLeft: "1px solid rgba(255, 255, 255, 0.1)",
-          boxShadow: "-10px 0 40px rgba(0, 0, 0, 0.3)",
+          background: "#ffffff",
+          borderLeft: "1px solid #e2e8f0",
+          boxShadow: "-10px 0 40px rgba(0, 0, 0, 0.1)",
         },
       }}
       transitionDuration={400}
@@ -205,11 +205,11 @@ const Navigation: React.FC = () => {
               position: "absolute",
               top: 16,
               right: 16,
-              color: "white",
-              backgroundColor: "rgba(139, 92, 246, 0.2)",
-              backdropFilter: "blur(10px)",
+              color: "#64748b",
+              backgroundColor: "#f1f5f9",
               "&:hover": {
-                backgroundColor: "rgba(139, 92, 246, 0.35)",
+                backgroundColor: "#e2e8f0",
+                color: "#ef4444",
                 transform: "rotate(90deg)",
               },
               transition: "all 0.3s ease",
@@ -224,10 +224,8 @@ const Navigation: React.FC = () => {
               sx={{
                 p: 4,
                 pb: 3,
-                background:
-                  "linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(236, 72, 153, 0.1) 100%)",
-                backdropFilter: "blur(10px)",
-                borderBottom: "1px solid rgba(139, 92, 246, 0.2)",
+                background: "#f8fafc",
+                borderBottom: "1px solid #e2e8f0",
               }}
             >
               <Box
@@ -240,11 +238,11 @@ const Navigation: React.FC = () => {
                   sx={{
                     width: 80,
                     height: 80,
-                    border: "3px solid rgba(139, 92, 246, 0.5)",
-                    boxShadow: "0 8px 32px rgba(139, 92, 246, 0.3)",
+                    border: "3px solid #4F46E5",
+                    boxShadow: "0 4px 12px rgba(79, 70, 229, 0.2)",
                     transition: "transform 0.3s ease",
                     "&:hover": {
-                      transform: "scale(1.08)",
+                      transform: "scale(1.05)",
                     },
                   }}
                 />
@@ -252,7 +250,7 @@ const Navigation: React.FC = () => {
                   <Typography
                     variant="h5"
                     fontWeight="bold"
-                    sx={{ color: "white", mb: 0.5, lineHeight: 1.2 }}
+                    sx={{ color: "#0F172A", mb: 0.5, lineHeight: 1.2 }}
                   >
                     {user.name}
                   </Typography>
@@ -261,13 +259,13 @@ const Navigation: React.FC = () => {
               <Typography
                 variant="body2"
                 sx={{
-                  color: "rgba(255, 255, 255, 0.9)",
-                  backgroundColor: "rgba(139, 92, 246, 0.15)",
+                  color: "#4F46E5",
+                  backgroundColor: "#EEF2FF",
                   px: 2,
                   py: 1,
                   borderRadius: "8px",
                   fontSize: "0.85rem",
-                  border: "1px solid rgba(139, 92, 246, 0.2)",
+                  border: "1px solid #C7D2FE",
                 }}
               >
                 {user.email}
@@ -281,7 +279,7 @@ const Navigation: React.FC = () => {
               sx={{
                 px: 3,
                 py: 1,
-                color: "rgba(255, 255, 255, 0.6)",
+                color: "#64748b",
                 fontWeight: 600,
                 textTransform: "uppercase",
                 letterSpacing: "0.1em",
@@ -307,50 +305,28 @@ const Navigation: React.FC = () => {
                         px: 2.5,
                         py: 1.75,
                         mb: 1.5,
-                        borderRadius: "14px",
+                        borderRadius: "12px",
                         backgroundColor: isCurrentPath
-                          ? "rgba(139, 92, 246, 0.25)"
-                          : "rgba(255, 255, 255, 0.05)",
-                        backdropFilter: "blur(10px)",
-                        color: "white",
+                          ? "#EEF2FF"
+                          : "transparent",
+                        color: isCurrentPath ? "#4F46E5" : "#334155",
                         border: isCurrentPath
-                          ? "2px solid rgba(139, 92, 246, 0.6)"
-                          : "2px solid rgba(255, 255, 255, 0.1)",
-                        transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-                        position: "relative",
-                        overflow: "hidden",
-                        "&::before": {
-                          content: '""',
-                          position: "absolute",
-                          top: 0,
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          background:
-                            "linear-gradient(135deg, rgba(139, 92, 246, 0.2) 0%, rgba(236, 72, 153, 0.1) 100%)",
-                          opacity: 0,
-                          transition: "opacity 0.3s ease",
-                        },
+                          ? "1px solid #C7D2FE"
+                          : "1px solid transparent",
+                        transition: "all 0.2s ease",
                         "&:hover": {
-                          backgroundColor: "rgba(139, 92, 246, 0.2)",
-                          transform: "translateX(-8px) scale(1.02)",
-                          boxShadow: "0 8px 24px rgba(139, 92, 246, 0.3)",
-                          borderColor: "rgba(139, 92, 246, 0.4)",
-                          "&::before": {
-                            opacity: 1,
-                          },
+                          backgroundColor: "#F8FAFC",
+                          color: "#4F46E5",
+                          transform: "translateX(4px)",
                         },
                       }}
                     >
                       <ListItemIcon
                         sx={{
-                          color: "white",
-                          minWidth: 44,
+                          color: isCurrentPath ? "#4F46E5" : "#64748b",
+                          minWidth: 40,
                           "& .MuiSvgIcon-root": {
                             fontSize: "1.4rem",
-                            filter: isCurrentPath
-                              ? "drop-shadow(0 2px 4px rgba(139, 92, 246, 0.5))"
-                              : "none",
                           },
                         }}
                       >
@@ -379,9 +355,8 @@ const Navigation: React.FC = () => {
 
           <Box
             sx={{
-              borderTop: "1px solid rgba(139, 92, 246, 0.2)",
-              background: "rgba(0, 0, 0, 0.2)",
-              backdropFilter: "blur(10px)",
+              borderTop: "1px solid #e2e8f0",
+              background: "#f8fafc",
               p: 2,
             }}
           >
@@ -391,21 +366,19 @@ const Navigation: React.FC = () => {
                 sx={{
                   px: 3,
                   py: 2,
-                  borderRadius: "14px",
-                  backgroundColor: "rgba(239, 68, 68, 0.25)",
-                  backdropFilter: "blur(10px)",
-                  color: "#fff",
-                  border: "2px solid rgba(239, 68, 68, 0.4)",
-                  transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+                  borderRadius: "12px",
+                  backgroundColor: "#FEF2F2",
+                  color: "#EF4444",
+                  border: "1px solid #FECACA",
+                  transition: "all 0.2s ease",
                   "&:hover": {
-                    backgroundColor: "rgba(239, 68, 68, 0.35)",
+                    backgroundColor: "#FEE2E2",
                     transform: "translateY(-2px)",
-                    boxShadow: "0 8px 24px rgba(239, 68, 68, 0.4)",
-                    borderColor: "rgba(239, 68, 68, 0.6)",
+                    boxShadow: "0 4px 12px rgba(239, 68, 68, 0.1)",
                   },
                 }}
               >
-                <ListItemIcon sx={{ color: "#fff", minWidth: 44 }}>
+                <ListItemIcon sx={{ color: "#EF4444", minWidth: 40 }}>
                   <LogoutIcon sx={{ fontSize: "1.4rem" }} />
                 </ListItemIcon>
                 <ListItemText
@@ -440,15 +413,9 @@ const Navigation: React.FC = () => {
                 <div className="flex-shrink-0 flex items-center gap-4">
                   <Link
                     to="/"
-                    className="text-2xl font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent 
-                      hover:from-indigo-700 hover:via-purple-700 hover:to-pink-700 transition-all duration-300 
-                      hover:scale-105 active:scale-95 relative group"
+                    className="text-2xl font-bold text-slate-900 hover:text-indigo-600 transition-colors duration-300 relative group"
                   >
-                    RogueThread
-                    <span
-                      className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-indigo-600 to-purple-600 
-                      group-hover:w-full transition-all duration-500 ease-out"
-                    ></span>
+                    <img src="/logo.png" alt="RogueThread" className="h-12 w-auto object-contain" />
                   </Link>
 
                   {/* Delivering to section */}
@@ -457,9 +424,10 @@ const Navigation: React.FC = () => {
                     <button
                       onClick={handleLocationClick}
                       className="flex items-center gap-1 text-sm font-semibold text-gray-900 hover:text-indigo-600 transition-colors group"
+                      style={{ background: 'transparent', border: 'none', padding: 0, width: 'auto' }}
                     >
                       <LocationIcon style={{ fontSize: 16 }} className="text-indigo-600" />
-                      <span className="max-w-[150px] truncate">
+                      <span className="max-w-[100px] truncate text-left">
                         {user?.addresses?.find(a => a.isDefault)
                           ? `${user.addresses.find(a => a.isDefault)?.city}, ${user.addresses.find(a => a.isDefault)?.zipCode}`
                           : loadingLocation
@@ -487,14 +455,14 @@ const Navigation: React.FC = () => {
                       to={item.path}
                       className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 
                         hover:scale-105 active:scale-95 relative overflow-hidden group ${isActive(item.path)
-                          ? "text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 shadow-lg shadow-purple-500/40 hover:shadow-xl hover:shadow-purple-500/50"
-                          : "text-gray-700 dark:text-gray-300 hover:text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 dark:hover:from-purple-900/20 dark:hover:to-pink-900/20 hover:shadow-md"
+                          ? "text-indigo-600 bg-indigo-50 shadow-sm"
+                          : "text-slate-600 hover:text-indigo-600 hover:bg-indigo-50"
                         }`}
                     >
                       {item.name}
                       {!isActive(item.path) && (
                         <span
-                          className="absolute inset-0 w-full h-full bg-gradient-to-r from-purple-500/10 to-pink-500/10 
+                          className="absolute inset-0 w-full h-full bg-indigo-50 
                           opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"
                         ></span>
                       )}
@@ -506,12 +474,12 @@ const Navigation: React.FC = () => {
                       {/* Cart Icon */}
                       <Link
                         to="/cart"
-                        className="relative p-2.5 rounded-xl text-gray-700 dark:text-gray-300 hover:text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 dark:hover:from-purple-900/20 dark:hover:to-pink-900/20 
-                          transition-all duration-300 hover:scale-110 active:scale-95 hover:shadow-md group"
+                        className="relative p-2.5 rounded-xl text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 
+                          transition-all duration-300 hover:scale-110 active:scale-95 group"
                       >
                         <ShoppingCart />
                         {cartCount > 0 && (
-                          <span className="absolute -top-1 -right-1 bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-lg animate-pulse">
+                          <span className="absolute -top-1 -right-1 bg-rose-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md animate-pulse">
                             {cartCount > 99 ? '99+' : cartCount}
                           </span>
                         )}
@@ -524,12 +492,12 @@ const Navigation: React.FC = () => {
                       {/* Wishlist Icon */}
                       <Link
                         to="/wishlist"
-                        className="relative p-2.5 rounded-xl text-gray-700 dark:text-gray-300 hover:text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 dark:hover:from-purple-900/20 dark:hover:to-pink-900/20 
-                          transition-all duration-300 hover:scale-110 active:scale-95 hover:shadow-md group"
+                        className="relative p-2.5 rounded-xl text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 
+                          transition-all duration-300 hover:scale-110 active:scale-95 group"
                       >
                         {wishlistCount > 0 ? <Favorite className="text-pink-500" /> : <FavoriteBorder />}
                         {wishlistCount > 0 && (
-                          <span className="absolute -top-1 -right-1 bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-lg">
+                          <span className="absolute -top-1 -right-1 bg-rose-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md">
                             {wishlistCount > 99 ? '99+' : wishlistCount}
                           </span>
                         )}
@@ -540,7 +508,7 @@ const Navigation: React.FC = () => {
                       </Link>
 
                       <span
-                        className="text-sm font-medium bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent hidden lg:inline px-2
+                        className="text-sm font-medium text-indigo-700 hidden lg:inline px-2
                         animate-pulse"
                       >
                         Hi, {user?.name?.split(" ")[0]}
@@ -548,8 +516,8 @@ const Navigation: React.FC = () => {
 
                       <button
                         onClick={() => setProfileDrawerOpen(true)}
-                        className="p-2.5 rounded-xl text-gray-700 dark:text-gray-300 hover:text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 dark:hover:from-purple-900/20 dark:hover:to-pink-900/20 
-                          transition-all duration-300 hover:scale-110 active:scale-95 hover:shadow-md relative group"
+                        className="p-2.5 rounded-xl text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 
+                          transition-all duration-300 hover:scale-110 active:scale-95 relative group"
                       >
                         <MenuIcon />
                         <span
@@ -560,33 +528,9 @@ const Navigation: React.FC = () => {
                     </div>
                   ) : (
                     <div className="flex items-center gap-3 ml-4">
-                      <Link
-                        to="/login"
-                        className="px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 
-                          hover:text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 dark:hover:from-purple-900/20 dark:hover:to-pink-900/20 
-                          transition-all duration-300 hover:scale-105 active:scale-95 hover:shadow-md relative group"
-                      >
+                      <Button href="/login" variant="primary" size="md">
                         Login
-                        <span
-                          className="absolute inset-0 w-full h-full bg-purple-500/10 
-                          opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"
-                        ></span>
-                      </Link>
-                      <Link
-                        to="/register"
-                        className="px-6 py-2.5 rounded-xl text-sm font-semibold text-white 
-                          bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 
-                          hover:from-indigo-700 hover:via-purple-700 hover:to-pink-700 
-                          transition-all duration-300 shadow-lg shadow-purple-500/40 
-                          hover:shadow-xl hover:shadow-purple-500/50 hover:scale-105 hover:-translate-y-0.5 
-                          active:scale-95 active:translate-y-0 relative group"
-                      >
-                        Register
-                        <span
-                          className="absolute -inset-0.5 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 
-                          rounded-xl opacity-0 group-hover:opacity-10 transition-opacity duration-300 blur-sm"
-                        ></span>
-                      </Link>
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -602,7 +546,7 @@ const Navigation: React.FC = () => {
                   {user ? (
                     <button
                       onClick={() => setProfileDrawerOpen(true)}
-                      className="p-2.5 rounded-xl text-gray-700 dark:text-gray-300 hover:text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 dark:hover:from-purple-900/20 dark:hover:to-pink-900/20 
+                      className="p-2.5 rounded-xl text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 
                         transition-all duration-300 hover:scale-110 active:scale-95 relative group"
                     >
                       <MenuIcon />
@@ -614,8 +558,8 @@ const Navigation: React.FC = () => {
                   ) : (
                     <Link
                       to="/login"
-                      className="px-4 py-2 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 
-                        hover:text-purple-600 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 dark:hover:from-purple-900/20 dark:hover:to-pink-900/20 
+                      className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 
+                        hover:text-indigo-600 hover:bg-indigo-50 
                         transition-all duration-300 hover:scale-105 active:scale-95 relative group"
                     >
                       Login

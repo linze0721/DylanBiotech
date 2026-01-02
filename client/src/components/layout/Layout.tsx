@@ -49,9 +49,9 @@ export const Layout: React.FC<LayoutProps> = ({
             left: 0,
             right: 0,
             height: surfaceHeight,
-            background: 'linear-gradient(to bottom, rgba(255,255,255,0.9), rgba(255,255,255,0.3))',
-            backdropFilter: 'blur(8px)',
-            WebkitBackdropFilter: 'blur(8px)',
+            background: 'rgba(255,255,255,0.95)',
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
             zIndex: 10,
             pointerEvents: 'none',
             display: 'flex',
@@ -60,18 +60,10 @@ export const Layout: React.FC<LayoutProps> = ({
             color: 'text.primary',
             fontSize: '1.5rem',
             fontWeight: 'bold',
-            '&::after': {
-              content: '\"\"',
-              position: 'absolute',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: '4px',
-              background: 'linear-gradient(to right, transparent, #6366f1, transparent)',
-            },
+            // borderBottom removed to hide the visible strip
           }}
         >
-          {surfaceContent || 'RogueThread'}
+          {surfaceContent || <img src="/logo.png" alt="RogueThread" style={{ height: '50px', width: 'auto' }} />}
         </Box>
       )}
 

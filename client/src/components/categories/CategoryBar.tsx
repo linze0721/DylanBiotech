@@ -14,6 +14,7 @@ interface CategoryBarProps {
 }
 
 export const CategoryBar: React.FC<CategoryBarProps> = ({ sticky = true, topOffset = 64 }) => {
+    const theme = useTheme();
     const [categories, setCategories] = useState<CategoryHierarchy[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -61,8 +62,6 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({ sticky = true, topOffs
             </Box>
         );
     }
-
-    const theme = useTheme();
 
     if (categories.length === 0) {
         return null;

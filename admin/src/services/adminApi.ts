@@ -29,6 +29,12 @@ export interface DashboardStats {
     usersCreatedLast7Days: number;
     usersCreatedLast30Days: number;
   };
+  inventory: {
+    totalProducts: number;
+    totalStock: number;
+    stockValueAtCost: number;
+    stockValueAtSelling: number;
+  };
 }
 
 export interface ApiResponse<T> {
@@ -39,7 +45,7 @@ export interface ApiResponse<T> {
 
 export type AdminLevel = 1 | 2 | 3; // MODERATOR = 1, ADMIN = 2, SUPER_ADMIN = 3
 
-export type Permission = 
+export type Permission =
   | 'view_users' | 'manage_users' | 'delete_users' | 'manage_user_roles'
   | 'view_products' | 'create_products' | 'update_products' | 'delete_products'
   | 'view_categories' | 'manage_categories'
@@ -85,11 +91,11 @@ export interface UpdateAdminPermissionsInput {
  */
 export async function getDashboardStats(): Promise<DashboardStats> {
   const response = await apiFetch<ApiResponse<DashboardStats>>('/admin/stats');
-  
+
   if (!response.success || !response.stats) {
     throw new Error(response.message || 'Failed to fetch dashboard statistics');
   }
-  
+
   return response.stats;
 }
 
@@ -180,4 +186,39 @@ export async function promoteUserToAdmin(
   );
   return response;
 }
+
+
+
+/**
+ * Get financial analytics
+ */
+export async function getFinancialStats(period: 'daily' | 'weekly' | 'monthly'): Promise<any> {
+  const response = await apiFetch<ApiResponse<any>>(`/analytics/financial?period=${period}`);
+  if (!response.success || !response.stats) {
+    throw new Error(response.message || 'Failed to fetch financial stats');
+  }
+  return response.stats;
+}
+
+/**
+ * Update order return status
+ */
+export async function updateOrderReturnStatus(orderId: string, status: string, adminNote?: string): Promise<any> {
+  const response = await apiFetch<any>(`/orders/${orderId}/return`, {
+    method: 'PUT',
+    body: JSON.stringify({ status, adminNote }),
+  });
+  return response;
+}
+
+/**
+ * Update order tracking info
+ */
+export const updateOrderTracking = async (orderId: string, trackingData: { carrier: string, trackingNumber: string, trackingUrl?: string }) => {
+  const response = await apiFetch<any>(`/orders/${orderId}/tracking`, {
+    method: 'PUT',
+    body: JSON.stringify(trackingData),
+  });
+  return response;
+};
 

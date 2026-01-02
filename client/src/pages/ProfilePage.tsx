@@ -5,9 +5,10 @@ import { useAuth } from "../context/AuthContext";
 import { apiFetch } from "../utils/apiFetch";
 // import { ProfileTab } from "../components/profile/ProfileTab"; // Will be used for "My Services"
 import { OrdersTab } from "../components/profile/OrdersTab";
-import { FavoritesTab } from "../components/profile/FavoritesTab";
+import { WishlistTab } from "../components/profile/WishlistTab";
 import { SettingsTab } from "../components/profile/SettingsTab";
 import { AddressTab } from "../components/profile/AddressTab";
+import { ProfileOverview } from "../components/profile/ProfileOverview";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   Box,
@@ -24,12 +25,12 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import { Layout } from "../components/layout/Layout";
 
 // ✅ Updated tab structure
-type TabValue = "services" | "orders" | "favorites" | "settings" | "addresses";
+type TabValue = "profile" | "orders" | "wishlist" | "settings" | "addresses";
 
 const TABS: { value: TabValue; label: string }[] = [
-  { value: "services", label: "My Services" },
+  { value: "profile", label: "Profile" },
   { value: "orders", label: "Order History" },
-  { value: "favorites", label: "Favorites" },
+  { value: "wishlist", label: "Wishlist" },
   { value: "addresses", label: "Addresses" },
   { value: "settings", label: "Settings" },
 ];
@@ -44,11 +45,11 @@ export default function ProfilePage() {
     const tabParam = urlParams.get("tab");
     if (
       tabParam &&
-      ["services", "orders", "favorites", "settings", "addresses"].includes(tabParam)
+      ["profile", "orders", "wishlist", "settings", "addresses"].includes(tabParam)
     ) {
       return tabParam as TabValue;
     }
-    return "services"; // default to "My Services"
+    return "profile"; // default to "Profile"
   };
 
   const [activeTab, setActiveTab] = useState<TabValue>(getInitialTab());
@@ -122,22 +123,34 @@ export default function ProfilePage() {
     email: profileData?.email || user.email || "",
     phone: profileData?.phone || "",
     avatar: profileData?.avatar || "",
+    role: profileData?.role || user.role || "member",
+    createdAt: profileData?.createdAt || "",
   };
 
   const renderContent = () => {
     switch (activeTab) {
-      case "services":
-        return <Typography>My Services — Coming Soon</Typography>;
+      case "profile":
+        return (
+          <ProfileOverview
+            profileData={safeProfile}
+            onEditClick={() => handleTabChange("settings")}
+          />
+        );
       case "orders":
         return <OrdersTab />;
-      case "favorites":
-        return <FavoritesTab />;
+      case "wishlist":
+        return <WishlistTab />;
       case "addresses":
         return <AddressTab />;
       case "settings":
         return <SettingsTab profileData={safeProfile} />;
       default:
-        return <Typography>My Services — Coming Soon</Typography>;
+        return (
+          <ProfileOverview
+            profileData={safeProfile}
+            onEditClick={() => handleTabChange("settings")}
+          />
+        );
     }
   };
   return (
@@ -151,19 +164,28 @@ export default function ProfilePage() {
             display: "flex",
             gap: { xs: 2, md: 4 },
             flexDirection: { xs: "column", md: "row" },
+            maxWidth: "1400px",
+            mx: "auto",
           }}
         >
           {/* Left Column: Tabs + Logout */}
-          <Box sx={{ width: { xs: "100%", md: 240 }, flexShrink: 0 }}>
+          <Box sx={{ width: { xs: "100%", md: 260 }, flexShrink: 0 }}>
             <Typography
               variant="h6"
-              sx={{ mb: 2, fontWeight: "bold", color: "text.primary" }}
+              sx={{ mb: 2, fontWeight: "bold", color: "text.primary", px: 1 }}
             >
               Account
             </Typography>
             <List
               component="nav"
-              sx={{ borderRadius: 2, overflow: "hidden", boxShadow: 1 }}
+              sx={{
+                borderRadius: 2,
+                overflow: "hidden",
+                boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
+                bgcolor: "background.paper",
+                border: "1px solid",
+                borderColor: "divider",
+              }}
             >
               {TABS.map((tab) => (
                 <ListItem key={tab.value} disablePadding>
@@ -173,17 +195,24 @@ export default function ProfilePage() {
                     sx={{
                       py: 1.5,
                       px: 2,
+                      borderLeft: "4px solid transparent",
                       "&.Mui-selected": {
-                        backgroundColor: "primary.main",
-                        color: "white",
-                        "&:hover": { backgroundColor: "primary.dark" },
+                        backgroundColor: "primary.50",
+                        color: "primary.main",
+                        borderLeftColor: "primary.main",
+                        "&:hover": { backgroundColor: "primary.100" },
                       },
                       "&:hover": {
                         backgroundColor: "action.hover",
                       },
                     }}
                   >
-                    <ListItemText primary={tab.label} />
+                    <ListItemText
+                      primary={tab.label}
+                      primaryTypographyProps={{
+                        fontWeight: activeTab === tab.value ? 600 : 400,
+                      }}
+                    />
                   </ListItemButton>
                 </ListItem>
               ))}
@@ -200,8 +229,14 @@ export default function ProfilePage() {
                 sx={{
                   py: 1.2,
                   fontWeight: "medium",
-                  borderRadius: 1,
+                  borderRadius: 2,
                   textTransform: "none",
+                  borderColor: "error.light",
+                  color: "error.main",
+                  "&:hover": {
+                    borderColor: "error.main",
+                    backgroundColor: "error.50",
+                  },
                 }}
               >
                 Logout
@@ -214,10 +249,10 @@ export default function ProfilePage() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.3 }}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.2 }}
               >
                 {renderContent()}
               </motion.div>

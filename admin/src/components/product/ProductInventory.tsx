@@ -1,9 +1,12 @@
 import React from 'react';
-import { Paper, Typography, Box, TextField, FormControlLabel, Switch } from '@mui/material';
+import { Box, TextField, FormControlLabel, Switch, InputAdornment } from '@mui/material';
+import { FiPackage, FiAlertTriangle, FiShoppingCart } from 'react-icons/fi';
 
 interface ProductInventoryProps {
     formData: {
         stock: number;
+        lowStockThreshold?: number;
+        maxOrderQuantity?: number;
         isActive: boolean;
         featured: boolean;
     };
@@ -19,11 +22,9 @@ export const ProductInventory: React.FC<ProductInventoryProps> = ({
     errors,
 }) => {
     return (
-        <Paper sx={{ p: 3, mb: 3 }}>
-            <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
-                Inventory & Status
-            </Typography>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            {/* Stock Row */}
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr 1fr' }, gap: 2 }}>
                 <TextField
                     label="Stock Quantity"
                     name="stock"
@@ -34,34 +35,64 @@ export const ProductInventory: React.FC<ProductInventoryProps> = ({
                     helperText={errors.stock}
                     fullWidth
                     required
+                    InputProps={{
+                        startAdornment: <InputAdornment position="start"><FiPackage /></InputAdornment>,
+                    }}
                 />
 
-                <Box sx={{ display: 'flex', gap: 4 }}>
-                    <FormControlLabel
-                        control={
-                            <Switch
-                                checked={formData.isActive}
-                                onChange={handleChange}
-                                name="isActive"
-                                color="primary"
-                            />
-                        }
-                        label="Active (Visible to customers)"
-                    />
+                <TextField
+                    label="Low Stock Alert"
+                    name="lowStockThreshold"
+                    type="number"
+                    value={formData.lowStockThreshold || ''}
+                    onChange={handleChange}
+                    fullWidth
+                    helperText="Alert when stock falls below"
+                    InputProps={{
+                        startAdornment: <InputAdornment position="start"><FiAlertTriangle /></InputAdornment>,
+                    }}
+                />
 
-                    <FormControlLabel
-                        control={
-                            <Switch
-                                checked={formData.featured}
-                                onChange={handleChange}
-                                name="featured"
-                                color="secondary"
-                            />
-                        }
-                        label="Featured Product"
-                    />
-                </Box>
+                <TextField
+                    label="Max Order Qty"
+                    name="maxOrderQuantity"
+                    type="number"
+                    value={formData.maxOrderQuantity || ''}
+                    onChange={handleChange}
+                    fullWidth
+                    helperText="Limit per customer order"
+                    InputProps={{
+                        startAdornment: <InputAdornment position="start"><FiShoppingCart /></InputAdornment>,
+                    }}
+                />
             </Box>
-        </Paper>
+
+            {/* Status Toggles */}
+            <Box sx={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                <FormControlLabel
+                    control={
+                        <Switch
+                            checked={formData.isActive}
+                            onChange={handleChange}
+                            name="isActive"
+                            color="primary"
+                        />
+                    }
+                    label="Active (Visible to customers)"
+                />
+
+                <FormControlLabel
+                    control={
+                        <Switch
+                            checked={formData.featured}
+                            onChange={handleChange}
+                            name="featured"
+                            color="secondary"
+                        />
+                    }
+                    label="Featured Product"
+                />
+            </Box>
+        </Box>
     );
 };

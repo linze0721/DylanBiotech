@@ -16,13 +16,8 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
 }) => {
     const theme = useTheme();
 
-    const primaryGradient = `linear-gradient(45deg, ${theme.palette.primary.light}, ${theme.palette.primary.main})`;
-    const secondaryGradient = `linear-gradient(45deg, ${theme.palette.secondary.light}, ${theme.palette.secondary.main})`;
-
-    const bgGradient = gradient === 'secondary' ? secondaryGradient : primaryGradient;
-    const hoverGradient = gradient === 'secondary'
-        ? `linear-gradient(45deg, ${theme.palette.secondary.main}, ${theme.palette.secondary.dark})`
-        : `linear-gradient(45deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`;
+    const bgColor = gradient === 'secondary' ? theme.palette.secondary.main : theme.palette.primary.main;
+    const hoverColor = gradient === 'secondary' ? theme.palette.secondary.dark : theme.palette.primary.dark;
 
     return (
         <Button
@@ -31,14 +26,14 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
             sx={{
                 py: 1.5,
                 borderRadius: 2,
-                background: bgGradient,
+                background: bgColor,
                 fontSize: "1.1rem",
                 fontWeight: "bold",
                 textTransform: "none",
-                boxShadow: `0 4px 15px ${gradient === 'secondary' ? theme.palette.secondary.light : theme.palette.primary.light}66`, // 66 is approx 40% opacity
+                boxShadow: 'none',
                 "&:hover": {
-                    background: hoverGradient,
-                    boxShadow: `0 6px 20px ${gradient === 'secondary' ? theme.palette.secondary.main : theme.palette.primary.main}99`, // 99 is approx 60% opacity
+                    background: hoverColor,
+                    boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
                 },
                 ...sx,
             }}

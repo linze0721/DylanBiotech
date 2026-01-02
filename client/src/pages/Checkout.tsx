@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../utils/apiFetch';
+import { useRazorpay } from '../hooks/useRazorpay';
 import { Layout } from '@/components/layout/Layout';
 import { Address } from '../types/user';
 import { PaymentMethod } from '../types/order';
@@ -17,6 +18,7 @@ const Checkout: React.FC = () => {
     const { user } = useAuth();
     const { items, subtotal, clearCart } = useCart();
     const navigate = useNavigate();
+    const { loaded: razorpayLoaded, Razorpay } = useRazorpay();
 
     const [addresses, setAddresses] = useState<Address[]>([]);
     const [selectedAddressId, setSelectedAddressId] = useState<string>('');
@@ -24,6 +26,7 @@ const Checkout: React.FC = () => {
     const [orderNotes, setOrderNotes] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [paymentConfig, setPaymentConfig] = useState<{ enabled: boolean; keyId: string } | null>(null);
 
     // Coupon state
     const [couponCode, setCouponCode] = useState('');
@@ -32,10 +35,34 @@ const Checkout: React.FC = () => {
     const [couponSuccess, setCouponSuccess] = useState('');
     const [validatingCoupon, setValidatingCoupon] = useState(false);
 
-    const TAX_RATE = 0.18;
-    const shippingCost = subtotal > 500 ? 0 : 50;
+    // Settings state
+    const [taxSettings, setTaxSettings] = useState({ rate: 18, label: 'GST' });
+    const [shippingSettings, setShippingSettings] = useState({ standardCost: 50, freeShippingThreshold: 500 });
+
+    const TAX_RATE = taxSettings.rate / 100;
+    const shippingCost = subtotal > shippingSettings.freeShippingThreshold ? 0 : shippingSettings.standardCost;
     const tax = subtotal * TAX_RATE;
     const total = subtotal + tax + shippingCost;
+
+    // Fetch payment and settings config
+    useEffect(() => {
+        const fetchSettings = async () => {
+            try {
+                const res = await apiFetch('/settings/public');
+                const data = await res.json();
+                setPaymentConfig(data.payment?.razorpay);
+                if (data.tax) {
+                    setTaxSettings(data.tax);
+                }
+                if (data.shipping) {
+                    setShippingSettings(data.shipping);
+                }
+            } catch (err) {
+                console.error('Error fetching settings:', err);
+            }
+        };
+        fetchSettings();
+    }, []);
 
     const handleApplyCoupon = async () => {
         if (!couponCode) return;
@@ -50,10 +77,6 @@ const Checkout: React.FC = () => {
                 body: JSON.stringify({ code: couponCode, amount: subtotal })
             });
             const data = await res.json();
-
-            if (!res.ok) {
-                throw new Error(data.message || 'Invalid coupon');
-            }
 
             if (data.isValid) {
                 setDiscount(data.discount);
@@ -100,9 +123,9 @@ const Checkout: React.FC = () => {
         }
     }, [items, navigate]);
 
-    const handlePlaceOrder = async () => {
-        if (!selectedAddressId) {
-            setError('Please select a delivery address');
+    const handleRazorpayPayment = async () => {
+        if (!razorpayLoaded || !Razorpay || !paymentConfig) {
+            setError('Payment system not ready. Please try again.');
             return;
         }
 
@@ -110,39 +133,105 @@ const Checkout: React.FC = () => {
         setError('');
 
         try {
-            const orderItems = items.map(item => ({
-                productId: item.product._id,
-                variantId: item.variant?._id,
-                quantity: item.quantity
-            }));
-
-            const res = await apiFetch('/orders', {
+            // Create Razorpay order
+            const res = await apiFetch('/payment/checkout', {
                 method: 'POST',
-                body: JSON.stringify({
-                    items: orderItems,
-                    addressId: selectedAddressId,
-                    paymentMethod,
-                    orderNotes,
-                    couponCode: discount > 0 ? couponCode : undefined
-                })
+                body: JSON.stringify({ amount: total - discount })
             });
+            const { order } = await res.json();
 
-            if (!res.ok) {
-                const data = await res.json();
-                throw new Error(data.message || 'Failed to place order');
-            }
+            const options = {
+                key: paymentConfig.keyId,
+                amount: order.amount,
+                currency: order.currency,
+                order_id: order.id,
+                name: 'DylanBiotech',
+                description: 'Purchase Order',
+                handler: async (response: any) => {
+                    try {
+                        // Verify payment
+                        await apiFetch('/payment/verify', {
+                            method: 'POST',
+                            body: JSON.stringify({
+                                razorpay_order_id: response.razorpay_order_id,
+                                razorpay_payment_id: response.razorpay_payment_id,
+                                razorpay_signature: response.razorpay_signature,
+                            })
+                        });
 
-            const data = await res.json();
+                        // Create order in backend
+                        await createBackendOrder('ONLINE', 'Paid', response.razorpay_payment_id);
+                    } catch (err: any) {
+                        setError(err.message || 'Payment verification failed');
+                        setLoading(false);
+                    }
+                },
+                modal: {
+                    ondismiss: () => {
+                        setLoading(false);
+                    }
+                },
+                theme: {
+                    color: '#4F46E5'
+                }
+            };
 
-            // Clear cart
-            clearCart();
-
-            // Redirect to order confirmation
-            navigate(`/order-confirmation/${data.order._id}`);
+            const rzp = new Razorpay(options);
+            rzp.open();
         } catch (err: any) {
-            setError(err.message || 'Failed to place order');
-        } finally {
+            setError(err.message || 'Failed to initialize payment');
             setLoading(false);
+        }
+    };
+
+    const createBackendOrder = async (method: string, paymentStatus?: string, transactionId?: string) => {
+        const orderItems = items.map(item => ({
+            productId: item.product._id,
+            variantId: item.variant?._id,
+            quantity: item.quantity
+        }));
+
+        const res = await apiFetch('/orders', {
+            method: 'POST',
+            body: JSON.stringify({
+                items: orderItems,
+                addressId: selectedAddressId,
+                paymentMethod: method,
+                paymentStatus,
+                transactionId,
+                orderNotes,
+                couponCode: discount > 0 ? couponCode : undefined
+            })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+            throw new Error(data.error || data.message || 'Failed to place order');
+        }
+
+        clearCart();
+        navigate(`/order-confirmation/${data.order._id}`);
+    };
+
+    const handlePlaceOrder = async () => {
+        if (!selectedAddressId) {
+            setError('Please select a delivery address');
+            return;
+        }
+
+        if (paymentMethod === PaymentMethod.ONLINE) {
+            await handleRazorpayPayment();
+        } else {
+            setLoading(true);
+            setError('');
+
+            try {
+                await createBackendOrder('COD');
+            } catch (err: any) {
+                setError(err.message || 'Failed to place order');
+            } finally {
+                setLoading(false);
+            }
         }
     };
 
@@ -254,12 +343,24 @@ const Checkout: React.FC = () => {
                                         </div>
                                     </label>
 
-                                    <label className="block p-4 border-2 rounded-lg cursor-not-allowed opacity-60">
+                                    <label className={`block p-4 border-2 rounded-lg cursor-pointer transition-all ${!paymentConfig?.enabled ? 'opacity-60 cursor-not-allowed' : 'hover:border-indigo-300'
+                                        }`}>
                                         <div className="flex items-center gap-3">
-                                            <input type="radio" disabled />
+                                            <input
+                                                type="radio"
+                                                name="payment"
+                                                value={PaymentMethod.ONLINE}
+                                                checked={paymentMethod === PaymentMethod.ONLINE}
+                                                onChange={() => setPaymentMethod(PaymentMethod.ONLINE)}
+                                                disabled={!paymentConfig?.enabled || !razorpayLoaded}
+                                            />
                                             <div>
                                                 <p className="font-semibold text-gray-900">Online Payment</p>
-                                                <p className="text-sm text-gray-600">Coming soon</p>
+                                                <p className="text-sm text-gray-600">
+                                                    {paymentConfig?.enabled
+                                                        ? 'Pay securely with Razorpay'
+                                                        : 'Currently unavailable'}
+                                                </p>
                                             </div>
                                         </div>
                                     </label>
@@ -311,7 +412,7 @@ const Checkout: React.FC = () => {
                                         <span className="font-medium">₹{subtotal.toFixed(2)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                        <span>Tax (GST 18%)</span>
+                                        <span>Tax ({taxSettings.label} {taxSettings.rate}%)</span>
                                         <span className="font-medium">₹{tax.toFixed(2)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">

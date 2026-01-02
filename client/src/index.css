@@ -15,18 +15,29 @@
   font-weight: 400;
 
   color-scheme: light dark;
-  color: #1e293b;
-  /* Slate-800 */
+  color: #0F172A;
+  /* Slate-900 */
   background-color: #f8fafc;
   /* Slate-50 */
 
   /* Theme Variables for Tailwind/CSS usage */
-  --primary-main: #6366f1;
-  --primary-light: #818cf8;
-  --primary-dark: #4f46e5;
-  --secondary-main: #ec4899;
-  --secondary-light: #f472b6;
-  --secondary-dark: #db2777;
+  /* Primary: Deep Indigo (Trust/Action) */
+  --primary-main: #4F46E5;
+  --primary-light: #6366F1;
+  --primary-dark: #4338CA;
+
+  /* Secondary: Rose Pink (Urgency/Sale) */
+  --secondary-main: #E11D48;
+  --secondary-light: #F43F5E;
+  --secondary-dark: #BE123C;
+
+  /* Text Colors */
+  --text-main: #0F172A;
+  /* Slate 900 */
+  --text-secondary: #475569;
+  /* Slate 600 */
+  --text-light: #94A3B8;
+  /* Slate 400 */
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -50,31 +61,32 @@ body {
   min-height: 100vh;
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: "Inter", system-ui, sans-serif;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+  color: var(--text-main);
 }
 
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
+/* h1 size controlled via Tailwind classes */
+
+.text-rich-gradient {
+  background: linear-gradient(135deg, #4F46E5 0%, #E11D48 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
-button:hover {
-  border-color: #646cff;
+.text-balance {
+  text-wrap: balance;
 }
 
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
+
 
 @media (prefers-color-scheme: light) {
   :root {
@@ -86,7 +98,5 @@ button:focus-visible {
     color: #747bff;
   }
 
-  button {
-    background-color: #f9f9f9;
-  }
+
 }

@@ -1,54 +1,81 @@
-// src/config/navigation/sidebarConfig.tsx
+
 import {
   FiHome,
   FiUsers,
   FiSettings,
-  FiShoppingBag,
   FiTag,
-  FiGrid,
-  FiPackage,
-  FiTrendingUp,
+  FiBox,
+  FiLayers,
+  FiPercent,
+  FiClipboard,
   FiBarChart2,
   FiShield,
-  FiShoppingCart,
+  FiList,
+  FiPlusSquare,
+  FiAlertTriangle,
+  FiUpload,
 } from 'react-icons/fi';
-import { type NavItem } from '../../components/sidebar/AdminSidebar';
+import { type NavItem, type NavGroup } from '../../components/sidebar/AdminSidebar';
 
-export const sidebarConfig: NavItem[] = [
-  { name: 'Dashboard', href: '/admin', icon: <FiHome /> },
+export const sidebarGroups: NavGroup[] = [
   {
-    name: 'Products',
-    href: '/admin/products',
-    icon: <FiShoppingBag />,
-    children: [
-      { name: 'All Products', href: '/admin/products', icon: <FiPackage /> },
-      { name: 'Add Product', href: '/admin/products/new', icon: <FiPackage /> },
-      { name: 'Low Stock', href: '/admin/products/low-stock', icon: <FiTrendingUp /> },
-    ],
+    title: 'Main',
+    items: [
+      { name: 'Dashboard', href: '/admin', icon: <FiHome /> },
+    ]
   },
   {
-    name: 'Categories',
-    href: '/admin/categories',
-    icon: <FiGrid />,
-    children: [
-      { name: 'All Categories', href: '/admin/categories', icon: <FiGrid /> },
-      { name: 'Add Category', href: '/admin/categories/new', icon: <FiGrid /> },
-    ],
+    title: 'Catalog',
+    items: [
+      {
+        name: 'Products',
+        href: '/admin/products',
+        icon: <FiBox />,
+        children: [
+          { name: 'All Products', href: '/admin/products', icon: <FiList /> },
+          { name: 'Add Product', href: '/admin/products/new', icon: <FiPlusSquare /> },
+          { name: 'Bulk Import', href: '/admin/products/import', icon: <FiUpload /> },
+          { name: 'Low Stock', href: '/admin/products/low-stock', icon: <FiAlertTriangle /> },
+        ],
+      },
+      {
+        name: 'Categories',
+        href: '/admin/categories',
+        icon: <FiLayers />,
+        children: [
+          { name: 'All Categories', href: '/admin/categories', icon: <FiList /> },
+          { name: 'Add Category', href: '/admin/categories/new', icon: <FiPlusSquare /> },
+        ],
+      },
+      {
+        name: 'Tag Categories',
+        href: '/admin/tag-categories',
+        icon: <FiTag />,
+        children: [
+          { name: 'All Tags', href: '/admin/tag-categories', icon: <FiList /> },
+          { name: 'Add Tag', href: '/admin/tag-categories/new', icon: <FiPlusSquare /> },
+        ],
+      },
+      { name: 'Coupons', href: '/admin/coupons', icon: <FiPercent /> },
+    ]
   },
   {
-    name: 'Tag Categories',
-    href: '/admin/tag-categories',
-    icon: <FiTag />,
-    children: [
-      { name: 'All Tags', href: '/admin/tag-categories', icon: <FiTag /> },
-      { name: 'Add Tag', href: '/admin/tag-categories/new', icon: <FiTag /> },
-    ],
+    title: 'Business',
+    items: [
+      { name: 'Orders', href: '/admin/orders', icon: <FiClipboard /> },
+      { name: 'Users', href: '/admin/users', icon: <FiUsers /> },
+    ]
   },
-  { name: 'Coupons', href: '/admin/coupons', icon: <FiTag /> },
-  { name: 'Orders', href: '/admin/orders', icon: <FiShoppingCart /> },
-  { name: 'Users', href: '/admin/users', icon: <FiUsers /> },
-  { name: 'Admin Management', href: '/admin/admins', icon: <FiShield />, requireSuperAdmin: true },
-  { name: 'Analytics', href: '/admin/analytics', icon: <FiBarChart2 /> },
-  { name: 'Settings', href: '/admin/settings', icon: <FiSettings /> },
+  {
+    title: 'System',
+    items: [
+      { name: 'Admin Management', href: '/admin/admins', icon: <FiShield />, requireSuperAdmin: true },
+      { name: 'Analytics', href: '/admin/analytics', icon: <FiBarChart2 /> },
+      { name: 'Settings', href: '/admin/settings', icon: <FiSettings /> },
+    ]
+  }
 ];
+
+// Flatten for lookup helpers
+export const sidebarConfig: NavItem[] = sidebarGroups.flatMap(group => group.items);
 

@@ -6,7 +6,10 @@ import {
     getOrderById,
     cancelOrder,
     updateOrderStatus,
-    getAllOrders
+    getAllOrders,
+    getAdminOrderById,
+    updateReturnStatus,
+    updateTrackingInfo
 } from '../controllers/orderController';
 import { protect, isAdmin } from '../middleware/authMiddleware';
 
@@ -20,6 +23,9 @@ router.put('/:id/cancel', protect, cancelOrder);
 
 // Admin routes
 router.get('/admin/all', protect, isAdmin, getAllOrders);
+router.get('/admin/:id', protect, isAdmin, getAdminOrderById);
 router.put('/:id/status', protect, isAdmin, updateOrderStatus);
+router.put('/:id/return', protect, isAdmin, updateReturnStatus);
+router.put('/:id/tracking', protect, isAdmin, updateTrackingInfo);
 
 export default router;

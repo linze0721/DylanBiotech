@@ -112,7 +112,7 @@ export async function getAllOrders(params?: {
  * Get order by ID
  */
 export async function getOrderById(id: string): Promise<OrderResponse> {
-    return apiFetch<OrderResponse>(`/orders/${id}`);
+    return apiFetch<OrderResponse>(`/orders/admin/${id}`);
 }
 
 /**

@@ -28,6 +28,11 @@ import adminRoutes from './routes/adminRoutes';
 import tagCategoryRoutes from './routes/tagCategoryRoutes';
 import orderRoutes from './routes/orderRoutes';
 import couponRoutes from './modules/promotions/routes/couponRoutes';
+import inventoryRoutes from './routes/inventoryRoutes';
+import analyticsRoutes from './routes/analyticsRoutes';
+import settingsRoutes from './routes/settingsRoutes';
+import paymentRoutes from './routes/paymentRoutes';
+import seedRoutes from './routes/seedRoutes';
 
 // Health
 import healthRoutes from "./routes/healthRoutes"
@@ -45,6 +50,7 @@ app.use(helmet());
 const allowedOrigins = [
   process.env.FRONTEND_URL || 'http://localhost:3001',
   'http://localhost:3003', // Admin panel
+  'http://localhost:5173', // Admin panel (Vite)
   process.env.NGROK_URL,
 ].filter(Boolean)
 app.use(cors({
@@ -85,6 +91,11 @@ app.use('/api/tag-categories', tagCategoryRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/coupons', couponRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/inventory', inventoryRoutes);
+app.use('/api/analytics', analyticsRoutes);
+app.use('/api/settings', settingsRoutes);
+app.use('/api/payment', paymentRoutes);
+app.use('/api/seed', seedRoutes);
 
 // Root route
 app.get('/', (req, res) => {
@@ -97,6 +108,10 @@ app.use(errorHandler);
 
 // Start server
 const PORT = process.env.PORT || 5001;
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
 });
+
+// Optimization: Enable Keep-Alive to reuse connections and reduce latency
+server.keepAliveTimeout = 65000; // Ensure it's higher than load balancer timeout (usually 60s)
+server.headersTimeout = 66000; // Must be higher than keepAliveTimeout

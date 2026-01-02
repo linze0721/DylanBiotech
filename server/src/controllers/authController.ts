@@ -1,5 +1,5 @@
 // src/controllers/authController.ts
-import { Request, Response } from "express";
+import { CookieOptions, Request, Response } from "express";
 import asyncHandler from "express-async-handler";
 import { AuthService } from "../services/AuthService";
 import { UserService } from "../services/UserService";
@@ -8,6 +8,17 @@ import { RefreshToken } from "../models/RefreshToken";
 
 const userService = new UserService();
 const authService = new AuthService(userService);
+
+// ✅ Centralized Cookie Options
+// - Development: Safe for HTTP (Secure: false)
+// - Production: Secure for HTTPS (Secure: true, SameSite: None for cross-origin)
+const COOKIE_OPTIONS: CookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production", // true in Prod, false in Dev
+  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax", // 'none' for cross-site prod, 'lax' for local dev
+  maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+  path: "/",
+};
 
 // 🔐 Email/Password Register
 export const register = asyncHandler(async (req: Request, res: Response) => {
@@ -18,14 +29,8 @@ export const register = asyncHandler(async (req: Request, res: Response) => {
     password,
   });
 
-  // Set refresh token as HTTP-only cookie
-  res.cookie("refreshToken", rawRefreshToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 30 * 24 * 60 * 60 * 1000,
-    path: "/api/auth/refresh-token",
-  });
+  // Set refresh token cookie using centralized options
+  res.cookie("refreshToken", rawRefreshToken, COOKIE_OPTIONS);
 
   res.status(201).json(user);
 });
@@ -38,13 +43,7 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
     password
   );
 
-  res.cookie("refreshToken", rawRefreshToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 30 * 24 * 60 * 60 * 1000,
-    path: "/api/auth/refresh-token",
-  });
+  res.cookie("refreshToken", rawRefreshToken, COOKIE_OPTIONS);
 
   res.json(user);
 });
@@ -56,13 +55,7 @@ export const googleAuth = asyncHandler(async (req: Request, res: Response) => {
       req.body.idToken
     );
 
-    res.cookie("refreshToken", rawRefreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 30 * 24 * 60 * 60 * 1000,
-      path: "/api/auth/refresh-token",
-    });
+    res.cookie("refreshToken", rawRefreshToken, COOKIE_OPTIONS);
 
     res.json(user);
   } catch (error: any) {
@@ -93,13 +86,7 @@ export const verifyOtp = asyncHandler(async (req: Request, res: Response) => {
       req.body.password
     );
 
-    res.cookie("refreshToken", rawRefreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 30 * 24 * 60 * 60 * 1000,
-      path: "/api/auth/refresh-token",
-    });
+    res.cookie("refreshToken", rawRefreshToken, COOKIE_OPTIONS);
 
     res.json(user);
   } catch (error: any) {
@@ -120,6 +107,14 @@ export const refreshAccessToken = asyncHandler(
   async (req: Request, res: Response) => {
     // ✅ Get refresh token from HTTP-only cookie
     const rawRefreshToken = req.cookies.refreshToken;
+
+    // Debug: Log what we're receiving
+    console.log("🔄 Refresh token request:", {
+      hasToken: !!rawRefreshToken,
+      tokenPreview: rawRefreshToken ? `${rawRefreshToken.substring(0, 8)}...` : null,
+      allCookies: Object.keys(req.cookies),
+    });
+
     if (!rawRefreshToken) {
       void res.status(401).json({ message: "No refresh token provided" });
       return;
@@ -131,20 +126,14 @@ export const refreshAccessToken = asyncHandler(
         await authService.refreshTokens(rawRefreshToken); // ← note: refreshTokens, not refreshAccessToken
 
       // ✅ Set NEW refresh token cookie (rotation)
-      res.cookie("refreshToken", newRawRefreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
-        path: "/api/auth/refresh-token",
-      });
+      res.cookie("refreshToken", newRawRefreshToken, COOKIE_OPTIONS);
 
       void res.json({ token: accessToken });
     } catch (error: any) {
       console.error("Refresh token error:", error.message);
       void res
         .status(401)
-        .json({ message: "Invalid or expired refresh token" });
+        .json({ message: error.message || "Invalid or expired refresh token" });
     }
   }
 );
@@ -159,13 +148,7 @@ export const resetPassword = asyncHandler(
         req.body.newPassword
       );
 
-      res.cookie("refreshToken", rawRefreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: 30 * 24 * 60 * 60 * 1000,
-        path: "/api/auth/refresh-token",
-      });
+      res.cookie("refreshToken", rawRefreshToken, COOKIE_OPTIONS);
 
       res.json({
         message: "Password reset successfully",
@@ -188,13 +171,7 @@ export const firebasePhoneLogin = asyncHandler(
         req.body.phone
       );
 
-      res.cookie("refreshToken", rawRefreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: 30 * 24 * 60 * 60 * 1000,
-        path: "/api/auth/refresh-token",
-      });
+      res.cookie("refreshToken", rawRefreshToken, COOKIE_OPTIONS);
 
       res.json(user);
     } catch (error: any) {
@@ -212,6 +189,6 @@ export const logout = asyncHandler(async (req: Request, res: Response) => {
     await RefreshToken.updateOne({ tokenHash }, { revoked: true });
   }
 
-  res.clearCookie("refreshToken", { path: "/api/auth/refresh-token" });
+  res.clearCookie("refreshToken", { path: "/" });
   res.json({ success: true, message: "Logged out successfully" });
 });

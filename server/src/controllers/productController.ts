@@ -35,6 +35,16 @@ export const createProduct = asyncHandler(async (req: Request, res: Response) =>
     }
   }
 
+  // Parse seo if it's a JSON string
+  if (typeof productData.seo === 'string') {
+    try {
+      productData.seo = JSON.parse(productData.seo);
+    } catch (error) {
+      console.error('Failed to parse seo:', error);
+      delete productData.seo;
+    }
+  }
+
   // Upload main image if provided
   if (files?.image && files.image[0]) {
     const result = await uploadToCloudinary(files.image[0].buffer, 'products');
@@ -75,25 +85,16 @@ export const createProduct = asyncHandler(async (req: Request, res: Response) =>
 
 // 🌐 LIST Products (Public/Admin)
 export const listProducts = asyncHandler(async (req: Request, res: Response) => {
-  const { page = 1, limit = 10, category, brand, featured, search, tagCategory, ...rest } = req.query;
-
-  // Check if user is admin (from auth middleware)
-  const isAdmin = (req as any).user?.role === 'admin';
-
-  const filters = {
-    ...rest,
-    ...(brand && { brand: { $regex: brand, $options: 'i' } }),
-    ...(featured !== undefined && { featured: featured === 'true' }),
-    ...(search && { search: search as string }),
-    category: category as string | undefined,
-    tagCategory: tagCategory as string | undefined,
-  };
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 10;
+  // Pass all other query params as filters
+  const { page: _p, limit: _l, ...filters } = req.query;
 
   const result = await productService.listProducts(
     filters,
-    parseNumber(page, 1),
-    parseNumber(limit, 10),
-    isAdmin
+    page,
+    limit,
+    (req as any).user?.role === 'admin'
   );
 
   res.json({ success: true, ...result });
@@ -128,6 +129,16 @@ export const updateProduct = asyncHandler(async (req: Request, res: Response) =>
     }
   }
 
+  // Parse seo if it's a JSON string
+  if (typeof productData.seo === 'string') {
+    try {
+      productData.seo = JSON.parse(productData.seo);
+    } catch (error) {
+      console.error('Failed to parse seo:', error);
+      delete productData.seo;
+    }
+  }
+
   // Upload main image if provided
   if (files?.image && files.image[0]) {
     const result = await uploadToCloudinary(files.image[0].buffer, 'products');
@@ -150,8 +161,15 @@ export const updateProduct = asyncHandler(async (req: Request, res: Response) =>
     }
   }
 
-  const product = await productService.updateProduct(req.params.id, productData);
+  const product = await productService.updateProduct(req.params.id, productData, (req as any).user?._id);
   res.json({ success: true, product });
+});
+
+// 🔐 BULK Product Operations (Admin only)
+export const bulkProductOperations = asyncHandler(async (req: Request, res: Response) => {
+  const { ids, action } = req.body;
+  const result = await productService.bulkProductOperations(ids, action, (req as any).user?._id);
+  res.json({ success: true, ...result });
 });
 
 // 🔐 DELETE Product (Admin only)
@@ -162,20 +180,7 @@ export const deleteProduct = asyncHandler(async (req: Request, res: Response) =>
 
 // 🔐 CREATE Variant (Admin only)
 export const createVariant = asyncHandler(async (req: Request, res: Response) => {
-  const variantData = { ...req.body };
-
-  // Upload variant image if provided
-  if (req.file) {
-    const result = await uploadToCloudinary(req.file.buffer, 'products/variants');
-    variantData.image = result.secure_url;
-  }
-
-  const variant = await productService.createVariant(variantData);
-  res.status(201).json({ success: true, variant });
-});
-
-// 🔐 UPDATE Variant (Admin only)
-export const updateVariant = asyncHandler(async (req: Request, res: Response) => {
+  const files = req.files as { [fieldname: string]: Express.Multer.File[] };
   const variantData = { ...req.body };
 
   // Parse attributes if it's a JSON string
@@ -188,10 +193,76 @@ export const updateVariant = asyncHandler(async (req: Request, res: Response) =>
     }
   }
 
-  // Upload variant image if provided
-  if (req.file) {
-    const result = await uploadToCloudinary(req.file.buffer, 'products/variants');
+  // Upload main variant image if provided
+  if (files?.image && files.image[0]) {
+    const result = await uploadToCloudinary(files.image[0].buffer, 'products/variants');
     variantData.image = result.secure_url;
+  }
+
+  // Handle variant gallery images - files take priority, then URLs
+  const imageUrls: string[] = [];
+
+  // Upload gallery image files if provided
+  if (files?.galleryImages && files.galleryImages.length > 0) {
+    const uploadedImages = await uploadFilesToCloudinary(files.galleryImages, 'products/variants');
+    imageUrls.push(...uploadedImages);
+  }
+
+  // Add URL images if provided (from imageUrl input or JSON string)
+  if (req.body.images && typeof req.body.images === 'string') {
+    try {
+      const urlImages = JSON.parse(req.body.images);
+      if (Array.isArray(urlImages)) {
+        imageUrls.push(...urlImages);
+      }
+    } catch {
+      // Not JSON, ignore
+    }
+  }
+
+  if (imageUrls.length > 0) {
+    variantData.images = imageUrls;
+  }
+
+  const variant = await productService.createVariant(variantData);
+  res.status(201).json({ success: true, variant });
+});
+
+// 🔐 UPDATE Variant (Admin only)
+export const updateVariant = asyncHandler(async (req: Request, res: Response) => {
+  const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+  const variantData = { ...req.body };
+
+  // Parse attributes if it's a JSON string
+  if (typeof variantData.attributes === 'string') {
+    try {
+      variantData.attributes = JSON.parse(variantData.attributes);
+    } catch (error) {
+      console.error('Failed to parse attributes:', error);
+      variantData.attributes = {};
+    }
+  }
+
+  // Upload main variant image if provided
+  if (files?.image && files.image[0]) {
+    const result = await uploadToCloudinary(files.image[0].buffer, 'products/variants');
+    variantData.image = result.secure_url;
+  }
+
+  // Handle variant gallery images
+  if (files?.galleryImages && files.galleryImages.length > 0) {
+    const additionalImages = await uploadFilesToCloudinary(files.galleryImages, 'products/variants');
+    // Merge with existing images if provided in body
+    if (req.body.images && typeof req.body.images === 'string') {
+      try {
+        const existingImages = JSON.parse(req.body.images);
+        variantData.images = [...(Array.isArray(existingImages) ? existingImages : []), ...additionalImages];
+      } catch {
+        variantData.images = additionalImages;
+      }
+    } else {
+      variantData.images = additionalImages;
+    }
   }
 
   const variant = await productService.updateVariant(req.params.id, variantData);

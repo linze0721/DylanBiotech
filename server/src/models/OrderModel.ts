@@ -36,6 +36,32 @@ export interface IPaymentInfo {
     paidAt?: Date;
 }
 
+// Tracking Info Interface
+export interface ITrackingInfo {
+    carrier: string;
+    trackingNumber: string;
+    trackingUrl?: string;
+    shippedAt?: Date;
+}
+
+// Return (RMA) Status Enum
+export enum ReturnStatus {
+    NONE = 'None',
+    REQUESTED = 'Requested',
+    APPROVED = 'Approved',
+    REJECTED = 'Rejected',
+    COMPLETED = 'Completed'
+}
+
+// Return Info Interface
+export interface IReturnInfo {
+    status: ReturnStatus;
+    reason?: string;
+    requestedAt?: Date;
+    processedAt?: Date;
+    adminNote?: string;
+}
+
 // Order Status Enum
 export enum OrderStatus {
     PENDING = 'Pending',
@@ -78,6 +104,11 @@ export interface IOrder extends Document {
     }[];
 
     trackingNumber?: string;
+    trackingInfo?: ITrackingInfo;
+
+    // Returns (RMA)
+    returnInfo?: IReturnInfo;
+
     estimatedDelivery?: Date;
     deliveredAt?: Date;
 
@@ -97,8 +128,8 @@ export interface IOrder extends Document {
 const orderItemSchema = new Schema({
     product: { type: Schema.Types.ObjectId, ref: 'Product', required: true },
     productName: { type: String, required: true },
-    productImage: { type: String, required: true },
-    brand: { type: String, required: true },
+    productImage: { type: String, default: '' },
+    brand: { type: String, default: '' },
     variant: {
         _id: { type: Schema.Types.ObjectId },
         name: { type: String },
@@ -124,7 +155,7 @@ const shippingAddressSchema = new Schema({
 const paymentInfoSchema = new Schema({
     method: {
         type: String,
-        enum: ['COD', 'Online', 'Card', 'UPI', 'Wallet'],
+        enum: ['COD', 'Online', 'Card', 'UPI', 'Wallet', 'ONLINE', 'CARD', 'cod', 'online', 'card'],
         required: true
     },
     status: {
@@ -136,13 +167,34 @@ const paymentInfoSchema = new Schema({
     paidAt: { type: Date }
 });
 
+// Tracking Info Schema
+const trackingInfoSchema = new Schema({
+    carrier: { type: String },
+    trackingNumber: { type: String },
+    trackingUrl: { type: String },
+    shippedAt: { type: Date }
+});
+
+// Return Info Schema
+const returnInfoSchema = new Schema({
+    status: {
+        type: String,
+        enum: Object.values(ReturnStatus),
+        default: ReturnStatus.NONE
+    },
+    reason: { type: String },
+    requestedAt: { type: Date },
+    processedAt: { type: Date },
+    adminNote: { type: String }
+});
+
 // Main Order Schema
 const orderSchema = new Schema<IOrder>(
     {
         userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-        orderNumber: { type: String, required: true, unique: true },
+        orderNumber: { type: String, required: false, unique: true },
         items: [orderItemSchema],
-        shippingAddress: { type: shippingAddressSchema, required: true },
+        shippingAddress: { type: shippingAddressSchema, required: false },
 
         // Pricing
         subtotal: { type: Number, required: true, min: 0 },
@@ -172,6 +224,11 @@ const orderSchema = new Schema<IOrder>(
         }],
 
         trackingNumber: { type: String },
+        trackingInfo: { type: trackingInfoSchema },
+
+        // Returns (RMA)
+        returnInfo: { type: returnInfoSchema, default: {} },
+
         estimatedDelivery: { type: Date },
         deliveredAt: { type: Date },
 
@@ -190,8 +247,9 @@ const orderSchema = new Schema<IOrder>(
 
 // Indexes for faster queries
 orderSchema.index({ userId: 1, createdAt: -1 });
-orderSchema.index({ orderNumber: 1 });
+
 orderSchema.index({ status: 1 });
+orderSchema.index({ 'returnInfo.status': 1 });
 
 // Generate unique order number
 orderSchema.pre('save', async function (next) {

@@ -1,10 +1,10 @@
 import React from "react";
-import ImpressiveCarousel from "../components/carousal/AnimatedCarousel";
+import ImpressiveCarousel from "../components/carousel/AnimatedCarousel";
 import type { CarouselItem } from "../types/carousel";
 import { Layout } from "@/components/layout/Layout";
 import { CategoryBar } from "@/components/categories";
 import FlashDrops from "../components/deals/FlashDrops";
-import { FeaturedProducts, TrendingNow, NewArrivals } from "../components/products";
+import { FeaturedProducts, TrendingNow, NewArrivals, BestSellers } from "../components/products";
 
 
 
@@ -13,57 +13,70 @@ const HomePage: React.FC = () => {
     {
       id: 1,
       type: "image",
-      src: "/image1.jpeg",
-      alt: "AI-powered diagnostics lab",
+      src: "/banner-urban.png",
+      alt: "Urban Streetwear Collection",
+      subTitle: "NEW SEASON DROP",
+      title: "URBAN LEGENDS",
+      text: "Redefine your style with our latest drop of oversized hoodies and cargo essentials.",
+      ctaText: "Shop Streetwear",
+      ctaLink: "/products?tagCategory=Streetwear"
     },
     {
       id: 2,
       type: "image",
-      src: "/image2.jpeg",
+      src: "/banner-minimal.png",
+      alt: "Minimalist Essentials",
+      subTitle: "THE ESSENTIALS EDIT",
+      title: "PURE MINIMALISM",
+      text: "Elevated basics for the modern wardrobe. Premium fabrics, timeless cuts.",
+      ctaText: "Shop Essentials",
+      ctaLink: "/products?tagCategory=Essentials"
     },
     {
       id: 3,
-      type: "banner",
-      title: "Precision Medicine, Redefined",
-      text: "Leveraging genomic data and machine learning to personalize treatment plans.",
-    },
-    {
-      id: 4,
-      type: "text",
-      title: "Trusted by Leading Hospitals",
-      text: '"RogueThread cut our diagnostic time by 70%." – Johns Hopkins Medical Team',
+      type: "image",
+      src: "/banner-active.png",
+      alt: "Performance Activewear",
+      subTitle: "PERFORMANCE SERIES",
+      title: "MOVE WITH PURPOSE",
+      text: "High-performance gear designed for your toughest workouts and active lifestyle.",
+      ctaText: "Shop Activewear",
+      ctaLink: "/products?tagCategory=Activewear"
     },
   ];
 
   return (
-    <Layout surfaceHeight={80}>
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-        <main className="max-w-8xl mx-auto px-2 pb-12">
-          {/* Category Bar - sticky navigation for product categories */}
-          <CategoryBar sticky={true} topOffset={80} />
+    <Layout showSurface={false}>
+      <div className="min-h-screen bg-white pt-20">
+        {/* Category Bar - sticky navigation for product categories */}
+        <CategoryBar sticky={true} topOffset={80} />
 
-          <section>
-            <ImpressiveCarousel
-              items={items}
-              autoPlay={true}
-              showNavigation={true}
-              showPagination={true}
-              height="h-[500px]"
-            />
-          </section>
+        {/* Full Width Hero Section */}
+        <section className="w-full">
+          <ImpressiveCarousel
+            items={items}
+            autoPlay={true}
+            showNavigation={true}
+            showPagination={true}
+            height="h-[500px] md:h-[600px]"
+          />
+        </section>
+
+        <main className="max-w-[1900px] mx-auto px-2 pb-12">
+          {/* Flash Drops Section - Limited time deals */}
+          <FlashDrops />
+
+          {/* Best Sellers Section - Top products */}
+          <BestSellers />
 
           {/* New Arrivals Section */}
           <NewArrivals />
-
-          {/* Flash Drops Section */}
-          <FlashDrops />
 
           {/* Featured Products Section */}
           <FeaturedProducts />
 
           {/* Trending Now Section */}
           <TrendingNow />
-
         </main>
       </div>
     </Layout>

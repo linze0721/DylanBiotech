@@ -186,19 +186,19 @@ export const VariantGenerator: React.FC<VariantGeneratorProps> = ({ onGenerate, 
             const combinations = cartesian(attributeValues);
 
             newVariants = combinations.map(combo => {
-                const attributes: Record<string, string> = {};
+                const specifications: Record<string, string> = {};
                 validAttributes.forEach((attr, index) => {
-                    attributes[attr.name] = combo[index];
+                    specifications[attr.name] = combo[index];
                 });
 
-                const variantName = Object.values(attributes).join(' - ');
+                const variantName = Object.values(specifications).join(' - ');
 
                 return {
                     name: variantName,
                     sku: '',
                     price: 0,
                     stock: 0,
-                    attributes,
+                    specifications,
                     isActive: true,
                 };
             });
@@ -229,7 +229,7 @@ export const VariantGenerator: React.FC<VariantGeneratorProps> = ({ onGenerate, 
                         sku: '',
                         price: 0,
                         stock: 0,
-                        attributes: { [primaryAttribute]: primaryVal },
+                        specifications: { [primaryAttribute]: primaryVal },
                         isActive: true,
                     });
                 } else {
@@ -251,19 +251,19 @@ export const VariantGenerator: React.FC<VariantGeneratorProps> = ({ onGenerate, 
                     const combinations = cartesian(otherAttrValues);
 
                     combinations.forEach(combo => {
-                        const attributes: Record<string, string> = { [primaryAttribute]: primaryVal };
+                        const specifications: Record<string, string> = { [primaryAttribute]: primaryVal };
                         otherAttributes.forEach((attr, index) => {
-                            attributes[attr.name] = combo[index];
+                            specifications[attr.name] = combo[index];
                         });
 
-                        const variantName = Object.values(attributes).join(' - ');
+                        const variantName = Object.values(specifications).join(' - ');
 
                         newVariants.push({
                             name: variantName,
                             sku: '',
                             price: 0,
                             stock: 0,
-                            attributes,
+                            specifications,
                             isActive: true,
                         });
                     });
@@ -283,11 +283,11 @@ export const VariantGenerator: React.FC<VariantGeneratorProps> = ({ onGenerate, 
     };
 
     return (
-        <Box sx={{ mb: 3, p: 2, bgcolor: 'background.default', borderRadius: 1, border: '1px dashed', borderColor: 'divider' }}>
+        <Box sx={{ mb: 3, p: 2, bgcolor: 'background.paper', borderRadius: 1, border: '1px dashed', borderColor: 'divider' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: showGenerator ? 2 : 0 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <FiRefreshCw className="text-indigo-600" />
-                    <Typography variant="subtitle1" fontWeight="medium" color="indigo.main">
+                    <FiRefreshCw className="text-primary" />
+                    <Typography variant="subtitle1" fontWeight="medium" color="primary.main">
                         Variant Generator
                     </Typography>
                 </Box>
@@ -326,7 +326,7 @@ export const VariantGenerator: React.FC<VariantGeneratorProps> = ({ onGenerate, 
                     </Box>
 
                     {generatorAttributes.map((attr, index) => (
-                        <Box key={index} sx={{ mb: 2, p: 2, bgcolor: 'white', borderRadius: 1, boxShadow: 1 }}>
+                        <Box key={index} sx={{ mb: 2, p: 2, bgcolor: 'background.default', borderRadius: 1, boxShadow: 1 }}>
                             <Grid container spacing={2} alignItems="flex-start">
                                 <Grid size={{ xs: 12, md: 4 }}>
                                     <TextField
@@ -379,7 +379,7 @@ export const VariantGenerator: React.FC<VariantGeneratorProps> = ({ onGenerate, 
                         Add Another Attribute
                     </Button>
 
-                    <Box sx={{ mt: 3, p: 2, bgcolor: 'grey.50', borderRadius: 1 }}>
+                    <Box sx={{ mt: 3, p: 2, bgcolor: 'action.hover', borderRadius: 1 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
                             <Typography variant="subtitle2" fontWeight="bold">
                                 Generation Mode
@@ -424,7 +424,7 @@ export const VariantGenerator: React.FC<VariantGeneratorProps> = ({ onGenerate, 
                                     <TableContainer component={Paper} variant="outlined">
                                         <Table size="small">
                                             <TableHead>
-                                                <TableRow sx={{ bgcolor: 'grey.100' }}>
+                                                <TableRow sx={{ bgcolor: 'action.selected' }}>
                                                     <TableCell sx={{ fontWeight: 'bold' }}>{primaryAttribute}</TableCell>
                                                     {generatorAttributes.filter(a => a.name !== primaryAttribute && a.name).map(otherAttr => (
                                                         <TableCell key={otherAttr.name} sx={{ fontWeight: 'bold' }}>{otherAttr.name}</TableCell>

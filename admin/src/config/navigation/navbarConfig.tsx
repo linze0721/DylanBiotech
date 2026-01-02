@@ -35,7 +35,7 @@ export interface NavbarConfig {
 export const navbarConfig: NavbarConfig = {
   logo: {
     text: 'RT',
-    backgroundColor: 'bg-indigo-600',
+    backgroundColor: 'bg-primary',
     title: {
       expanded: 'Collapse sidebar',
       collapsed: 'Expand sidebar',
@@ -55,7 +55,7 @@ export const navbarConfig: NavbarConfig = {
     role: 'Administrator',
     avatar: {
       initial: 'A',
-      backgroundColor: 'bg-indigo-600',
+      backgroundColor: 'bg-primary',
     },
   },
   mobileMenu: {

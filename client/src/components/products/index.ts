@@ -6,5 +6,6 @@ export { ProductSection } from './ProductSection';
 export { FeaturedProducts } from './FeaturedProducts';
 export { TrendingNow } from './TrendingNow';
 export { NewArrivals } from './NewArrivals';
+export { BestSellers } from './BestSellers';
 
 export { VariantSelector } from './VariantSelector';

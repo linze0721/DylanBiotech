@@ -1,37 +1,20 @@
 // src/hooks/useOtpFlow.ts
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
+import { authAPI } from "../api/authAPI";
 
 export const useOtpFlow = (onSuccess?: () => void) => {
   const navigate = useNavigate();
 
   const sendOtp = useMutation({
     mutationFn: async (email: string) => {
-      const res = await fetch("/api/auth/send-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.message || "Failed to send OTP");
-      }
-      return res.json();
+      return authAPI.sendOtp(email);
     },
   });
 
   const verifyOtp = useMutation({
     mutationFn: async ({ email, otp, password }: { email: string; otp: string; password?: string }) => {
-      const res = await fetch("/api/auth/verify-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, otp, password }),
-      });
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.message || "Invalid OTP");
-      }
-      return res.json(); // ✅ This returns { _id, name, email, role, token }
+      return authAPI.verifyOtp(email, otp, password);
     },
     onSuccess: () => {
       if (onSuccess) onSuccess();

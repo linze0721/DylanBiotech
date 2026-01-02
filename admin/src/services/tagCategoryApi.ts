@@ -92,33 +92,16 @@ export interface CreateTagCategoryData {
 }
 
 export async function createTagCategoryWithFile(formData: FormData): Promise<TagCategory> {
-  const token = localStorage.getItem('accessToken');
-  const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
-
-  const headers: Record<string, string> = {};
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  const response = await fetch(`${API_BASE_URL}/tag-categories`, {
+  const response = await apiFetch<ApiResponse<TagCategory>>('/tag-categories', {
     method: 'POST',
-    headers,
     body: formData,
   });
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({
-      message: `HTTP error! status: ${response.status}`,
-    }));
-    throw new Error(error.message || 'Request failed');
+  if (!response.success || !response.tag) {
+    throw new Error(response.message || 'Failed to create tag category');
   }
 
-  const data = await response.json();
-  if (!data.success || !data.tag) {
-    throw new Error(data.message || 'Failed to create tag category');
-  }
-
-  return data.tag;
+  return response.tag;
 }
 
 /**
@@ -150,33 +133,16 @@ export interface UpdateTagCategoryData {
 }
 
 export async function updateTagCategoryWithFile(id: string, formData: FormData): Promise<TagCategory> {
-  const token = localStorage.getItem('accessToken');
-  const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
-
-  const headers: Record<string, string> = {};
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  const response = await fetch(`${API_BASE_URL}/tag-categories/${id}`, {
+  const response = await apiFetch<ApiResponse<TagCategory>>(`/tag-categories/${id}`, {
     method: 'PUT',
-    headers,
     body: formData,
   });
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({
-      message: `HTTP error! status: ${response.status}`,
-    }));
-    throw new Error(error.message || 'Request failed');
+  if (!response.success || !response.tag) {
+    throw new Error(response.message || 'Failed to update tag category');
   }
 
-  const data = await response.json();
-  if (!data.success || !data.tag) {
-    throw new Error(data.message || 'Failed to update tag category');
-  }
-
-  return data.tag;
+  return response.tag;
 }
 
 /**

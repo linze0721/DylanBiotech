@@ -13,7 +13,7 @@ import { CouponService } from "../modules/promotions/services/couponService";
  */
 export const createOrder = asyncHandler(async (req: Request, res: Response) => {
     const userId = (req as any).user._id;
-    const { items, addressId, paymentMethod, orderNotes } = req.body;
+    const { items, addressId, paymentMethod, orderNotes, paymentStatus, transactionId } = req.body;
 
     // Validation
     if (!items || items.length === 0) {
@@ -21,27 +21,21 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
         throw new Error("No order items provided");
     }
 
-    if (!addressId) {
-        res.status(400);
-        throw new Error("Shipping address is required");
-    }
-
-    // Get shipping address
-    const address = await Address.findOne({ _id: addressId, userId });
-    if (!address) {
-        res.status(404);
-        throw new Error("Address not found");
-    }
-
     // Verify products and calculate pricing
     const orderItems = [];
     let subtotal = 0;
+    let requiresShipping = false;
 
     for (const item of items) {
         const product = await Product.findById(item.productId);
         if (!product) {
             res.status(404);
             throw new Error(`Product not found: ${item.productId}`);
+        }
+
+        // Check if shipping is required (default to physical if type is missing)
+        if (product.productType === 'physical' || !product.productType) {
+            requiresShipping = true;
         }
 
         let price: number;
@@ -102,9 +96,49 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
         await product.save();
     }
 
+    // Address Handling
+    let shippingAddressData = undefined;
+
+    if (requiresShipping) {
+        if (!addressId) {
+            res.status(400);
+            throw new Error("Shipping address is required for physical products");
+        }
+        const address = await Address.findOne({ _id: addressId, userId });
+        if (!address) {
+            res.status(404);
+            throw new Error("Address not found");
+        }
+        shippingAddressData = {
+            name: address.name,
+            phone: address.phone,
+            street: address.street,
+            landmark: address.landmark,
+            city: address.city,
+            state: address.state,
+            zipCode: address.zipCode,
+            country: address.country
+        };
+    } else if (addressId) {
+        // Optional: Save address if provided even for digital items
+        const address = await Address.findOne({ _id: addressId, userId });
+        if (address) {
+            shippingAddressData = {
+                name: address.name,
+                phone: address.phone,
+                street: address.street,
+                landmark: address.landmark,
+                city: address.city,
+                state: address.state,
+                zipCode: address.zipCode,
+                country: address.country
+            };
+        }
+    }
+
     // Calculate pricing
     const TAX_RATE = 0.18;
-    const shippingCost = subtotal > 500 ? 0 : 50;
+    const shippingCost = requiresShipping ? (subtotal > 500 ? 0 : 50) : 0;
     const tax = subtotal * TAX_RATE;
     let total = subtotal + tax + shippingCost;
     let discount = 0;
@@ -129,32 +163,57 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
     }
 
     // Create order
-    const order = await Order.create({
-        userId,
-        items: orderItems,
-        shippingAddress: {
-            name: address.name,
-            phone: address.phone,
-            street: address.street,
-            landmark: address.landmark,
-            city: address.city,
-            state: address.state,
-            zipCode: address.zipCode,
-            country: address.country
-        },
-        subtotal,
-        tax,
-        taxRate: TAX_RATE,
-        shippingCost,
-        discount,
-        coupon: couponInfo,
-        total,
-        paymentInfo: {
-            method: paymentMethod || 'COD',
-            status: paymentMethod === 'COD' ? 'Pending' : 'Pending'
-        },
-        orderNotes
-    });
+    // Create order
+    let order;
+    try {
+        console.log('Creating order with payload:', JSON.stringify({
+            userId,
+            items: orderItems,
+            shippingAddress: shippingAddressData,
+            subtotal,
+            tax,
+            taxRate: TAX_RATE,
+            shippingCost,
+            discount,
+            coupon: couponInfo,
+            total,
+            paymentInfo: {
+                method: paymentMethod || 'COD',
+                status: paymentMethod === 'COD' ? 'Pending' : 'Pending'
+            },
+            orderNotes
+        }, null, 2));
+
+        order = await Order.create({
+            userId,
+            items: orderItems,
+            shippingAddress: shippingAddressData,
+            subtotal,
+            tax,
+            taxRate: TAX_RATE,
+            shippingCost,
+            discount,
+            coupon: couponInfo,
+            total,
+            paymentInfo: {
+                method: paymentMethod || 'COD',
+                status: paymentStatus || (paymentMethod === 'COD' ? 'Pending' : 'Pending'),
+                transactionId: transactionId,
+                paidAt: paymentStatus === 'Paid' ? new Date() : undefined
+            },
+            orderNotes
+        });
+    } catch (error: any) {
+        console.error('Order Creation Failed:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Order creation failed',
+            error: error.message,
+            stack: process.env.NODE_ENV === 'development' ? error.stack : undefined,
+            validation: error.errors
+        });
+        return;
+    }
 
     // Increment coupon usage
     if (couponInfo) {
@@ -167,12 +226,7 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
 
     res.status(201).json({
         success: true,
-        order: {
-            _id: order._id,
-            orderNumber: order.orderNumber,
-            total: order.total,
-            status: order.status
-        }
+        order
     });
 });
 
@@ -188,6 +242,7 @@ export const getMyOrders = asyncHandler(async (req: Request, res: Response) => {
     const skip = (page - 1) * limit;
 
     const orders = await Order.find({ userId })
+        .populate('items.product')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit);
@@ -213,7 +268,7 @@ export const getMyOrders = asyncHandler(async (req: Request, res: Response) => {
  */
 export const getOrderById = asyncHandler(async (req: Request, res: Response) => {
     const userId = (req as any).user._id;
-    const order = await Order.findOne({ _id: req.params.id, userId });
+    const order = await Order.findOne({ _id: req.params.id, userId }).populate('items.product');
 
     if (!order) {
         res.status(404);
@@ -365,5 +420,102 @@ export const getAllOrders = asyncHandler(async (req: Request, res: Response) => 
             total,
             pages: Math.ceil(total / limit)
         }
+    });
+});
+
+/**
+ * @desc    Get order by ID (Admin only)
+ * @route   GET /api/orders/admin/:id
+ * @access  Private/Admin
+ */
+export const getAdminOrderById = asyncHandler(async (req: Request, res: Response) => {
+    const order = await Order.findById(req.params.id)
+        .populate('userId', 'name email')
+        .populate('items.product');
+
+    if (!order) {
+        res.status(404);
+        throw new Error("Order not found");
+    }
+
+    res.json({
+        success: true,
+        order
+    });
+});
+
+/**
+ * @desc    Update order return status (Admin only)
+ * @route   PUT /api/orders/:id/return
+ * @access  Private/Admin
+ */
+export const updateReturnStatus = asyncHandler(async (req: Request, res: Response) => {
+    const { status, adminNote } = req.body;
+    const order = await Order.findById(req.params.id);
+
+    if (!order) {
+        res.status(404);
+        throw new Error("Order not found");
+    }
+
+    if (!order.returnInfo) {
+        order.returnInfo = { status: status, processedAt: new Date() };
+    } else {
+        order.returnInfo.status = status;
+        order.returnInfo.processedAt = new Date();
+    }
+
+    if (adminNote) {
+        order.returnInfo.adminNote = adminNote;
+    }
+
+    await order.save();
+
+    res.json({
+        success: true,
+        message: "Return status updated",
+        order
+    });
+});
+
+/**
+ * @desc    Update tracking info (Admin only)
+ * @route   PUT /api/orders/:id/tracking
+ * @access  Private/Admin
+ */
+export const updateTrackingInfo = asyncHandler(async (req: Request, res: Response) => {
+    const { carrier, trackingNumber, trackingUrl } = req.body;
+    const order = await Order.findById(req.params.id);
+
+    if (!order) {
+        res.status(404);
+        throw new Error("Order not found");
+    }
+
+    order.trackingInfo = {
+        carrier,
+        trackingNumber,
+        trackingUrl,
+        shippedAt: order.trackingInfo?.shippedAt || new Date()
+    };
+
+    // Also update main tracking number field for backward compatibility or ease of access
+    order.trackingNumber = trackingNumber;
+
+    if (order.status !== OrderStatus.SHIPPED && order.status !== OrderStatus.DELIVERED) {
+        order.status = OrderStatus.SHIPPED;
+        order.statusHistory.push({
+            status: OrderStatus.SHIPPED,
+            timestamp: new Date(),
+            note: `Shipped via ${carrier}. Tracking: ${trackingNumber}`
+        });
+    }
+
+    await order.save();
+
+    res.json({
+        success: true,
+        message: "Tracking info updated",
+        order
     });
 });

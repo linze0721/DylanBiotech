@@ -36,9 +36,10 @@ const imageUrlSchema = z
   .url('Invalid image URL format')
   .max(2048, 'Image URL is too long (max 2048 characters)')
   .refine(
-    (url) => /^https?:\/\//.test(url),
+    (url) => !url || /^https?:\/\//.test(url),
     'Image URL must use http:// or https:// protocol'
-  );
+  )
+  .or(z.literal(''));
 // Removed strict extension check to allow Unsplash and other dynamic image URLs
 
 // Product name validation
@@ -83,8 +84,12 @@ export const createProductSchema = {
       brand: brandSchema,
       description: descriptionSchema,
       price: priceSchema,
+      originalPrice: priceSchema.optional(),
+      costPrice: priceSchema.optional(),
+      discountPercentage: z.coerce.number().min(0).max(100).optional(),
       mainCategory: objectIdSchema,
       subCategory: objectIdSchema.optional(),
+      childCategory: objectIdSchema.optional(),
       tagCategories: z
         .union([
           z.string().transform((str) => {
@@ -121,6 +126,42 @@ export const createProductSchema = {
         .max(1000000, 'Reviews count is too large')
         .optional()
         .default(0),
+      seo: z
+        .union([
+          z.string().transform((str) => {
+            try {
+              const parsed = JSON.parse(str);
+              return typeof parsed === 'object' && parsed !== null ? parsed : {};
+            } catch {
+              return {};
+            }
+          }),
+          z.object({
+            metaTitle: z.string().max(200).optional(),
+            metaDescription: z.string().max(500).optional(),
+            metaKeywords: z.array(z.string().max(100)).max(20).optional()
+          })
+        ])
+        .pipe(
+          z.object({
+            metaTitle: z.string().max(200).optional(),
+            metaDescription: z.string().max(500).optional(),
+            metaKeywords: z.array(z.string().max(100)).max(20).optional()
+          })
+        )
+        .optional(),
+      specifications: z.object({
+        additionalInfo: z.object({
+          manufacturer: z.string().max(500).optional(),
+          packer: z.string().max(500).optional(),
+          importer: z.string().max(500).optional(),
+          itemWeight: z.string().max(100).optional(),
+          dimensions: z.string().max(100).optional(),
+          netQuantity: z.string().max(100).optional(),
+          genericName: z.string().max(200).optional()
+        }).passthrough().optional(),
+        keyFeatures: z.array(z.string().max(500)).max(20).optional()
+      }).optional()
     })
     .refine((data) => !data.subCategory || data.subCategory !== data.mainCategory, {
       message: 'Sub category cannot be the same as main category',
@@ -138,8 +179,12 @@ export const updateProductSchema = {
       brand: brandSchema.optional(),
       description: descriptionSchema.optional(),
       price: priceSchema.optional(),
+      originalPrice: priceSchema.optional(),
+      costPrice: priceSchema.optional(),
+      discountPercentage: z.coerce.number().min(0).max(100).optional(),
       mainCategory: objectIdSchema.optional(),
       subCategory: objectIdSchema.optional(),
+      childCategory: objectIdSchema.optional(),
       tagCategories: z
         .union([
           z.string().transform((str) => {
@@ -174,6 +219,42 @@ export const updateProductSchema = {
         .min(0, 'Reviews count cannot be negative')
         .max(1000000, 'Reviews count is too large')
         .optional(),
+      seo: z
+        .union([
+          z.string().transform((str) => {
+            try {
+              const parsed = JSON.parse(str);
+              return typeof parsed === 'object' && parsed !== null ? parsed : {};
+            } catch {
+              return {};
+            }
+          }),
+          z.object({
+            metaTitle: z.string().max(200).optional(),
+            metaDescription: z.string().max(500).optional(),
+            metaKeywords: z.array(z.string().max(100)).max(20).optional()
+          })
+        ])
+        .pipe(
+          z.object({
+            metaTitle: z.string().max(200).optional(),
+            metaDescription: z.string().max(500).optional(),
+            metaKeywords: z.array(z.string().max(100)).max(20).optional()
+          })
+        )
+        .optional(),
+      specifications: z.object({
+        additionalInfo: z.object({
+          manufacturer: z.string().max(500).optional(),
+          packer: z.string().max(500).optional(),
+          importer: z.string().max(500).optional(),
+          itemWeight: z.string().max(100).optional(),
+          dimensions: z.string().max(100).optional(),
+          netQuantity: z.string().max(100).optional(),
+          genericName: z.string().max(200).optional()
+        }).passthrough().optional(),
+        keyFeatures: z.array(z.string().max(500)).max(20).optional()
+      }).optional()
     })
     .refine((data) => !data.subCategory || !data.mainCategory || data.subCategory !== data.mainCategory, {
       message: 'Sub category cannot be the same as main category',
@@ -227,12 +308,15 @@ export const createVariantSchema = {
       .max(200, 'Variant name cannot exceed 200 characters')
       .trim(),
     price: priceSchema,
+    originalPrice: priceSchema.optional(),
+    costPrice: priceSchema.optional(),
+    discountPercentage: z.coerce.number().min(0).max(100).optional(),
     stock: stockSchema.default(0),
     sku: z
       .string()
       .max(100)
       .optional(),
-    attributes: z
+    specifications: z
       .union([
         z.string().transform((str) => {
           try {
@@ -242,17 +326,37 @@ export const createVariantSchema = {
             return {};
           }
         }),
-        z.record(z.string(), z.string().max(200, 'Attribute value cannot exceed 200 characters'))
+        z.record(z.string(), z.string().max(200, 'Specification value cannot exceed 200 characters'))
       ])
       .pipe(
-        z.record(z.string(), z.string().max(200, 'Attribute value cannot exceed 200 characters'))
-          .refine((attrs) => Object.keys(attrs).length <= 20, 'Cannot have more than 20 attributes')
-          .refine((attrs) => Object.keys(attrs).every((key) => key.length <= 50), 'Attribute keys cannot exceed 50 characters')
+        z.record(z.string(), z.string().max(200, 'Specification value cannot exceed 200 characters'))
+          .refine((specs) => Object.keys(specs).length <= 30, 'Cannot have more than 30 specifications')
+          .refine((specs) => Object.keys(specs).every((key) => key.length <= 50), 'Specification keys cannot exceed 50 characters')
       )
       .optional()
       .default({}),
     image: imageUrlSchema.optional(),
-    isActive: z.coerce.boolean().optional().default(true),
+    images: z
+      .union([
+        z.string().transform((str) => {
+          try {
+            const parsed = JSON.parse(str);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch {
+            return [];
+          }
+        }),
+        z.array(imageUrlSchema)
+      ])
+      .pipe(
+        z.array(imageUrlSchema)
+          .max(10, 'Cannot have more than 10 images per variant')
+          .refine((images) => new Set(images).size === images.length, 'Images must be unique')
+      )
+      .optional()
+      .default([]),
+    tag: z.string().max(50).optional().default('None'),
+    isActive: z.coerce.boolean().optional().default(true)
   }),
 };
 
@@ -274,12 +378,15 @@ export const updateVariantSchema = {
       .trim()
       .optional(),
     price: priceSchema.optional(),
+    originalPrice: priceSchema.optional(),
+    costPrice: priceSchema.optional(),
+    discountPercentage: z.coerce.number().min(0).max(100).optional(),
     stock: stockSchema.optional(),
     sku: z
       .string()
       .max(100)
       .optional(),
-    attributes: z
+    specifications: z
       .union([
         z.string().transform((str) => {
           try {
@@ -289,16 +396,36 @@ export const updateVariantSchema = {
             return {};
           }
         }),
-        z.record(z.string(), z.string().max(200, 'Attribute value cannot exceed 200 characters'))
+        z.record(z.string(), z.string().max(200, 'Specification value cannot exceed 200 characters'))
       ])
       .pipe(
-        z.record(z.string(), z.string().max(200, 'Attribute value cannot exceed 200 characters'))
-          .refine((attrs) => Object.keys(attrs).length <= 20, 'Cannot have more than 20 attributes')
-          .refine((attrs) => Object.keys(attrs).every((key) => key.length <= 50), 'Attribute keys cannot exceed 50 characters')
+        z.record(z.string(), z.string().max(200, 'Specification value cannot exceed 200 characters'))
+          .refine((specs) => Object.keys(specs).length <= 30, 'Cannot have more than 30 specifications')
+          .refine((specs) => Object.keys(specs).every((key) => key.length <= 50), 'Specification keys cannot exceed 50 characters')
       )
       .optional(),
     image: imageUrlSchema.optional(),
+    images: z
+      .union([
+        z.string().transform((str) => {
+          try {
+            const parsed = JSON.parse(str);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch {
+            return [];
+          }
+        }),
+        z.array(imageUrlSchema)
+      ])
+      .pipe(
+        z.array(imageUrlSchema)
+          .max(10, 'Cannot have more than 10 images per variant')
+          .refine((images) => new Set(images).size === images.length, 'Images must be unique')
+      )
+      .optional(),
+    tag: z.string().max(50).optional(),
     isActive: z.coerce.boolean().optional(),
+
   }),
 };
 

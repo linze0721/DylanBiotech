@@ -1,22 +1,62 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { Layout } from '@/components/layout/Layout';
 import { FiMinus, FiPlus, FiTrash2, FiShoppingBag, FiArrowRight } from 'react-icons/fi';
 
+interface TaxSettings {
+    rate: number;
+    label: string;
+}
+
+interface ShippingSettings {
+    standardCost: number;
+    freeShippingThreshold: number;
+}
+
+interface PublicSettings {
+    tax: TaxSettings;
+    shipping: ShippingSettings;
+}
+
 const Cart: React.FC = () => {
     const { items, itemCount, subtotal, updateQuantity, removeFromCart, clearCart } = useCart();
     const navigate = useNavigate();
 
-    const TAX_RATE = 0.18; // 18% GST
-    const SHIPPING_COST = itemCount > 0 ? (subtotal > 500 ? 0 : 50) : 0;
+    // Settings state
+    const [settings, setSettings] = useState<PublicSettings>({
+        tax: { rate: 18, label: 'GST' },
+        shipping: { standardCost: 50, freeShippingThreshold: 500 }
+    });
+
+    // Fetch settings on mount
+    useEffect(() => {
+        const fetchSettings = async () => {
+            try {
+                const res = await fetch('/api/settings/public');
+                if (res.ok) {
+                    const data = await res.json();
+                    setSettings({
+                        tax: data.tax || { rate: 18, label: 'GST' },
+                        shipping: data.shipping || { standardCost: 50, freeShippingThreshold: 500 }
+                    });
+                }
+            } catch (error) {
+                console.error('Failed to fetch settings:', error);
+            }
+        };
+        fetchSettings();
+    }, []);
+
+    const TAX_RATE = settings.tax.rate / 100;
+    const SHIPPING_COST = itemCount > 0 ? (subtotal > settings.shipping.freeShippingThreshold ? 0 : settings.shipping.standardCost) : 0;
     const tax = subtotal * TAX_RATE;
     const total = subtotal + tax + SHIPPING_COST;
 
     if (items.length === 0) {
         return (
-            <Layout surfaceHeight={80}>
-                <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4">
+            <Layout showSurface={false}>
+                <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4 pt-24">
                     <div className="text-center">
                         <FiShoppingBag className="mx-auto text-gray-400 text-6xl mb-4" />
                         <h2 className="text-2xl font-bold text-gray-900 mb-2">Your cart is empty</h2>
@@ -34,11 +74,11 @@ const Cart: React.FC = () => {
     }
 
     return (
-        <Layout surfaceHeight={80}>
-            <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+        <Layout showSurface={false}>
+            <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8 pt-24">
                 <div className="max-w-7xl mx-auto">
                     <div className="flex items-center justify-between mb-8">
-                        <h1 className="text-3xl font-bold text-gray-900">Shopping Cart ({itemCount} items)</h1>
+                        <h1 className="text-lg font-semibold text-gray-900">Shopping Cart ({itemCount} items)</h1>
                         <button
                             onClick={() => {
                                 if (window.confirm('Are you sure you want to clear your cart?')) {
@@ -147,7 +187,7 @@ const Cart: React.FC = () => {
                                         <span className="font-medium">₹{subtotal.toFixed(2)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                        <span>Tax (GST 18%)</span>
+                                        <span>Tax ({settings.tax.label} {settings.tax.rate}%)</span>
                                         <span className="font-medium">₹{tax.toFixed(2)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
@@ -160,9 +200,9 @@ const Cart: React.FC = () => {
                                             )}
                                         </span>
                                     </div>
-                                    {subtotal > 0 && subtotal < 500 && (
+                                    {subtotal > 0 && subtotal < settings.shipping.freeShippingThreshold && (
                                         <p className="text-xs text-gray-500">
-                                            Add ₹{(500 - subtotal).toFixed(2)} more for FREE shipping!
+                                            Add ₹{(settings.shipping.freeShippingThreshold - subtotal).toFixed(2)} more for FREE shipping!
                                         </p>
                                     )}
                                 </div>
@@ -175,7 +215,7 @@ const Cart: React.FC = () => {
                                 </div>
 
                                 <button
-                                    className="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition-colors flex items-center justify-center gap-2"
+                                    className="w-full bg-indigo-700 text-white py-3 rounded-lg font-semibold hover:bg-indigo-800 transition-colors flex items-center justify-center gap-2 shadow-md"
                                     onClick={() => navigate('/checkout')}
                                 >
                                     Proceed to Checkout <FiArrowRight />

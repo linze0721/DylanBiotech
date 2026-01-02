@@ -31,6 +31,12 @@ export interface AdminStats {
     usersCreatedLast7Days: number;
     usersCreatedLast30Days: number;
   };
+  inventory: {
+    totalProducts: number;
+    totalStock: number;
+    stockValueAtCost: number;
+    stockValueAtSelling: number;
+  };
 }
 
 export class AdminService {
@@ -122,6 +128,70 @@ export class AdminService {
       Category.countDocuments({ isMain: false, isActive: true }),
     ]);
 
+    // Inventory statistics calculation
+    const inventoryStats = await ProductModel.aggregate([
+      {
+        $project: {
+          hasVariants: { $gt: [{ $size: { $ifNull: ["$variants", []] } }, 0] },
+          stock: 1,
+          price: 1,
+          costPrice: 1,
+          variants: 1
+        }
+      },
+      {
+        $project: {
+          stock: {
+            $cond: {
+              if: "$hasVariants",
+              then: { $sum: "$variants.stock" }, // Sum variant stocks
+              else: "$stock"
+            }
+          },
+          valueAtSelling: {
+            $cond: {
+              if: "$hasVariants",
+              then: {
+                $sum: {
+                  $map: {
+                    input: "$variants",
+                    as: "v",
+                    in: { $multiply: ["$$v.stock", { $ifNull: ["$$v.price", 0] }] }
+                  }
+                }
+              },
+              else: { $multiply: ["$stock", "$price"] }
+            }
+          },
+          valueAtCost: {
+            $cond: {
+              if: "$hasVariants",
+              then: {
+                $sum: {
+                  $map: {
+                    input: "$variants",
+                    as: "v",
+                    in: { $multiply: ["$$v.stock", { $ifNull: ["$$v.costPrice", 0] }] }
+                  }
+                }
+              },
+              else: { $multiply: ["$stock", { $ifNull: ["$costPrice", 0] }] }
+            }
+          }
+        }
+      },
+      {
+        $group: {
+          _id: null,
+          totalStock: { $sum: "$stock" },
+          stockValueAtSelling: { $sum: "$valueAtSelling" },
+          stockValueAtCost: { $sum: "$valueAtCost" }
+        }
+      }
+    ]);
+
+    const inventoryData = inventoryStats[0] || { totalStock: 0, stockValueAtSelling: 0, stockValueAtCost: 0 };
+
     return {
       users: {
         total: totalUsers,
@@ -150,6 +220,12 @@ export class AdminService {
         usersCreatedLast7Days: newUsersThisWeek,
         usersCreatedLast30Days,
       },
+      inventory: {
+        totalProducts,
+        totalStock: inventoryData.totalStock,
+        stockValueAtCost: inventoryData.stockValueAtCost,
+        stockValueAtSelling: inventoryData.stockValueAtSelling
+      }
     };
   }
 }

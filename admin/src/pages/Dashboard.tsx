@@ -15,6 +15,7 @@ import {
 } from 'react-icons/fi';
 import { getDashboardStats, type DashboardStats } from '../services/adminApi';
 import AdminPageHeader from '../components/common/AdminPageHeader';
+import { QuickActionsWidget, InventoryValueWidget } from '../components/dashboard/DashboardWidgets';
 
 interface StatCardProps {
   title: string;
@@ -25,34 +26,38 @@ interface StatCardProps {
     label: string;
     isPositive: boolean;
   };
-  color: 'blue' | 'green' | 'purple' | 'orange' | 'red' | 'indigo';
+  color: 'blue' | 'green' | 'purple' | 'orange' | 'red' | 'primary';
 }
 
 function StatCard({ title, value, icon, change, color }: StatCardProps) {
-  const colorClasses = {
-    blue: 'bg-blue-500',
-    green: 'bg-green-500',
-    purple: 'bg-purple-500',
-    orange: 'bg-orange-500',
-    red: 'bg-red-500',
-    indigo: 'bg-indigo-500',
-  };
+
 
   const bgClasses = {
-    blue: 'bg-blue-50 border-blue-200',
-    green: 'bg-green-50 border-green-200',
-    purple: 'bg-purple-50 border-purple-200',
-    orange: 'bg-orange-50 border-orange-200',
-    red: 'bg-red-50 border-red-200',
-    indigo: 'bg-indigo-50 border-indigo-200',
+    blue: 'bg-[var(--color-blue-bg)] border-[var(--color-blue-border)]',
+    green: 'bg-[var(--color-green-bg)] border-[var(--color-green-border)]',
+    purple: 'bg-[var(--color-purple-bg)] border-[var(--color-purple-border)]',
+    orange: 'bg-[var(--color-orange-bg)] border-[var(--color-orange-border)]',
+    red: 'bg-[var(--color-red-bg)] border-[var(--color-red-border)]',
+    primary: 'bg-surface border-border-subtle',
   };
+
+  const iconBgClasses = {
+    blue: 'stat-icon-blue',
+    green: 'stat-icon-green',
+    purple: 'stat-icon-purple',
+    orange: 'stat-icon-orange',
+    red: 'stat-icon-red',
+    primary: 'stat-icon-primary',
+  };
+
+
 
   return (
     <div className={`rounded-xl border p-6 ${bgClasses[color]}`}>
       <div className="flex items-center justify-between">
         <div className="flex-1">
-          <p className="text-sm font-medium text-slate-600 mb-1">{title}</p>
-          <p className="text-3xl font-bold text-slate-900">{value.toLocaleString()}</p>
+          <p className="text-sm font-medium text-text-secondary mb-1">{title}</p>
+          <p className="text-3xl font-bold text-text-primary">{value.toLocaleString()}</p>
           {change && (
             <div className="flex items-center gap-1 mt-2">
               <span
@@ -62,11 +67,11 @@ function StatCard({ title, value, icon, change, color }: StatCardProps) {
                 {change.isPositive ? '+' : ''}
                 {change.value}%
               </span>
-              <span className="text-xs text-slate-500">{change.label}</span>
+              <span className="text-xs text-text-secondary">{change.label}</span>
             </div>
           )}
         </div>
-        <div className={`p-3 rounded-lg ${colorClasses[color]} text-white`}>
+        <div className={`p-3 rounded-lg ${iconBgClasses[color]} text-white`}>
           {icon}
         </div>
       </div>
@@ -123,6 +128,12 @@ export default function Dashboard() {
               usersCreatedLast7Days: 0,
               usersCreatedLast30Days: 0,
             },
+            inventory: {
+              totalProducts: 0,
+              totalStock: 0,
+              stockValueAtCost: 0,
+              stockValueAtSelling: 0
+            }
           });
         }
       } finally {
@@ -137,7 +148,7 @@ export default function Dashboard() {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
           <p className="text-slate-600">Loading dashboard...</p>
         </div>
       </div>
@@ -236,7 +247,7 @@ export default function Dashboard() {
           title="Featured Products"
           value={stats.products.featured}
           icon={<FiStar className="text-2xl" />}
-          color="indigo"
+          color="primary"
         />
         <StatCard
           title="New Users This Month"
@@ -249,86 +260,92 @@ export default function Dashboard() {
       {/* Detailed Stats Sections */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Users Breakdown */}
-        <div className="bg-white rounded-xl border border-slate-200 p-6">
-          <h2 className="text-xl font-semibold text-slate-900 mb-4 flex items-center gap-2">
-            <FiUsers className="text-indigo-600" />
+        <div className="bg-surface rounded-xl border border-border-subtle p-6">
+          <h2 className="text-xl font-semibold text-text-primary mb-4 flex items-center gap-2">
+            <FiUsers className="text-primary" />
             Users Overview
           </h2>
           <div className="space-y-4">
-            <div className="flex items-center justify-between py-2 border-b border-slate-100">
-              <span className="text-slate-600">Regular Users</span>
-              <span className="font-semibold text-slate-900">{stats.users.totalRegularUsers}</span>
+            <div className="flex items-center justify-between py-2 border-b border-border-subtle">
+              <span className="text-text-secondary">Regular Users</span>
+              <span className="font-semibold text-text-primary">{stats.users.totalRegularUsers}</span>
             </div>
-            <div className="flex items-center justify-between py-2 border-b border-slate-100">
-              <span className="text-slate-600">Administrators</span>
-              <span className="font-semibold text-slate-900">{stats.users.totalAdmins}</span>
+            <div className="flex items-center justify-between py-2 border-b border-border-subtle">
+              <span className="text-text-secondary">Administrators</span>
+              <span className="font-semibold text-text-primary">{stats.users.totalAdmins}</span>
             </div>
-            <div className="flex items-center justify-between py-2 border-b border-slate-100">
-              <span className="text-slate-600 flex items-center gap-2">
+            <div className="flex items-center justify-between py-2 border-b border-border-subtle">
+              <span className="text-text-secondary flex items-center gap-2">
                 <FiUserCheck className="text-green-600" />
                 With Phone
               </span>
-              <span className="font-semibold text-slate-900">{stats.users.usersWithPhone}</span>
+              <span className="font-semibold text-text-primary">{stats.users.usersWithPhone}</span>
             </div>
             <div className="flex items-center justify-between py-2">
-              <span className="text-slate-600 flex items-center gap-2">
+              <span className="text-text-secondary flex items-center gap-2">
                 <FiUserX className="text-slate-400" />
                 Without Phone
               </span>
-              <span className="font-semibold text-slate-900">{stats.users.usersWithoutPhone}</span>
+              <span className="font-semibold text-text-primary">{stats.users.usersWithoutPhone}</span>
             </div>
           </div>
         </div>
 
         {/* Products & Categories Breakdown */}
-        <div className="bg-white rounded-xl border border-slate-200 p-6">
-          <h2 className="text-xl font-semibold text-slate-900 mb-4 flex items-center gap-2">
-            <FiActivity className="text-indigo-600" />
+        <div className="bg-surface rounded-xl border border-border-subtle p-6">
+          <h2 className="text-xl font-semibold text-text-primary mb-4 flex items-center gap-2">
+            <FiActivity className="text-primary" />
             Products & Categories
           </h2>
           <div className="space-y-4">
-            <div className="flex items-center justify-between py-2 border-b border-slate-100">
-              <span className="text-slate-600">Active Products</span>
-              <span className="font-semibold text-slate-900">{stats.products.active}</span>
+            <div className="flex items-center justify-between py-2 border-b border-border-subtle">
+              <span className="text-text-secondary">Active Products</span>
+              <span className="font-semibold text-text-primary">{stats.products.active}</span>
             </div>
-            <div className="flex items-center justify-between py-2 border-b border-slate-100">
-              <span className="text-slate-600">Inactive Products</span>
-              <span className="font-semibold text-slate-900">{stats.products.inactive}</span>
+            <div className="flex items-center justify-between py-2 border-b border-border-subtle">
+              <span className="text-text-secondary">Inactive Products</span>
+              <span className="font-semibold text-text-primary">{stats.products.inactive}</span>
             </div>
-            <div className="flex items-center justify-between py-2 border-b border-slate-100">
-              <span className="text-slate-600 flex items-center gap-2">
-                <FiTag className="text-indigo-600" />
+            <div className="flex items-center justify-between py-2 border-b border-border-subtle">
+              <span className="text-text-secondary flex items-center gap-2">
+                <FiTag className="text-primary" />
                 Main Categories
               </span>
-              <span className="font-semibold text-slate-900">{stats.categories.mainCategories}</span>
+              <span className="font-semibold text-text-primary">{stats.categories.mainCategories}</span>
             </div>
             <div className="flex items-center justify-between py-2">
-              <span className="text-slate-600 flex items-center gap-2">
+              <span className="text-text-secondary flex items-center gap-2">
                 <FiTag className="text-purple-600" />
                 Sub Categories
               </span>
-              <span className="font-semibold text-slate-900">{stats.categories.subCategories}</span>
+              <span className="font-semibold text-text-primary">{stats.categories.subCategories}</span>
             </div>
           </div>
         </div>
       </div>
 
       {/* Recent Activity */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6">
-        <h2 className="text-xl font-semibold text-slate-900 mb-4 flex items-center gap-2">
-          <FiActivity className="text-indigo-600" />
+      <div className="bg-surface rounded-xl border border-border-subtle p-6">
+        <h2 className="text-xl font-semibold text-text-primary mb-4 flex items-center gap-2">
+          <FiActivity className="text-primary" />
           Recent Activity
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-slate-50 rounded-lg p-4">
-            <p className="text-sm text-slate-600 mb-1">New Users (Last 7 Days)</p>
-            <p className="text-2xl font-bold text-slate-900">{stats.recentActivity.usersCreatedLast7Days}</p>
+          <div className="bg-background rounded-lg p-4">
+            <p className="text-sm text-text-secondary mb-1">New Users (Last 7 Days)</p>
+            <p className="text-2xl font-bold text-text-primary">{stats.recentActivity.usersCreatedLast7Days}</p>
           </div>
-          <div className="bg-slate-50 rounded-lg p-4">
-            <p className="text-sm text-slate-600 mb-1">New Users (Last 30 Days)</p>
-            <p className="text-2xl font-bold text-slate-900">{stats.recentActivity.usersCreatedLast30Days}</p>
+          <div className="bg-background rounded-lg p-4">
+            <p className="text-sm text-text-secondary mb-1">New Users (Last 30 Days)</p>
+            <p className="text-2xl font-bold text-text-primary">{stats.recentActivity.usersCreatedLast30Days}</p>
           </div>
         </div>
+      </div>
+
+      {/* Action Widgets */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <QuickActionsWidget />
+        <InventoryValueWidget stats={stats.inventory} />
       </div>
     </div>
   );

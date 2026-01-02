@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useProducts } from '../hooks/useProducts';
 import { FiFilter } from 'react-icons/fi';
 import { Layout } from '@/components/layout/Layout';
+import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import ProductFilters from '../components/filters/ProductFilters';
 import { ProductCard } from '../components/common/ProductCard';
 
@@ -87,7 +88,7 @@ const Products: React.FC = () => {
 
     if (loading) {
         return (
-            <Layout>
+            <Layout showSurface={false}>
                 <div className="flex justify-center items-center min-h-screen bg-gray-50">
                     <div className="text-center">
                         <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-indigo-600 mx-auto mb-4"></div>
@@ -100,7 +101,7 @@ const Products: React.FC = () => {
 
     if (error) {
         return (
-            <Layout>
+            <Layout showSurface={false}>
                 <div className="flex justify-center items-center min-h-screen bg-gray-50">
                     <div className="text-center text-red-600">
                         <p className="text-xl font-semibold">Failed to load products. Please try again later.</p>
@@ -111,16 +112,14 @@ const Products: React.FC = () => {
     }
 
     return (
-        <Layout surfaceHeight={80}>
-            <div className="min-h-screen bg-gray-50">
-                <div className="max-w-7xl mx-auto px-4 py-8">
-                    {/* Header */}
-                    <div className="mb-8">
-                        <h1 className="text-4xl font-bold text-gray-900 mb-2">Products</h1>
-                        <p className="text-gray-600">
-                            {products.length} {products.length === 1 ? 'product' : 'products'} found
-                        </p>
-                    </div>
+        <Layout showSurface={false}>
+            <div className="min-h-screen bg-gray-50 pt-20 pb-12 px-2">
+                <div className="max-w-[1900px] mx-auto">
+                    {/* Breadcrumbs */}
+                    <Breadcrumbs
+                        items={[{ label: 'Products' }]}
+                        className="mb-4 pl-4"
+                    />
 
                     <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-8">
                         {/* Desktop Filters Sidebar - Sticky */}

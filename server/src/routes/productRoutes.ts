@@ -1,7 +1,7 @@
 // src/routes/productRoutes.ts
 import { Router } from 'express';
 import * as productCtrl from '../controllers/productController';
-import { protect } from '../middleware/authMiddleware';
+import { protect, optionalProtect } from '../middleware/authMiddleware';
 import { requirePermission } from '../middleware/permissionMiddleware';
 import { validate } from '../middleware/validationMiddleware';
 import { upload } from '../middleware/uploadMiddleware';
@@ -20,7 +20,7 @@ import {
 const router = Router();
 
 // Public routes
-router.get('/', validate(listProductsSchema), productCtrl.listProducts);
+router.get('/', optionalProtect, validate(listProductsSchema), productCtrl.listProducts);
 router.get('/:id', validate(getProductSchema), productCtrl.getProduct);
 router.get('/:productId/variants', validate(getVariantsSchema), productCtrl.getVariants);
 
@@ -56,12 +56,22 @@ router.delete(
   productCtrl.deleteProduct
 );
 
+router.post(
+  '/bulk-operations',
+  protect,
+  requirePermission(Permission.DELETE_PRODUCTS), // Assuming bulk operations require higher privilege or check inside
+  productCtrl.bulkProductOperations
+);
+
 // Variant routes (admin-only creation)
 router.post(
   '/variants',
   protect,
   requirePermission(Permission.CREATE_PRODUCTS),
-  upload.single('image'),
+  upload.fields([
+    { name: 'image', maxCount: 1 },
+    { name: 'galleryImages', maxCount: 10 },
+  ]),
   validate(createVariantSchema),
   productCtrl.createVariant
 );
@@ -70,7 +80,10 @@ router.put(
   '/variants/:id',
   protect,
   requirePermission(Permission.UPDATE_PRODUCTS),
-  upload.single('image'),
+  upload.fields([
+    { name: 'image', maxCount: 1 },
+    { name: 'galleryImages', maxCount: 10 },
+  ]),
   validate(updateVariantSchema),
   productCtrl.updateVariant
 );

@@ -49,6 +49,11 @@ export async function apiFetch<T>(
     }
   }
 
+  // If body is FormData, let browser set Content-Type with boundary
+  if (options.body instanceof FormData) {
+    delete headers['Content-Type'];
+  }
+
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
@@ -131,17 +136,9 @@ export async function apiFetch<T>(
       } else if (typeof errorData === 'string') {
         errorMessage = errorData;
       }
-    } catch (parseError) {
-      // If JSON parsing fails, try to get text response
-      try {
-        const clonedResponse = response.clone();
-        const text = await clonedResponse.text();
-        if (text) {
-          errorMessage = text;
-        }
-      } catch (textError) {
-        // Use default error message
-      }
+    } catch (error) {
+      console.error('API Request Failed:', error);
+      throw error;
     }
 
     throw new Error(errorMessage || 'Request failed');

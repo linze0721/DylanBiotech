@@ -1,5 +1,5 @@
 import React from 'react';
-import { TextField, Box, Typography, Paper } from '@mui/material';
+import { TextField, Box } from '@mui/material';
 
 interface ProductBasicInfoProps {
     formData: {
@@ -13,39 +13,38 @@ interface ProductBasicInfoProps {
         brand?: string;
         description?: string;
     };
+    quickMode?: boolean;
 }
 
 export const ProductBasicInfo: React.FC<ProductBasicInfoProps> = ({
     formData,
     handleChange,
     errors,
+    quickMode = false,
 }) => {
     return (
-        <Paper sx={{ p: 3, mb: 3 }}>
-            <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
-                Basic Information
-            </Typography>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                <TextField
-                    label="Product Name"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    error={!!errors.name}
-                    helperText={errors.name}
-                    fullWidth
-                    required
-                />
-                <TextField
-                    label="Brand"
-                    name="brand"
-                    value={formData.brand}
-                    onChange={handleChange}
-                    error={!!errors.brand}
-                    helperText={errors.brand}
-                    fullWidth
-                    required
-                />
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <TextField
+                label="Product Name"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                error={!!errors.name}
+                helperText={errors.name}
+                fullWidth
+                required
+            />
+            <TextField
+                label="Brand"
+                name="brand"
+                value={formData.brand}
+                onChange={handleChange}
+                error={!!errors.brand}
+                helperText={errors.brand}
+                fullWidth
+                required
+            />
+            {!quickMode && (
                 <TextField
                     label="Description"
                     name="description"
@@ -58,7 +57,7 @@ export const ProductBasicInfo: React.FC<ProductBasicInfoProps> = ({
                     rows={4}
                     required
                 />
-            </Box>
-        </Paper>
+            )}
+        </Box>
     );
 };

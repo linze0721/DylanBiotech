@@ -13,6 +13,7 @@ interface AdminFilterSelectProps {
     minWidth?: number | string;
     fullWidth?: boolean;
     sx?: SxProps<Theme>;
+    size?: 'small' | 'medium';
 }
 
 export default function AdminFilterSelect({
@@ -22,7 +23,8 @@ export default function AdminFilterSelect({
     options,
     minWidth = 200,
     fullWidth = false,
-    sx
+    sx,
+    size = 'small'
 }: AdminFilterSelectProps) {
     const handleChange = (event: SelectChangeEvent<string | number>) => {
         onChange(event.target.value as string);
@@ -30,7 +32,7 @@ export default function AdminFilterSelect({
 
     return (
         <FormControl
-            size="small"
+            size={size}
             fullWidth={fullWidth}
             sx={{
                 minWidth: fullWidth ? undefined : minWidth,
@@ -42,7 +44,7 @@ export default function AdminFilterSelect({
                 value={value}
                 label={label}
                 onChange={handleChange}
-                sx={{ bgcolor: 'white' }}
+                sx={{ bgcolor: 'background.paper' }}
             >
                 {options.map((option) => (
                     <MenuItem key={option.value} value={option.value}>

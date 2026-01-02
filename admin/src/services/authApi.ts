@@ -1,7 +1,7 @@
 // src/services/authApi.ts
 import { apiFetch } from '../utils/apiFetch';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+
 
 export type LoginCredentials = {
   email: string;
@@ -33,32 +33,17 @@ export type LoginResponse = {
  * Login with email and password
  */
 export async function login(credentials: LoginCredentials): Promise<LoginResponse> {
-  const response = await fetch(`${API_BASE_URL}/auth/login`, {
+  const data = await apiFetch<LoginResponse>('/auth/login', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
     body: JSON.stringify(credentials),
+    credentials: 'include', //  Required to accept httpOnly cookie
   });
 
-  if (!response.ok) {
-    let errorMessage = 'Login failed';
-    try {
-      const errorData = await response.json();
-      errorMessage = errorData.message || errorData.error || errorMessage;
-    } catch {
-      errorMessage = `HTTP error! status: ${response.status}`;
-    }
-    throw new Error(errorMessage);
-  }
-
-  const data: LoginResponse = await response.json();
-  
   // Store token in localStorage
   if (data.token) {
     localStorage.setItem('accessToken', data.token);
   }
-  
+
   return data;
 }
 

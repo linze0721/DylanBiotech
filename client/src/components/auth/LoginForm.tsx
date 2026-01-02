@@ -15,6 +15,7 @@ import { useGoogleAuthHandler } from "@/hooks/useGoogleAuthHandler";
 import { useOtpFlow } from "@/hooks/useOtpFlow";
 import { useAuthForm } from "@/hooks/useAuthForm";
 import { useFirebasePhoneAuth } from "@/hooks/useFirebasePhoneAuth"; // ✅ New Hook
+import { authAPI } from "@/api/authAPI";
 
 // ✅ Reusable Components
 import { AuthCardLayout } from "./AuthCardLayout";
@@ -131,14 +132,7 @@ const LoginForm: React.FC = () => {
 
     const validateEmailAvailability = async () => {
       try {
-        const response = await fetch(
-          `/api/auth/check-email?email=${encodeURIComponent(debouncedIdentifier)}`,
-          { signal: controller.signal }
-        );
-
-        if (!response.ok) throw new Error("Network error");
-
-        const data = await response.json();
+        const data = await authAPI.checkEmailAvailability(debouncedIdentifier);
 
         if (controller.signal.aborted) return;
 
@@ -206,15 +200,7 @@ const LoginForm: React.FC = () => {
           const idToken = await credential.user.getIdToken();
           const firebasePhone = credential.user.phoneNumber;
 
-          const res = await fetch("/api/auth/firebase-phone-login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ idToken, phone: firebasePhone }),
-          });
-
-          if (!res.ok) throw new Error("Authentication failed");
-
-          const userData = await res.json();
+          const userData = await authAPI.firebasePhoneLogin(idToken, firebasePhone || "");
 
           setUser({
             _id: userData._id,

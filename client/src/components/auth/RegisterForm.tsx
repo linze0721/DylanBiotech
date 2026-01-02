@@ -12,6 +12,7 @@ import { useOtpFlow } from "@/hooks/useOtpFlow";
 import { useAuth } from "@/context/AuthContext";
 import { useAuthForm } from "@/hooks/useAuthForm";
 import { useFirebasePhoneAuth } from "@/hooks/useFirebasePhoneAuth"; // ✅ New Hook
+import { authAPI } from "@/api/authAPI";
 
 // ✅ Reusable Components
 import { AuthCardLayout } from "./AuthCardLayout";
@@ -201,18 +202,8 @@ const RegisterForm: React.FC = () => {
           const firebasePhone = credential.user.phoneNumber;
 
           // Call backend to register/login with phone
-          const res = await fetch("/api/auth/firebase-phone-login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              idToken,
-              phone: firebasePhone,
-              name: formData.name // Pass name for registration
-            }),
-          });
-
-          if (!res.ok) throw new Error("Registration failed");
-          const userData = await res.json();
+          // Call backend to register/login with phone
+          const userData = await authAPI.firebasePhoneLogin(idToken, firebasePhone || "", formData.name);
           handleAuthSuccess(userData);
 
         } catch (error: any) {

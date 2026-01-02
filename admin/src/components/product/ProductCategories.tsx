@@ -1,8 +1,5 @@
-import React from 'react';
 import {
     Box,
-    Typography,
-    Paper,
     FormControl,
     InputLabel,
     Select,
@@ -34,6 +31,7 @@ interface ProductCategoriesProps {
         childCategory?: string;
         tagCategories?: string;
     };
+    quickMode?: boolean;
 }
 
 export const ProductCategories: React.FC<ProductCategoriesProps> = ({
@@ -45,76 +43,78 @@ export const ProductCategories: React.FC<ProductCategoriesProps> = ({
     handleChange,
     handleTagToggle,
     errors,
+    quickMode = false,
 }) => {
     return (
-        <Paper sx={{ p: 3, mb: 3 }}>
-            <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
-                Categories & Tags
-            </Typography>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr 1fr' }, gap: 3 }}>
-                    <FormControl fullWidth error={!!errors.mainCategory} required>
-                        <InputLabel>Main Category</InputLabel>
-                        <Select
-                            name="mainCategory"
-                            value={formData.mainCategory}
-                            label="Main Category"
-                            onChange={handleChange}
-                        >
-                            {mainCategories.map((cat) => (
-                                <MenuItem key={cat._id} value={cat._id}>
-                                    {cat.name}
-                                </MenuItem>
-                            ))}
-                        </Select>
-                        {errors.mainCategory && <FormHelperText>{errors.mainCategory}</FormHelperText>}
-                    </FormControl>
-
-                    <FormControl fullWidth error={!!errors.subCategory} disabled={!formData.mainCategory}>
-                        <InputLabel>Sub Category</InputLabel>
-                        <Select
-                            name="subCategory"
-                            value={formData.subCategory}
-                            label="Sub Category"
-                            onChange={handleChange}
-                        >
-                            <MenuItem value="">
-                                <em>None</em>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: quickMode ? '1fr' : '1fr 1fr 1fr' }, gap: 3 }}>
+                <FormControl fullWidth error={!!errors.mainCategory} required>
+                    <InputLabel>Main Category</InputLabel>
+                    <Select
+                        name="mainCategory"
+                        value={formData.mainCategory}
+                        label="Main Category"
+                        onChange={handleChange}
+                    >
+                        {mainCategories.map((cat) => (
+                            <MenuItem key={cat._id} value={cat._id}>
+                                {cat.name}
                             </MenuItem>
-                            {subCategories.map((cat) => (
-                                <MenuItem key={cat._id} value={cat._id}>
-                                    {cat.name}
-                                </MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
+                        ))}
+                    </Select>
+                    {errors.mainCategory && <FormHelperText>{errors.mainCategory}</FormHelperText>}
+                </FormControl>
 
-                    <FormControl fullWidth error={!!errors.childCategory} disabled={!formData.subCategory}>
-                        <InputLabel>Child Category</InputLabel>
-                        <Select
-                            name="childCategory"
-                            value={formData.childCategory}
-                            label="Child Category"
-                            onChange={handleChange}
-                        >
-                            <MenuItem value="">
-                                <em>None</em>
-                            </MenuItem>
-                            {childCategories.map((cat) => (
-                                <MenuItem key={cat._id} value={cat._id}>
-                                    {cat.name}
+                {!quickMode && (
+                    <>
+                        <FormControl fullWidth error={!!errors.subCategory} disabled={!formData.mainCategory}>
+                            <InputLabel>Sub Category</InputLabel>
+                            <Select
+                                name="subCategory"
+                                value={formData.subCategory}
+                                label="Sub Category"
+                                onChange={handleChange}
+                            >
+                                <MenuItem value="">
+                                    <em>None</em>
                                 </MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
-                </Box>
+                                {subCategories.map((cat) => (
+                                    <MenuItem key={cat._id} value={cat._id}>
+                                        {cat.name}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
 
+                        <FormControl fullWidth error={!!errors.childCategory} disabled={!formData.subCategory}>
+                            <InputLabel>Child Category</InputLabel>
+                            <Select
+                                name="childCategory"
+                                value={formData.childCategory}
+                                label="Child Category"
+                                onChange={handleChange}
+                            >
+                                <MenuItem value="">
+                                    <em>None</em>
+                                </MenuItem>
+                                {childCategories.map((cat) => (
+                                    <MenuItem key={cat._id} value={cat._id}>
+                                        {cat.name}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+                    </>
+                )}
+            </Box>
+
+            {!quickMode && (
                 <FormControl fullWidth error={!!errors.tagCategories}>
                     <InputLabel>Tag Categories</InputLabel>
                     <Select
                         multiple
                         value={formData.tagCategories}
-                        onChange={() => { }} // Handled by onClick on MenuItem/Chip, or we can use renderValue
+                        onChange={() => { }}
                         input={<OutlinedInput label="Tag Categories" />}
                         renderValue={(selected) => (
                             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
@@ -125,7 +125,7 @@ export const ProductCategories: React.FC<ProductCategoriesProps> = ({
                                             key={value}
                                             label={tag ? tag.name : value}
                                             onDelete={() => handleTagToggle(value)}
-                                            onMouseDown={(event) => event.stopPropagation()} // Prevent select open on delete
+                                            onMouseDown={(event) => event.stopPropagation()}
                                         />
                                     );
                                 })}
@@ -133,10 +133,7 @@ export const ProductCategories: React.FC<ProductCategoriesProps> = ({
                         )}
                         MenuProps={{
                             PaperProps: {
-                                style: {
-                                    maxHeight: 224,
-                                    width: 250,
-                                },
+                                style: { maxHeight: 224, width: 250 },
                             },
                         }}
                     >
@@ -156,7 +153,7 @@ export const ProductCategories: React.FC<ProductCategoriesProps> = ({
                     </Select>
                     {errors.tagCategories && <FormHelperText>{errors.tagCategories}</FormHelperText>}
                 </FormControl>
-            </Box>
-        </Paper>
+            )}
+        </Box>
     );
 };

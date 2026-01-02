@@ -1,6 +1,7 @@
 // src/services/productService.ts
 import ProductModel, { IProduct } from '../models/ProductModel';
 import ProductVariantModel, { IProductVariant } from '../models/ProductVariant';
+import InventoryLogModel from '../models/InventoryLog';
 import { ApiError } from '../utils/apiError';
 
 // Helper: Escape regex special characters
@@ -64,7 +65,8 @@ export const listProducts = async (
   if (filters.category) {
     query.$or = [
       { mainCategory: filters.category },
-      { subCategory: filters.category }
+      { subCategory: filters.category },
+      { childCategory: filters.category }
     ];
     delete filters.category;
   }
@@ -81,6 +83,14 @@ export const listProducts = async (
       query._id = { $in: [] }; // This will match no documents
     }
     delete filters.tagCategory;
+  }
+
+  // Low Stock filter
+  if (filters.lowStock === 'true' || filters.lowStock === true) {
+    query.$expr = {
+      $lte: ['$stock', { $ifNull: ['$lowStockThreshold', 10] }]
+    };
+    delete filters.lowStock;
   }
 
   // Search functionality - combine with category if both exist
@@ -129,7 +139,8 @@ export const listProducts = async (
 // Update Product
 export const updateProduct = async (
   id: string,
-  data: Partial<IProduct>
+  data: Partial<IProduct>,
+  adminId?: string // Optional admin ID for logging
 ): Promise<IProduct> => {
   // Check for duplicates if any identifying field is changing
   if (data.name || data.brand || data.mainCategory || data.subCategory !== undefined || data.childCategory !== undefined) {
@@ -168,14 +179,34 @@ export const updateProduct = async (
     }
   }
 
+  // Fetch original product for stock comparison
+  const originalProduct = await ProductModel.findById(id);
+  if (!originalProduct) throw new ApiError(404, 'Product not found');
+
   const product = await ProductModel.findByIdAndUpdate(id, data, {
     new: true,
     runValidators: true,
   }).lean();
 
   if (!product) throw new ApiError(404, 'Product not found');
+
+  // Check for stock changes and log
+  if (data.stock !== undefined && data.stock !== originalProduct.stock) {
+    const changeAmount = data.stock - originalProduct.stock;
+    await InventoryLogModel.create({
+      product: id,
+      previousStock: originalProduct.stock,
+      newStock: data.stock,
+      changeAmount,
+      reason: 'Manual Adjustment',
+      adminId: adminId || null,
+      createdAt: new Date()
+    });
+  }
+
   return product;
 };
+
 
 // Delete Product
 export const deleteProduct = async (id: string): Promise<void> => {
@@ -225,4 +256,29 @@ export const getVariantsByProduct = async (productId: string) => {
   // Return variants directly from DB - prices are already calculated and stored
   const variants = await ProductVariantModel.find({ product: productId, isActive: true }).lean();
   return variants;
+};
+
+// === Bulk Operations ===
+
+export const bulkProductOperations = async (
+  ids: string[],
+  action: 'delete' | 'activate' | 'deactivate',
+  adminId?: string
+) => {
+  if (!ids || ids.length === 0) {
+    throw new ApiError(400, 'No product IDs provided');
+  }
+
+  if (action === 'delete') {
+    const result = await ProductModel.deleteMany({ _id: { $in: ids } });
+    return { count: result.deletedCount, message: `Successfully deleted ${result.deletedCount} products` };
+  } else if (action === 'activate') {
+    const result = await ProductModel.updateMany({ _id: { $in: ids } }, { isActive: true });
+    return { count: result.modifiedCount, message: `Successfully activated ${result.modifiedCount} products` };
+  } else if (action === 'deactivate') {
+    const result = await ProductModel.updateMany({ _id: { $in: ids } }, { isActive: false });
+    return { count: result.modifiedCount, message: `Successfully deactivated ${result.modifiedCount} products` };
+  }
+
+  throw new ApiError(400, 'Invalid action');
 };

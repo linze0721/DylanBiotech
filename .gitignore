@@ -1,1 +1,6 @@
 server/src/config/*.json
+
+# Build output
+server/dist/
+admin/dist/
+client/dist/

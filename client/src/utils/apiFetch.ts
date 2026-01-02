@@ -21,7 +21,7 @@ const processQueue = (error: any, token: string | null = null) => {
 
 // Helper Function to get token from storage
 
-const getStoredToken = () : string | null => {
+const getStoredToken = (): string | null => {
   return localStorage.getItem("token") || sessionStorage.getItem("token");
 };
 
@@ -77,10 +77,18 @@ export const apiFetch = async (
         // ✅ FIX: Validate and type-assert the token
         const newToken = typeof data.token === "string" ? data.token : null;
 
+        if (newToken) {
+          localStorage.setItem("token", newToken);
+          // Also update session storage if it was there (optional but good practice)
+          if (sessionStorage.getItem("token")) {
+            sessionStorage.setItem("token", newToken);
+          }
+        }
+
         processQueue(null, newToken);
         isRefreshing = false;
 
-        return sendRequest(newToken); 
+        return sendRequest(newToken);
       } catch (refreshError) {
         processQueue(refreshError, null);
         isRefreshing = false;

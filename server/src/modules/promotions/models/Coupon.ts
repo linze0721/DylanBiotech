@@ -76,7 +76,7 @@ const CouponSchema: Schema = new Schema(
 );
 
 // Index for faster lookup
-CouponSchema.index({ code: 1 });
+
 CouponSchema.index({ isActive: 1, startDate: 1, endDate: 1 });
 
 export default mongoose.model<ICoupon>('Coupon', CouponSchema);

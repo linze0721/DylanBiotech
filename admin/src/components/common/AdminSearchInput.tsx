@@ -6,16 +6,19 @@ interface AdminSearchInputProps {
     onChange: (value: string) => void;
     placeholder?: string;
     sx?: SxProps<Theme>;
+    size?: 'small' | 'medium';
 }
 
 export default function AdminSearchInput({
     value,
     onChange,
     placeholder = 'Search...',
-    sx
+    sx,
+    size = 'small'
 }: AdminSearchInputProps) {
     return (
         <TextField
+            size={size}
             placeholder={placeholder}
             value={value}
             onChange={(e) => onChange(e.target.value)}

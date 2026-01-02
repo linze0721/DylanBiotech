@@ -18,35 +18,20 @@ export interface ApiResponse<T> {
 /**
  * Create a new product (with file upload support)
  */
+/**
+ * Create a new product (with file upload support)
+ */
 export async function createProductWithFiles(formData: FormData): Promise<Product> {
-  const token = localStorage.getItem('accessToken');
-  const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
-
-  const headers: Record<string, string> = {};
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-  // Don't set Content-Type for FormData - browser will set it with boundary
-
-  const response = await fetch(`${API_BASE_URL}/products`, {
+  const response = await apiFetch<ApiResponse<Product>>('/products', {
     method: 'POST',
-    headers,
     body: formData,
   });
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({
-      message: `HTTP error! status: ${response.status}`,
-    }));
-    throw new Error(error.message || 'Request failed');
+  if (!response.success || !response.product) {
+    throw new Error(response.message || 'Failed to create product');
   }
 
-  const data = await response.json();
-  if (!data.success || !data.product) {
-    throw new Error(data.message || 'Failed to create product');
-  }
-
-  return data.product;
+  return response.product;
 }
 
 /**
@@ -95,6 +80,22 @@ export async function updateProduct(id: string, data: Partial<CreateProductData>
 }
 
 /**
+ * Update a product (with file upload support)
+ */
+export async function updateProductWithFiles(id: string, formData: FormData): Promise<Product> {
+  const response = await apiFetch<ApiResponse<Product>>(`/products/${id}`, {
+    method: 'PUT',
+    body: formData,
+  });
+
+  if (!response.success || !response.product) {
+    throw new Error(response.message || 'Failed to update product');
+  }
+
+  return response.product;
+}
+
+/**
  * Delete a product
  */
 export async function deleteProduct(id: string): Promise<void> {
@@ -113,6 +114,7 @@ export interface ListProductsParams {
   brand?: string;
   featured?: boolean;
   search?: string;
+  lowStock?: boolean;
 }
 
 export interface ListProductsResponse {
@@ -131,11 +133,25 @@ export async function listProducts(params: ListProductsParams = {}): Promise<Lis
   if (params.brand) queryParams.append('brand', params.brand);
   if (params.featured !== undefined) queryParams.append('featured', params.featured.toString());
   if (params.search) queryParams.append('search', params.search);
+  if (params.lowStock !== undefined) queryParams.append('lowStock', params.lowStock.toString());
 
   const queryString = queryParams.toString();
   const endpoint = `/products${queryString ? `?${queryString}` : ''}`;
 
   return await apiFetch<ListProductsResponse>(endpoint);
+}
+
+/**
+ * Perform bulk operations on products
+ */
+export async function bulkProductOperations(
+  ids: string[],
+  action: 'delete' | 'activate' | 'deactivate'
+): Promise<{ success: boolean; count: number; message: string }> {
+  return await apiFetch('/products/bulk-operations', {
+    method: 'POST',
+    body: JSON.stringify({ ids, action }),
+  });
 }
 
 // ===== Product Variants =====
@@ -152,67 +168,39 @@ export interface VariantApiResponse<T> {
 /**
  * Create a product variant (with file upload support)
  */
+/**
+ * Create a product variant (with file upload support)
+ */
 export async function createVariantWithFiles(formData: FormData): Promise<ProductVariant> {
-  const token = localStorage.getItem('accessToken');
-  const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
-
-  const headers: Record<string, string> = {};
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  const response = await fetch(`${API_BASE_URL}/products/variants`, {
+  const response = await apiFetch<VariantApiResponse<ProductVariant>>('/products/variants', {
     method: 'POST',
-    headers,
     body: formData,
   });
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({
-      message: `HTTP error! status: ${response.status}`,
-    }));
-    throw new Error(error.message || 'Request failed');
+  if (!response.success || !response.variant) {
+    throw new Error(response.message || 'Failed to create variant');
   }
 
-  const data = await response.json();
-  if (!data.success || !data.variant) {
-    throw new Error(data.message || 'Failed to create variant');
-  }
-
-  return data.variant;
+  return response.variant;
 }
 
 /**
  * Update a product variant (with file upload support)
  */
+/**
+ * Update a product variant (with file upload support)
+ */
 export async function updateVariantWithFiles(id: string, formData: FormData): Promise<ProductVariant> {
-  const token = localStorage.getItem('accessToken');
-  const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
-
-  const headers: Record<string, string> = {};
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  const response = await fetch(`${API_BASE_URL}/products/variants/${id}`, {
+  const response = await apiFetch<VariantApiResponse<ProductVariant>>(`/products/variants/${id}`, {
     method: 'PUT',
-    headers,
     body: formData,
   });
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({
-      message: `HTTP error! status: ${response.status}`,
-    }));
-    throw new Error(error.message || 'Request failed');
+  if (!response.success || !response.variant) {
+    throw new Error(response.message || 'Failed to update variant');
   }
 
-  const data = await response.json();
-  if (!data.success || !data.variant) {
-    throw new Error(data.message || 'Failed to update variant');
-  }
-
-  return data.variant;
+  return response.variant;
 }
 
 /**
@@ -244,3 +232,44 @@ export async function getProductVariants(productId: string): Promise<ProductVari
   return response.variants;
 }
 
+/**
+ * Get low stock products (helper function)
+ */
+export async function getLowStockProducts(limit: number = 10): Promise<Product[]> {
+  const response = await listProducts({ lowStock: true, limit });
+  return response.products;
+}
+
+/**
+ * Duplicate a product (creates a copy with "Copy of" prefix)
+ */
+export async function duplicateProduct(id: string): Promise<Product> {
+  // Fetch the original product
+  const original = await getProduct(id);
+
+  // Create a new product with modified data
+  const duplicateData: CreateProductData = {
+    name: `Copy of ${original.name}`,
+    brand: original.brand,
+    description: original.description,
+    price: original.price,
+    costPrice: original.costPrice,
+    originalPrice: original.originalPrice,
+    discountPercentage: original.discountPercentage,
+    mainCategory: typeof original.mainCategory === 'object' ? original.mainCategory._id : original.mainCategory,
+    subCategory: typeof original.subCategory === 'object' && original.subCategory ? original.subCategory._id : original.subCategory || undefined,
+    childCategory: typeof original.childCategory === 'object' && original.childCategory ? original.childCategory._id : original.childCategory || undefined,
+    tagCategories: Array.isArray(original.tagCategories)
+      ? original.tagCategories.map((t: string | { _id: string }) => typeof t === 'object' ? t._id : t)
+      : [],
+    stock: 0, // Reset stock for duplicate
+    image: original.image,
+    images: original.images,
+    isActive: false, // Inactive by default
+    featured: false,
+    seo: original.seo,
+    specifications: original.specifications,
+  };
+
+  return await createProduct(duplicateData);
+}

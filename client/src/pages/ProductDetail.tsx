@@ -4,6 +4,7 @@ import { useProduct, useProductVariants } from '../hooks/useProduct';
 import type { ProductVariant } from '../types/product';
 import { FiShoppingCart, FiArrowLeft, FiCheck, FiStar, FiTruck, FiShield, FiHeart } from 'react-icons/fi';
 import { Layout } from '@/components/layout/Layout';
+import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { VariantSelector } from '../components/products/VariantSelector';
@@ -88,33 +89,33 @@ const ProductDetail: React.FC = () => {
 
     return (
 
-        <Layout surfaceHeight={80}>
-            <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-                <div className="max-w-7xl mx-auto">
-                    <nav className="flex mb-8 text-sm text-gray-500">
-                        <Link to="/" className="hover:text-indigo-600">Home</Link>
-                        <span className="mx-2">/</span>
-                        <Link to="/products" className="hover:text-indigo-600">Products</Link>
-                        <span className="mx-2">/</span>
-                        <span className="text-gray-900 font-medium">{product.name}</span>
-                    </nav>
+        <Layout showSurface={false}>
+            <div className="min-h-screen bg-gray-50 pt-20 pb-12 px-2">
+                <div className="max-w-[1900px] mx-auto">
+                    <Breadcrumbs
+                        items={[
+                            { label: 'Products', href: '/products' },
+                            { label: product.name }
+                        ]}
+                        className="mb-4 pl-4"
+                    />
 
                     <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
                             {/* Image Gallery */}
-                            <div className="p-8 bg-gray-50">
+                            <div className="bg-white pl-3 py-2">
                                 {/* Desktop/Laptop: Side-by-side layout */}
-                                <div className="hidden lg:flex gap-4">
+                                <div className="hidden lg:flex gap-2">
                                     {/* Thumbnail images - Left side */}
                                     {allImages.length > 1 && (
-                                        <div className="flex flex-col gap-3 w-20">
+                                        <div className="flex flex-col gap-2 w-14">
                                             {allImages.map((img, idx) => (
                                                 <button
                                                     key={idx}
                                                     onClick={() => setActiveImage(img)}
                                                     className={`aspect-square rounded-lg border-2 overflow-hidden transition-all ${activeImage === img
-                                                            ? 'border-indigo-600 ring-2 ring-indigo-200'
-                                                            : 'border-gray-200 hover:border-indigo-300'
+                                                        ? 'border-indigo-600 ring-2 ring-indigo-200'
+                                                        : 'border-gray-200 hover:border-indigo-300'
                                                         }`}
                                                 >
                                                     <img src={img} alt="" className="w-full h-full object-cover" />
@@ -125,11 +126,13 @@ const ProductDetail: React.FC = () => {
 
                                     {/* Main image - Right side */}
                                     <div className="flex-1 aspect-square bg-white rounded-xl overflow-hidden shadow-sm relative">
-                                        <img
-                                            src={activeImage}
-                                            alt={product.name}
-                                            className="w-full h-full object-contain"
-                                        />
+                                        {activeImage && (
+                                            <img
+                                                src={activeImage}
+                                                alt={product.name}
+                                                className="w-full h-full object-contain"
+                                            />
+                                        )}
                                         {product.featured && (
                                             <div className="absolute top-4 right-4 bg-yellow-400 text-white p-2 rounded-full shadow-sm">
                                                 <FiStar className="text-xl fill-current" />
@@ -141,11 +144,13 @@ const ProductDetail: React.FC = () => {
                                 {/* Mobile/Tablet: Stacked layout */}
                                 <div className="lg:hidden">
                                     <div className="aspect-square bg-white rounded-xl overflow-hidden shadow-sm mb-4 relative">
-                                        <img
-                                            src={activeImage}
-                                            alt={product.name}
-                                            className="w-full h-full object-contain"
-                                        />
+                                        {activeImage && (
+                                            <img
+                                                src={activeImage}
+                                                alt={product.name}
+                                                className="w-full h-full object-contain"
+                                            />
+                                        )}
                                         {product.featured && (
                                             <div className="absolute top-4 right-4 bg-yellow-400 text-white p-2 rounded-full shadow-sm">
                                                 <FiStar className="text-xl fill-current" />
@@ -176,7 +181,7 @@ const ProductDetail: React.FC = () => {
                                     <div className="text-sm text-indigo-600 font-bold tracking-wide uppercase mb-2">
                                         {product.brand}
                                     </div>
-                                    <h1 className="text-3xl font-bold text-gray-900 mb-4">{product.name}</h1>
+                                    <h1 className="text-4xl font-black text-rich-gradient mb-4 tracking-tight">{product.name}</h1>
 
                                     <div className="flex items-start gap-4 mb-6">
                                         <div className="flex flex-col flex-1">
@@ -196,7 +201,7 @@ const ProductDetail: React.FC = () => {
 
                                             {/* Price Display */}
                                             <div className="flex items-baseline gap-3">
-                                                <div className="text-4xl font-black bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+                                                <div className="text-4xl font-black text-indigo-700">
                                                     ₹{currentPrice.toFixed(2)}
                                                 </div>
                                                 {currentOriginalPrice && currentDiscountPercentage && currentDiscountPercentage > 0 && (
@@ -267,7 +272,7 @@ const ProductDetail: React.FC = () => {
                                         <button
                                             onClick={handleAddToCart}
                                             disabled={currentStock === 0}
-                                            className="flex-1 bg-indigo-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-indigo-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                            className="flex-1 bg-indigo-700 text-white px-8 py-3 rounded-lg font-semibold hover:bg-indigo-800 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-md"
                                         >
                                             <FiShoppingCart />
                                             Add to Cart
@@ -308,6 +313,116 @@ const ProductDetail: React.FC = () => {
                                 </div>
                             </div>
                         </div>
+                    </div>
+
+                    {/* Product Specifications Sections */}
+                    <div className="mt-8 space-y-6">
+                        {/* Product Details (Dynamic Specifications) */}
+                        {selectedVariant?.specifications && Object.keys(selectedVariant.specifications).length > 0 && (
+                            <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+                                <div className="px-8 py-6 bg-gradient-to-r from-indigo-50 to-purple-50 border-b border-gray-200">
+                                    <h2 className="text-2xl font-bold text-gray-900">Product Details</h2>
+                                </div>
+                                <div className="p-8">
+                                    <table className="w-full">
+                                        <tbody className="divide-y divide-gray-200">
+                                            {Object.entries(selectedVariant.specifications).map(([key, value]) => (
+                                                value && (
+                                                    <tr key={key} className="hover:bg-gray-50 transition-colors">
+                                                        <td className="py-4 px-4 text-sm font-semibold text-gray-700 w-1/3 capitalize">
+                                                            {key.replace(/([A-Z])/g, ' $1').trim()}
+                                                        </td>
+                                                        <td className="py-4 px-4 text-sm text-gray-600">{value}</td>
+                                                    </tr>
+                                                )
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* About This Item / Key Features */}
+                        {product.specifications?.keyFeatures && product.specifications.keyFeatures.length > 0 && (
+                            <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+                                <div className="px-8 py-6 bg-gradient-to-r from-indigo-50 to-purple-50 border-b border-gray-200">
+                                    <h2 className="text-2xl font-bold text-gray-900">About This Item</h2>
+                                </div>
+                                <div className="p-8">
+                                    <ul className="space-y-3">
+                                        {product.specifications.keyFeatures.map((feature, index) => (
+                                            <li key={index} className="flex items-start gap-3 text-gray-700">
+                                                <span className="flex-shrink-0 w-1.5 h-1.5 rounded-full bg-indigo-600 mt-2"></span>
+                                                <span className="text-sm leading-relaxed">{feature}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Additional Information */}
+                        {product.specifications?.additionalInfo && Object.keys(product.specifications.additionalInfo).some(key => product.specifications?.additionalInfo?.[key as keyof typeof product.specifications.additionalInfo]) && (
+                            <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+                                <div className="px-8 py-6 bg-gradient-to-r from-indigo-50 to-purple-50 border-b border-gray-200">
+                                    <h2 className="text-2xl font-bold text-gray-900">Additional Information</h2>
+                                </div>
+                                <div className="p-8">
+                                    <table className="w-full">
+                                        <tbody className="divide-y divide-gray-200">
+                                            {product.specifications.additionalInfo.manufacturer && (
+                                                <tr className="hover:bg-gray-50 transition-colors">
+                                                    <td className="py-4 px-4 text-sm font-semibold text-gray-700 w-1/3 align-top">Manufacturer</td>
+                                                    <td className="py-4 px-4 text-sm text-gray-600">{product.specifications.additionalInfo.manufacturer}</td>
+                                                </tr>
+                                            )}
+                                            {product.specifications.additionalInfo.packer && (
+                                                <tr className="hover:bg-gray-50 transition-colors">
+                                                    <td className="py-4 px-4 text-sm font-semibold text-gray-700 w-1/3 align-top">Packer</td>
+                                                    <td className="py-4 px-4 text-sm text-gray-600">{product.specifications.additionalInfo.packer}</td>
+                                                </tr>
+                                            )}
+                                            {product.specifications.additionalInfo.importer && (
+                                                <tr className="hover:bg-gray-50 transition-colors">
+                                                    <td className="py-4 px-4 text-sm font-semibold text-gray-700 w-1/3 align-top">Importer</td>
+                                                    <td className="py-4 px-4 text-sm text-gray-600">{product.specifications.additionalInfo.importer}</td>
+                                                </tr>
+                                            )}
+                                            {product.specifications.additionalInfo.itemWeight && (
+                                                <tr className="hover:bg-gray-50 transition-colors">
+                                                    <td className="py-4 px-4 text-sm font-semibold text-gray-700 w-1/3">Item Weight</td>
+                                                    <td className="py-4 px-4 text-sm text-gray-600">{product.specifications.additionalInfo.itemWeight}</td>
+                                                </tr>
+                                            )}
+                                            {product.specifications.additionalInfo.dimensions && (
+                                                <tr className="hover:bg-gray-50 transition-colors">
+                                                    <td className="py-4 px-4 text-sm font-semibold text-gray-700 w-1/3">Dimensions</td>
+                                                    <td className="py-4 px-4 text-sm text-gray-600">{product.specifications.additionalInfo.dimensions}</td>
+                                                </tr>
+                                            )}
+                                            {product.specifications.additionalInfo.netQuantity && (
+                                                <tr className="hover:bg-gray-50 transition-colors">
+                                                    <td className="py-4 px-4 text-sm font-semibold text-gray-700 w-1/3">Net Quantity</td>
+                                                    <td className="py-4 px-4 text-sm text-gray-600">{product.specifications.additionalInfo.netQuantity}</td>
+                                                </tr>
+                                            )}
+                                            {product.specifications.additionalInfo.genericName && (
+                                                <tr className="hover:bg-gray-50 transition-colors">
+                                                    <td className="py-4 px-4 text-sm font-semibold text-gray-700 w-1/3">Generic Name</td>
+                                                    <td className="py-4 px-4 text-sm text-gray-600">{product.specifications.additionalInfo.genericName}</td>
+                                                </tr>
+                                            )}
+                                            {product.specifications.additionalInfo.countryOfOrigin && (
+                                                <tr className="hover:bg-gray-50 transition-colors">
+                                                    <td className="py-4 px-4 text-sm font-semibold text-gray-700 w-1/3">Country of Origin</td>
+                                                    <td className="py-4 px-4 text-sm text-gray-600">{product.specifications.additionalInfo.countryOfOrigin}</td>
+                                                </tr>
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
