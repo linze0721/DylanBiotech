@@ -63,6 +63,7 @@ export default function AddProduct() {
         handleSpecificationsChange,
         handleMainImageFile,
         handleAdditionalImageFile,
+        handleMultipleAdditionalImageFiles,
         handleAddImage,
         handleRemoveImage,
         handleImageUrlChange,
@@ -344,6 +345,7 @@ export default function AddProduct() {
                             additionalImageFiles={additionalImageFiles}
                             handleMainImageFile={handleMainImageFile}
                             handleAdditionalImageFile={handleAdditionalImageFile}
+                            handleMultipleAdditionalImageFiles={handleMultipleAdditionalImageFiles}
                             handleAddImage={handleAddImage}
                             handleRemoveImage={handleRemoveImage}
                             handleImageUrlChange={handleImageUrlChange}

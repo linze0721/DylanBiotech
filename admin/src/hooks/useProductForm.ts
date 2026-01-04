@@ -291,6 +291,38 @@ export function useProductForm() {
         }
     }, []);
 
+    // Handle multiple file selection for gallery images
+    const handleMultipleAdditionalImageFiles = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = e.target.files;
+        if (!files || files.length === 0) return;
+
+        const currentImageCount = formData.images?.length || 0;
+        const maxAllowed = 10 - currentImageCount;
+
+        if (files.length > maxAllowed) {
+            setError(`Can only add ${maxAllowed} more images (max 10 total)`);
+            return;
+        }
+
+        const validFiles: File[] = [];
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const errorMsg = validateImageFile(file);
+            if (errorMsg) {
+                setError(`${file.name}: ${errorMsg}`);
+                return;
+            }
+            validFiles.push(file);
+        }
+
+        // Add empty slots for URLs and files
+        setFormData(prev => ({
+            ...prev,
+            images: [...(prev.images || []), ...validFiles.map(() => '')]
+        }));
+        setAdditionalImageFiles(prev => [...prev, ...validFiles]);
+    }, [formData.images?.length]);
+
     const handleAddImage = useCallback(() => { if ((formData.images?.length || 0) >= 10) { setError('Cannot add more than 10 images'); return; } setFormData(prev => ({ ...prev, images: [...(prev.images || []), ''] })); setAdditionalImageFiles(prev => [...prev, null]); }, [formData.images?.length]);
     const handleRemoveImage = useCallback((index: number) => { setFormData(prev => ({ ...prev, images: prev.images?.filter((_, i) => i !== index) || [] })); setAdditionalImageFiles(prev => prev.filter((_, i) => i !== index)); }, []);
     const handleImageUrlChange = useCallback((index: number, url: string) => { setFormData(prev => { const newImages = [...(prev.images || [])]; newImages[index] = url; return { ...prev, images: newImages }; }); setAdditionalImageFiles(prev => { const newFiles = [...prev]; newFiles[index] = null; return newFiles; }); }, []);
@@ -427,7 +459,7 @@ export function useProductForm() {
         isEditMode, loading, error, success, formData, errors, mainImageFile, additionalImageFiles, variantImageFiles, variantAdditionalImageFiles,
         mainCategories, subCategories, childCategories, tagCategories, hasVariants, productType, variants, quickMode, setQuickMode, setError,
         handleChange, handleProductTypeChange, handlePriceCalculation, handleTagToggle, handleSeoChange, handleSpecificationsChange,
-        handleMainImageFile, handleAdditionalImageFile, handleAddImage, handleRemoveImage, handleImageUrlChange, handleMoveImage,
+        handleMainImageFile, handleAdditionalImageFile, handleMultipleAdditionalImageFiles, handleAddImage, handleRemoveImage, handleImageUrlChange, handleMoveImage,
         setVariants, setHasVariants, handleAddVariant, handleRemoveVariant, handleVariantChange, handleVariantSpecificationChange,
         handleVariantSpecificationKeyChange, handleAddSpecification, handleRemoveSpecification, handleGenerateSKU, handleVariantImageFile,
         handleAddVariantImage, handleRemoveVariantImage, handleVariantImageUrlChange, handleVariantAdditionalImageFile,

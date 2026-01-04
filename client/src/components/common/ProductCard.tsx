@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FiShoppingCart, FiHeart } from 'react-icons/fi';
+import { FiShoppingCart, FiHeart, FiStar } from 'react-icons/fi';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import type { Product } from '../../types/product';
@@ -80,11 +80,30 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 )}
             </div>
 
-            {/* Product Info */}
-            <div className={`flex flex-col flex-grow ${isCrazyDeal ? 'p-2' : 'p-2.5'}`}>
-                <div className="text-[10px] text-indigo-600 font-semibold mb-0.5 uppercase tracking-wide">{product.brand}</div>
+            {/* Product Info - Compact layout */}
+            <div className={`flex flex-col flex-grow ${isCrazyDeal ? 'p-2' : 'p-2'}`}>
+                {/* Brand + Rating Row */}
+                <div className="flex items-center justify-between">
+                    <span className="text-[10px] text-indigo-600 font-semibold uppercase tracking-wide">{product.brand}</span>
+                    {/* Star Rating - Right aligned */}
+                    <div className="flex items-center gap-0.5">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                            <FiStar
+                                key={star}
+                                className={`w-3.5 h-3.5 ${star <= (product.rating || 0)
+                                    ? 'fill-amber-400 text-amber-400'
+                                    : 'text-gray-300'
+                                    }`}
+                            />
+                        ))}
+                        {product.reviews !== undefined && product.reviews > 0 && (
+                            <span className="text-[9px] text-gray-500 ml-0.5">({product.reviews})</span>
+                        )}
+                    </div>
+                </div>
+                {/* Product Name */}
                 <span
-                    className={`font-bold text-gray-900 group-hover:text-indigo-600 block mb-0.5 line-clamp-2 transition-colors ${isCrazyDeal ? 'text-xs min-h-[1.75rem]' : 'text-xs min-h-[2rem]'}`}
+                    className={`font-bold text-gray-900 group-hover:text-indigo-600 block line-clamp-1 transition-colors ${isCrazyDeal ? 'text-xs' : 'text-sm'}`}
                 >
                     {product.name}
                 </span>
@@ -92,15 +111,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
                 {/* Crazy Deal Specific: Show Discount and Pricing */}
                 {isCrazyDeal && (
-                    <div className="mt-auto pt-1 space-y-1">
+                    <div className="mt-auto space-y-0.5">
                         {/* Discount Badge and Original Price */}
                         {product.discountPercentage && product.discountPercentage > 0 && (
                             <div className="flex items-center justify-between gap-2">
-                                <span className="inline-block bg-rose-600 text-white text-xs font-bold px-2 py-0.5 rounded">
+                                <span className="inline-block bg-rose-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
                                     {product.discountPercentage}% OFF
                                 </span>
                                 {product.originalPrice && (
-                                    <span className="text-xs text-gray-400 line-through">
+                                    <span className="text-[10px] text-gray-400 line-through">
                                         ₹{product.originalPrice.toFixed(2)}
                                     </span>
                                 )}
@@ -109,7 +128,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
                         {/* Final Price - Large and Attractive */}
                         <div className="flex items-baseline gap-1">
-                            <span className="text-2xl font-black text-rose-600">
+                            <span className="text-xl font-black text-rose-600">
                                 ₹{product.price.toFixed(2)}
                             </span>
                             {product.originalPrice && product.discountPercentage && product.discountPercentage > 0 && (
@@ -123,23 +142,21 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
                 {/* Price - Hidden for Crazy Deals */}
                 {!isCrazyDeal && (
-                    <div className="mb-1.5 mt-auto">
+                    <div className="mt-auto">
                         {/* Show savings if discount exists */}
                         {product.discountPercentage && product.discountPercentage > 0 && product.originalPrice && (
-                            <div className="flex items-center gap-1 mb-1">
-                                <span className="text-[9px] text-green-600 font-semibold">
-                                    Save ₹{(product.originalPrice - product.price).toFixed(0)}
-                                </span>
-                            </div>
+                            <span className="text-[9px] text-green-600 font-semibold">
+                                Save ₹{(product.originalPrice - product.price).toFixed(0)}
+                            </span>
                         )}
 
                         {/* Price display */}
                         <div className="flex items-baseline gap-1.5">
-                            <span className="text-lg font-extrabold text-indigo-700">
+                            <span className="text-base font-extrabold text-indigo-700">
                                 ₹{product.price.toFixed(2)}
                             </span>
                             {product.originalPrice && product.discountPercentage && product.discountPercentage > 0 && (
-                                <span className="text-xs text-gray-400 line-through">
+                                <span className="text-[10px] text-gray-400 line-through">
                                     ₹{product.originalPrice.toFixed(2)}
                                 </span>
                             )}
@@ -147,9 +164,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                     </div>
                 )}
 
-                {/* Actions - Hidden for Crazy Deals */}
+                {/* Actions - Compact footer */}
                 {!isCrazyDeal && (
-                    <div className="flex gap-1.5 mt-auto">
+                    <div className="flex gap-1 mt-1">
                         <GradientButton
                             onClick={() => {
                                 addToCart(product);
@@ -159,12 +176,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                             gradient="secondary"
                             sx={{
                                 flex: 1,
-                                py: 0.5,
-                                fontSize: '0.75rem',
-                                minHeight: '32px'
+                                py: 0.25,
+                                fontSize: '0.7rem',
+                                minHeight: '28px'
                             }}
                         >
-                            <FiShoppingCart className="text-sm mr-1.5" />
+                            <FiShoppingCart className="text-xs mr-1" />
                             {product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
                         </GradientButton>
                     </div>

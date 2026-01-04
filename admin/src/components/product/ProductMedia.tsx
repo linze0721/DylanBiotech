@@ -33,6 +33,7 @@ interface ProductMediaProps {
     additionalImageFiles: (File | null)[];
     handleMainImageFile: (e: React.ChangeEvent<HTMLInputElement>) => void;
     handleAdditionalImageFile: (index: number, e: React.ChangeEvent<HTMLInputElement>) => void;
+    handleMultipleAdditionalImageFiles?: (e: React.ChangeEvent<HTMLInputElement>) => void;
     handleAddImage: () => void;
     handleRemoveImage: (index: number) => void;
     handleImageUrlChange: (index: number, url: string) => void;
@@ -150,6 +151,7 @@ export const ProductMedia: React.FC<ProductMediaProps> = ({
     additionalImageFiles,
     handleMainImageFile,
     handleAdditionalImageFile,
+    handleMultipleAdditionalImageFiles,
     handleAddImage,
     handleRemoveImage,
     handleImageUrlChange,
@@ -282,15 +284,36 @@ export const ProductMedia: React.FC<ProductMediaProps> = ({
                         </SortableContext>
                     </DndContext>
 
-                    <Button
-                        startIcon={<FiPlus />}
-                        onClick={handleAddImage}
-                        variant="outlined"
-                        sx={{ alignSelf: 'flex-start', mt: 2 }}
-                        disabled={formData.images.length >= 10}
-                    >
-                        Add Image
-                    </Button>
+                    <Box sx={{ display: 'flex', gap: 2, mt: 2, flexWrap: 'wrap' }}>
+                        <Button
+                            startIcon={<FiPlus />}
+                            onClick={handleAddImage}
+                            variant="outlined"
+                            disabled={formData.images.length >= 10}
+                        >
+                            Add Image
+                        </Button>
+
+                        {/* Upload Multiple Button */}
+                        {handleMultipleAdditionalImageFiles && (
+                            <Button
+                                startIcon={<FiUpload />}
+                                variant="contained"
+                                component="label"
+                                disabled={formData.images.length >= 10}
+                                sx={{ bgcolor: 'primary.main' }}
+                            >
+                                Upload Multiple (Ctrl+Click)
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    multiple
+                                    onChange={handleMultipleAdditionalImageFiles}
+                                    style={{ display: 'none' }}
+                                />
+                            </Button>
+                        )}
+                    </Box>
                     {errors.images && <FormHelperText error>{errors.images}</FormHelperText>}
                 </Box>
             )}

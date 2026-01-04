@@ -63,6 +63,9 @@ const HomePage: React.FC = () => {
         </section>
 
         <main className="max-w-[1900px] mx-auto px-2 pb-12">
+          {/* Featured Products Section - Right below the banner */}
+          <FeaturedProducts />
+
           {/* Flash Drops Section - Limited time deals */}
           <FlashDrops />
 
@@ -71,9 +74,6 @@ const HomePage: React.FC = () => {
 
           {/* New Arrivals Section */}
           <NewArrivals />
-
-          {/* Featured Products Section */}
-          <FeaturedProducts />
 
           {/* Trending Now Section */}
           <TrendingNow />
