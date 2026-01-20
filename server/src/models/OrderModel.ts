@@ -28,10 +28,27 @@ export interface IShippingAddress {
     country: string;
 }
 
+// Payment Method Enum
+export enum PaymentMethod {
+    COD = 'COD',
+    ONLINE = 'Online',
+    CARD = 'Card',
+    UPI = 'UPI',
+    WALLET = 'Wallet'
+}
+
+// Payment Status Enum
+export enum PaymentStatus {
+    PENDING = 'Pending',
+    PAID = 'Paid',
+    FAILED = 'Failed',
+    REFUNDED = 'Refunded'
+}
+
 // Payment Info Interface
 export interface IPaymentInfo {
-    method: 'COD' | 'Online' | 'Card' | 'UPI' | 'Wallet';
-    status: 'Pending' | 'Paid' | 'Failed' | 'Refunded';
+    method: PaymentMethod;
+    status: PaymentStatus;
     transactionId?: string;
     paidAt?: Date;
 }
@@ -60,6 +77,7 @@ export interface IReturnInfo {
     requestedAt?: Date;
     processedAt?: Date;
     adminNote?: string;
+    reasonNote?: string;
 }
 
 // Order Status Enum
@@ -155,13 +173,13 @@ const shippingAddressSchema = new Schema({
 const paymentInfoSchema = new Schema({
     method: {
         type: String,
-        enum: ['COD', 'Online', 'Card', 'UPI', 'Wallet', 'ONLINE', 'CARD', 'cod', 'online', 'card'],
+        enum: Object.values(PaymentMethod),
         required: true
     },
     status: {
         type: String,
-        enum: ['Pending', 'Paid', 'Failed', 'Refunded'],
-        default: 'Pending'
+        enum: Object.values(PaymentStatus),
+        default: PaymentStatus.PENDING
     },
     transactionId: { type: String },
     paidAt: { type: Date }
@@ -185,7 +203,8 @@ const returnInfoSchema = new Schema({
     reason: { type: String },
     requestedAt: { type: Date },
     processedAt: { type: Date },
-    adminNote: { type: String }
+    adminNote: { type: String },
+    reasonNote: { type: String }
 });
 
 // Main Order Schema

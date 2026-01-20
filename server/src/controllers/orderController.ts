@@ -1,10 +1,11 @@
 // src/controllers/orderController.ts
 import { Request, Response } from "express";
 import asyncHandler from "express-async-handler";
-import Order, { OrderStatus, IOrder } from "../models/OrderModel";
+import Order, { OrderStatus, IOrder, ReturnStatus, PaymentMethod, PaymentStatus } from "../models/OrderModel";
 import Product from "../models/ProductModel";
 import Address from "../models/AddressModel";
 import { CouponService } from "../modules/promotions/services/couponService";
+import { emailService } from "../services/EmailService";
 
 /**
  * @desc    Create new order from cart
@@ -163,7 +164,6 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
     }
 
     // Create order
-    // Create order
     let order;
     try {
         console.log('Creating order with payload:', JSON.stringify({
@@ -178,8 +178,8 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
             coupon: couponInfo,
             total,
             paymentInfo: {
-                method: paymentMethod || 'COD',
-                status: paymentMethod === 'COD' ? 'Pending' : 'Pending'
+                method: paymentMethod || PaymentMethod.COD,
+                status: paymentMethod === PaymentMethod.COD ? PaymentStatus.PENDING : PaymentStatus.PENDING
             },
             orderNotes
         }, null, 2));
@@ -196,10 +196,10 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
             coupon: couponInfo,
             total,
             paymentInfo: {
-                method: paymentMethod || 'COD',
-                status: paymentStatus || (paymentMethod === 'COD' ? 'Pending' : 'Pending'),
+                method: paymentMethod || PaymentMethod.COD,
+                status: paymentStatus || (paymentMethod === PaymentMethod.COD ? PaymentStatus.PENDING : PaymentStatus.PENDING),
                 transactionId: transactionId,
-                paidAt: paymentStatus === 'Paid' ? new Date() : undefined
+                paidAt: paymentStatus === PaymentStatus.PAID ? new Date() : undefined
             },
             orderNotes
         });
@@ -222,6 +222,17 @@ export const createOrder = asyncHandler(async (req: Request, res: Response) => {
         } catch (error) {
             console.error('Failed to increment coupon usage:', error);
         }
+    }
+
+    // Send Order Confirmation Email (Async - don't block response)
+    const userEmail = (req as any).user.email;
+    if (userEmail) {
+        // Enriched order object for template (adding userName if available from req)
+        const emailOrder = {
+            ...order.toObject(),
+            currUserName: (req as any).user.name
+        };
+        emailService.sendOrderConfirmation(emailOrder, userEmail).catch(err => console.error("Email send failed", err));
     }
 
     res.status(201).json({
@@ -516,6 +527,50 @@ export const updateTrackingInfo = asyncHandler(async (req: Request, res: Respons
     res.json({
         success: true,
         message: "Tracking info updated",
+        order
+    });
+});
+
+/**
+ * @desc    Request a return for an order
+ * @route   POST /api/orders/:id/return-request
+ * @access  Private
+ */
+export const requestReturn = asyncHandler(async (req: Request, res: Response) => {
+    const { reason, comment } = req.body;
+    const userId = (req as any).user._id;
+
+    const order = await Order.findOne({ _id: req.params.id, userId });
+
+    if (!order) {
+        res.status(404);
+        throw new Error("Order not found");
+    }
+
+    if (order.status !== OrderStatus.DELIVERED) {
+        res.status(400);
+        throw new Error("Only delivered orders can be returned");
+    }
+
+    if (order.returnInfo?.status) {
+        res.status(400);
+        throw new Error("Return already requested for this order");
+    }
+
+    order.returnInfo = {
+        status: ReturnStatus.REQUESTED,
+        reason,
+        reasonNote: comment,
+        requestedAt: new Date(),
+        processedAt: undefined,
+        adminNote: undefined
+    };
+
+    await order.save();
+
+    res.json({
+        success: true,
+        message: "Return requested successfully",
         order
     });
 });

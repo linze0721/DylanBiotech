@@ -20,3 +20,12 @@ export const getFinancialStats = asyncHandler(
         });
     }
 );
+export const getInventoryStats = asyncHandler(
+    async (req: Request, res: Response) => {
+        const stats = await analyticsService.getInventoryAnalytics();
+        res.json({
+            success: true,
+            stats,
+        });
+    }
+);

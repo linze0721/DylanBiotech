@@ -17,6 +17,7 @@
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^7.3.4",
     "@mui/material": "^7.3.4",
+    "@mui/x-data-grid": "^8.25.0",
     "@tailwindcss/vite": "^4.1.16",
     "axios": "^1.12.2",
     "clsx": "^2.1.1",

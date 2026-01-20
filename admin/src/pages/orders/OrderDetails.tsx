@@ -139,21 +139,60 @@ export default function OrderDetails() {
 
         const doc = new jsPDF();
 
-        // Header
+        // Company Info (Left Header)
         doc.setFontSize(20);
-        doc.text('INVOICE', 105, 20, { align: 'center' });
+        doc.setFont('helvetica', 'bold');
+        doc.text('DYLAN BIOTECH', 14, 22);
 
         doc.setFontSize(10);
-        doc.text(`Order #: ${order.orderNumber}`, 14, 30);
-        doc.text(`Date: ${new Date(order.createdAt).toLocaleDateString()}`, 14, 35);
-        doc.text(`Status: ${order.status}`, 14, 40);
+        doc.setFont('helvetica', 'normal');
+        doc.text('123 Business Park, Sector 62', 14, 28);
+        doc.text('Noida, UP 201301', 14, 33);
+        doc.text('India', 14, 38);
+        doc.text('Email: support@dylanbiotech.com', 14, 43);
 
-        // Customer Info
-        doc.text(`Bill To:`, 14, 50);
-        doc.text(`${order.shippingAddress.name}`, 14, 55);
-        doc.text(`${order.shippingAddress.street}`, 14, 60);
-        doc.text(`${order.shippingAddress.city}, ${order.shippingAddress.state} ${order.shippingAddress.zipCode}`, 14, 65);
-        doc.text(`Phone: ${order.shippingAddress.phone}`, 14, 70);
+        // Invoice Label (Right Header)
+        doc.setFontSize(30);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(200, 200, 200);
+        doc.text('INVOICE', 200, 25, { align: 'right' });
+        doc.setTextColor(0, 0, 0);
+
+        // Invoice Details (Right Side below Label)
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'normal');
+        doc.text(`Invoice No: INV-${order.orderNumber}`, 200, 35, { align: 'right' });
+        doc.text(`Date: ${new Date().toLocaleDateString()}`, 200, 40, { align: 'right' });
+        doc.text(`Order Status: ${order.status}`, 200, 45, { align: 'right' });
+
+        // Divider
+        doc.setLineWidth(0.5);
+        doc.line(14, 50, 200, 50);
+
+        // Bill To (Left)
+        doc.setFontSize(12);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Bill To:', 14, 60);
+
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'normal');
+        doc.text(order.shippingAddress.name.toUpperCase(), 14, 66);
+        doc.text(order.shippingAddress.street, 14, 71);
+        doc.text(`${order.shippingAddress.city}, ${order.shippingAddress.state} ${order.shippingAddress.zipCode}`, 14, 76);
+        doc.text(order.shippingAddress.country, 14, 81);
+        doc.text(`Phone: ${order.shippingAddress.phone}`, 14, 86);
+
+        // Order Details (Right)
+        doc.setFontSize(12);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Order Details:', 120, 60);
+
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'normal');
+        doc.text(`Order ID: ${order._id}`, 120, 66);
+        doc.text(`Order Date: ${new Date(order.createdAt).toLocaleDateString()}`, 120, 71);
+        doc.text(`Payment Method: ${order.paymentInfo.method}`, 120, 76);
+        doc.text(`Payment Status: ${order.paymentInfo.status}`, 120, 81);
 
         // Items Table
         const tableColumn = ["Item", "Quantity", "Price", "Total"];
@@ -163,8 +202,8 @@ export default function OrderDetails() {
             const itemData = [
                 item.productName + (item.variant ? ` (${item.variant.name})` : ''),
                 item.quantity,
-                `$${item.price.toFixed(2)}`,
-                `$${(item.price * item.quantity).toFixed(2)}`
+                `₹${item.price.toFixed(2)}`,
+                `₹${(item.price * item.quantity).toFixed(2)}`
             ];
             tableRows.push(itemData);
         });
@@ -172,18 +211,114 @@ export default function OrderDetails() {
         autoTable(doc, {
             head: [tableColumn],
             body: tableRows,
-            startY: 80,
+            startY: 95,
+            theme: 'grid',
+            headStyles: { fillColor: [66, 66, 66] },
         });
 
         // Totals
         const finalY = (doc as any).lastAutoTable.finalY + 10;
-        doc.text(`Subtotal: $${order.subtotal.toFixed(2)}`, 140, finalY);
-        doc.text(`Tax: $${order.tax.toFixed(2)}`, 140, finalY + 5);
-        doc.text(`Shipping: $${order.shippingCost.toFixed(2)}`, 140, finalY + 10);
+        const rightAlign = 190;
+
+        doc.text(`Subtotal:`, 140, finalY);
+        doc.text(`₹${order.subtotal.toFixed(2)}`, rightAlign, finalY, { align: 'right' });
+
+        doc.text(`Tax (${(order.taxRate * 100).toFixed(0)}%):`, 140, finalY + 5);
+        doc.text(`₹${order.tax.toFixed(2)}`, rightAlign, finalY + 5, { align: 'right' });
+
+        doc.text(`Shipping:`, 140, finalY + 10);
+        doc.text(`₹${order.shippingCost.toFixed(2)}`, rightAlign, finalY + 10, { align: 'right' });
+
         doc.setFontSize(12);
-        doc.text(`Total: $${order.total.toFixed(2)}`, 140, finalY + 20);
+        doc.setFont('helvetica', 'bold');
+        doc.text(`Total:`, 140, finalY + 20);
+        doc.text(`₹${order.total.toFixed(2)}`, rightAlign, finalY + 20, { align: 'right' });
+
+        // Footer
+        doc.setFontSize(8);
+        doc.setFont('helvetica', 'italic');
+        doc.text("Thank you for your business!", 105, 280, { align: 'center' });
 
         doc.save(`Invoice-${order.orderNumber}.pdf`);
+    };
+
+    const generateShippingLabel = () => {
+        if (!order) return;
+
+        // 4x6 inch label (101.6mm x 152.4mm)
+        const doc = new jsPDF({
+            orientation: 'portrait',
+            unit: 'mm',
+            format: [101.6, 152.4]
+        });
+
+        const width = 101.6;
+        const margin = 5;
+
+        // Border
+        doc.setLineWidth(0.5);
+        doc.rect(margin, margin, width - (margin * 2), 152.4 - (margin * 2));
+
+        // Header / Service Level
+        doc.setFontSize(16);
+        doc.setFont('helvetica', 'bold');
+        doc.text("STANDARD SHIPPING", width / 2, 15, { align: 'center' });
+
+        doc.setLineWidth(0.3);
+        doc.line(margin, 20, width - margin, 20);
+
+        // Sender (From)
+        doc.setFontSize(8);
+        doc.setFont('helvetica', 'normal');
+        doc.text("FROM:", margin + 2, 25);
+        doc.setFont('helvetica', 'bold');
+        doc.text("DYLAN BIOTECH", margin + 2, 30);
+        doc.setFont('helvetica', 'normal');
+        doc.text("123 Business Park, Sector 62", margin + 2, 34);
+        doc.text("Noida, UP 201301", margin + 2, 38);
+        doc.text("India", margin + 2, 42);
+
+        doc.line(margin, 46, width - margin, 46);
+
+        // Recipient (To)
+        doc.setFontSize(10);
+        doc.text("SHIP TO:", margin + 5, 55);
+        doc.setFontSize(14);
+        doc.setFont('helvetica', 'bold');
+        doc.text(order.shippingAddress.name.toUpperCase(), margin + 10, 62);
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'normal');
+        doc.text(order.shippingAddress.street, margin + 10, 68);
+        if (order.shippingAddress.landmark) {
+            doc.text(order.shippingAddress.landmark, margin + 10, 73);
+        }
+        const cityLine = `${order.shippingAddress.city}, ${order.shippingAddress.state} ${order.shippingAddress.zipCode}`;
+        doc.text(cityLine, margin + 10, order.shippingAddress.landmark ? 78 : 73);
+        doc.text(order.shippingAddress.country.toUpperCase(), margin + 10, order.shippingAddress.landmark ? 83 : 78);
+        doc.text(`Tel: ${order.shippingAddress.phone}`, margin + 10, order.shippingAddress.landmark ? 88 : 83);
+
+        doc.line(margin, 95, width - margin, 95);
+
+        // Order Info & Barcode Placeholder
+        doc.setFontSize(9);
+        doc.text(`Order #: ${order.orderNumber}`, margin + 2, 102);
+        // Date
+        doc.text(`Date: ${new Date().toLocaleDateString()}`, width - margin - 2, 102, { align: 'right' });
+
+        // Fake Barcode (just styling)
+        doc.setLineWidth(10);
+        doc.line(margin + 10, 120, width - margin - 10, 120);
+        doc.setFontSize(8);
+        doc.text(trackingNumber || "TRACKING PENDING", width / 2, 130, { align: 'center' });
+
+        // Footer
+        doc.setLineWidth(0.3);
+        doc.line(margin, 135, width - margin, 135);
+        doc.setFontSize(7);
+        doc.text("Weight: 0.5 kg (Approx)", margin + 2, 140);
+        doc.text("Thank you for shopping with us!", width / 2, 148, { align: 'center' });
+
+        doc.save(`Label-${order.orderNumber}.pdf`);
     };
 
     if (loading) {
@@ -227,6 +362,14 @@ export default function OrderDetails() {
                         sx={{ mr: 2 }}
                     >
                         Download Invoice
+                    </Button>
+                    <Button
+                        variant="outlined"
+                        startIcon={<LocalShipping />}
+                        onClick={generateShippingLabel}
+                        sx={{ mr: 2 }}
+                    >
+                        Print Label
                     </Button>
                     <Chip
                         label={order.status}

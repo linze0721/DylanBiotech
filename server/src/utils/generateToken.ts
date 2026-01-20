@@ -36,7 +36,7 @@ export const issueTokens = async (userId: string) => {
     JWT_ACCESS_SECRET,
     {
       expiresIn: '7d',
-      issuer: 'RogueThread',
+      issuer: 'roguethread',
       subject: userId,
     }
   );

@@ -91,6 +91,15 @@ export interface Order {
     cancelledAt?: Date;
     cancellationReason?: string;
 
+    // Returns
+    returnInfo?: {
+        status: string;
+        reason?: string;
+        requestedAt?: string;
+        processedAt?: string;
+        adminNote?: string;
+    };
+
     // Notes
     orderNotes?: string;
 

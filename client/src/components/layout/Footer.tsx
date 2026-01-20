@@ -15,7 +15,7 @@ export const Footer: React.FC = () => {
                     <div className="space-y-4">
                         <img
                             src="/logo.png"
-                            alt="RogueThread"
+                            alt="roguethread"
                             className="h-16 w-auto object-contain mb-4"
                         />
                         <p className="!text-slate-200 text-sm leading-relaxed font-medium">
@@ -104,22 +104,22 @@ export const Footer: React.FC = () => {
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/shipping" className="!text-slate-200 hover:!text-white hover:translate-x-1 transition-all duration-300 text-sm inline-block">
+                                <Link to="/shipping-policy" className="!text-slate-200 hover:!text-white hover:translate-x-1 transition-all duration-300 text-sm inline-block">
                                     Shipping Info
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/returns" className="!text-slate-200 hover:!text-white hover:translate-x-1 transition-all duration-300 text-sm inline-block">
+                                <Link to="/return-policy" className="!text-slate-200 hover:!text-white hover:translate-x-1 transition-all duration-300 text-sm inline-block">
                                     Returns Policy
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/terms" className="!text-slate-200 hover:!text-white hover:translate-x-1 transition-all duration-300 text-sm inline-block">
+                                <Link to="/terms-conditions" className="!text-slate-200 hover:!text-white hover:translate-x-1 transition-all duration-300 text-sm inline-block">
                                     Terms of Service
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/privacy" className="!text-slate-200 hover:!text-white hover:translate-x-1 transition-all duration-300 text-sm inline-block">
+                                <Link to="/privacy-policy" className="!text-slate-200 hover:!text-white hover:translate-x-1 transition-all duration-300 text-sm inline-block">
                                     Privacy Policy
                                 </Link>
                             </li>
@@ -159,13 +159,13 @@ export const Footer: React.FC = () => {
                 <div className="max-w-7xl mx-auto px-4 py-6">
                     <div className="flex flex-col md:flex-row justify-between items-center gap-4">
                         <p className="text-slate-300 text-sm text-center md:text-left font-medium">
-                            © {currentYear} RogueThread. All rights reserved.
+                            © {currentYear} roguethread. All rights reserved.
                         </p>
                         <div className="flex gap-6 text-sm">
-                            <Link to="/terms" className="text-slate-300 hover:text-white transition-colors font-medium">
+                            <Link to="/terms-conditions" className="text-slate-300 hover:text-white transition-colors font-medium">
                                 Terms
                             </Link>
-                            <Link to="/privacy" className="text-slate-300 hover:text-white transition-colors font-medium">
+                            <Link to="/privacy-policy" className="text-slate-300 hover:text-white transition-colors font-medium">
                                 Privacy
                             </Link>
                             <Link to="/cookies" className="text-slate-300 hover:text-white transition-colors font-medium">

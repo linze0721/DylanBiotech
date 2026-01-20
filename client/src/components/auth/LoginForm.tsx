@@ -260,7 +260,7 @@ const LoginForm: React.FC = () => {
   return (
     <AuthCardLayout
       title="Welcome Back"
-      subtitle="Sign in to your RogueThread account"
+      subtitle="Sign in to your roguethread account"
       icon={<LoginIcon />}
     >
       <div id="recaptcha-container"></div> {/* Hidden Recaptcha Container */}

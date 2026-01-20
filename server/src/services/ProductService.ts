@@ -114,6 +114,18 @@ export const listProducts = async (
     delete filters.search;
   }
 
+  // Size Filter
+  if (filters.size) {
+    query['variants.specifications.Size'] = filters.size;
+    delete filters.size;
+  }
+
+  // Color Filter
+  if (filters.color) {
+    query['variants.specifications.Color'] = filters.color;
+    delete filters.color;
+  }
+
   Object.assign(query, filters);
 
   const products = await ProductModel.find(query)
@@ -281,4 +293,57 @@ export const bulkProductOperations = async (
   }
 
   throw new ApiError(400, 'Invalid action');
+};
+
+// === Cart Validation ===
+
+export const validateCartItems = async (items: { productId: string; variantId?: string; quantity: number }[]) => {
+  const validatedItems = [];
+
+  for (const item of items) {
+    const product = await ProductModel.findById(item.productId);
+
+    // If product doesn't exist or is not active, skip it (effectively removing from cart)
+    if (!product || !product.isActive) {
+      continue;
+    }
+
+    let price = product.price;
+    let stock = product.stock;
+    let variantInfo = undefined;
+
+    // Handle Variant
+    if (item.variantId) {
+      const variant = await ProductVariantModel.findOne({ _id: item.variantId, product: item.productId, isActive: true });
+
+      // If variant requested but not found/inactive, skip item
+      if (!variant) {
+        continue;
+      }
+
+      price = variant.price;
+      stock = variant.stock;
+      variantInfo = {
+        _id: variant._id,
+        name: variant.name,
+        image: variant.image
+      };
+    }
+
+    // Add validated item with current DB details
+    validatedItems.push({
+      product: {
+        _id: product._id,
+        name: product.name,
+        price: product.price, // Base price
+        image: product.image
+      },
+      variant: variantInfo,
+      quantity: item.quantity, // Keep requested quantity (could optionally cap at stock)
+      price: price, // Current effective price
+      stock: stock  // Current stock level
+    });
+  }
+
+  return validatedItems;
 };

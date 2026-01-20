@@ -35,6 +35,55 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
     }, [state.items]);
 
+    // Validate cart with backend on mount
+    useEffect(() => {
+        const validate = async () => {
+            // Only validate if we have items
+            if (state.items.length === 0) return;
+
+            try {
+                // Dynamic import to avoid circular dependencies if any
+                const { validateCart } = await import('../api/productAPI');
+
+                const itemsToValidate = state.items.map(item => ({
+                    productId: item.product._id,
+                    variantId: item.variant?._id,
+                    quantity: item.quantity
+                }));
+
+                const validatedItems = await validateCart(itemsToValidate);
+
+                // Map back to CartItem format
+                const newItems: CartItem[] = validatedItems.map(vItem => ({
+                    product: vItem.product,
+                    variant: vItem.variant,
+                    quantity: vItem.quantity,
+                    addedAt: new Date().toISOString() // Or preserve original if returned
+                }));
+
+                // Calculate totals
+                const itemCount = newItems.reduce((sum, item) => sum + item.quantity, 0);
+                const subtotal = newItems.reduce((sum, item) => {
+                    // Prefer the price returned by validation (current DB price)
+                    const price = (item as any).price || (item.variant ? item.variant.price : item.product.price);
+                    return sum + price * item.quantity;
+                }, 0);
+
+                // Update state only if changed (simple length check or deep comparison could be better but this is a start)
+                if (JSON.stringify(newItems) !== JSON.stringify(state.items)) {
+                    console.log('Cart validated and updated from backend');
+                    setState({ items: newItems, itemCount, subtotal });
+                }
+
+            } catch (error) {
+                console.error('Cart validation failed:', error);
+            }
+        };
+
+        validate();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []); // Run once on mount
+
     // Add item to cart
     const addToCart = useCallback(
         (product: Product, variant?: ProductVariant, quantity: number = 1) => {

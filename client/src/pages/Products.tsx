@@ -15,10 +15,16 @@ const Products: React.FC = () => {
     const [selectedTagCategories, setSelectedTagCategories] = useState<string[]>([]);
     const [selectedMainCategory, setSelectedMainCategory] = useState('');
     const [selectedSubCategory, setSelectedSubCategory] = useState('');
+    const [selectedSize, setSelectedSize] = useState('');
+    const [selectedColor, setSelectedColor] = useState('');
     const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
     // Initialize filters from URL parameters
     useEffect(() => {
+        const query = searchParams.get('q');
+        // If we have a search query, we might want to reset other filters or keep them
+        // For now, let's allow filtering within search results
+
         const tag = searchParams.get('tagCategory');
         if (tag) {
             setSelectedTagCategories([tag]);
@@ -31,12 +37,20 @@ const Products: React.FC = () => {
         if (sub) {
             setSelectedSubCategory(sub);
         }
+        const size = searchParams.get('size');
+        if (size) {
+            setSelectedSize(size);
+        }
+        const color = searchParams.get('color');
+        if (color) {
+            setSelectedColor(color);
+        }
         const cat = searchParams.get('category');
         if (cat) {
             // Prefer category param for main category filter
             setSelectedMainCategory(cat);
         }
-    }, []);
+    }, [searchParams]);
 
     // Build filter params for React Query
     const filters = useMemo(() => {
@@ -57,8 +71,24 @@ const Products: React.FC = () => {
             params.category = selectedSubCategory;
         }
 
+        // Size filter
+        if (selectedSize) {
+            params.size = selectedSize;
+        }
+
+        // Color filter
+        if (selectedColor) {
+            params.color = selectedColor;
+        }
+
+        // Search filter
+        const searchQuery = searchParams.get('q');
+        if (searchQuery) {
+            params.search = searchQuery;
+        }
+
         return params;
-    }, [selectedTagCategories, selectedMainCategory, selectedSubCategory]);
+    }, [selectedTagCategories, selectedMainCategory, selectedSubCategory, selectedSize, selectedColor, searchParams]);
 
     // Fetch products using React Query
     const { data: products = [], isLoading: loading, error } = useProducts(filters);
@@ -75,15 +105,32 @@ const Products: React.FC = () => {
         if (selectedSubCategory) {
             params.set('subCategory', selectedSubCategory);
         }
+        if (selectedSize) {
+            params.set('size', selectedSize);
+        }
+        if (selectedColor) {
+            params.set('color', selectedColor);
+        }
+
+        // Preserve search query
+        const currentSearch = searchParams.get('q');
+        if (currentSearch) {
+            params.set('q', currentSearch);
+        }
 
         const queryString = params.toString();
-        navigate(`/products${queryString ? `?${queryString}` : ''}`, { replace: true });
-    }, [selectedTagCategories, selectedMainCategory, selectedSubCategory, navigate]);
+        // Use replace to prevent history stack buildup while filtering
+        // If we are on /search, stay on /search, else we are on /products or came from somewhere else
+        const path = window.location.pathname === '/search' ? '/search' : '/products';
+        navigate(`${path}${queryString ? `?${queryString}` : ''}`, { replace: true });
+    }, [selectedTagCategories, selectedMainCategory, selectedSubCategory, selectedSize, selectedColor, navigate, searchParams]);
 
     const handleClearFilters = () => {
         setSelectedTagCategories([]);
         setSelectedMainCategory('');
         setSelectedSubCategory('');
+        setSelectedSize('');
+        setSelectedColor('');
     };
 
     if (loading) {
@@ -113,25 +160,35 @@ const Products: React.FC = () => {
 
     return (
         <Layout showSurface={false}>
-            <div className="min-h-screen bg-gray-50 pt-20 pb-12 px-2">
-                <div className="max-w-[1900px] mx-auto">
-                    {/* Breadcrumbs */}
-                    <Breadcrumbs
-                        items={[{ label: 'Products' }]}
-                        className="mb-4 pl-4"
-                    />
+            {/* Main Container - Fixed Height, No Window Scroll */}
+            <div className="h-screen bg-gray-50 pt-20 overflow-hidden flex flex-col">
+                <div className="max-w-[1900px] mx-auto w-full flex-1 flex flex-col min-h-0 px-2 pb-2">
+                    {/* Breadcrumbs - Fixed at top of content area */}
+                    <div className="shrink-0">
+                        <Breadcrumbs
+                            items={[
+                                { label: 'Products', href: '/products' },
+                                ...(searchParams.get('q') ? [{ label: `Search: "${searchParams.get('q')}"` }] : [])
+                            ]}
+                            className="mb-4 pl-4"
+                        />
+                    </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-8">
-                        {/* Desktop Filters Sidebar - Sticky */}
-                        <aside className="hidden lg:block">
-                            <div>
+                    <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-8 h-full">
+                        {/* Desktop Filters Sidebar - Scrollable */}
+                        <aside className="hidden lg:block h-full overflow-y-auto pr-2 custom-scrollbar">
+                            <div className="pb-8">
                                 <ProductFilters
                                     selectedTagCategories={selectedTagCategories}
                                     selectedMainCategory={selectedMainCategory}
                                     selectedSubCategory={selectedSubCategory}
+                                    selectedSize={selectedSize}
+                                    selectedColor={selectedColor}
                                     onTagCategoryChange={setSelectedTagCategories}
                                     onMainCategoryChange={setSelectedMainCategory}
                                     onSubCategoryChange={setSelectedSubCategory}
+                                    onSizeChange={setSelectedSize}
+                                    onColorChange={setSelectedColor}
                                     onClearFilters={handleClearFilters}
                                 />
                             </div>
@@ -157,9 +214,13 @@ const Products: React.FC = () => {
                                         selectedTagCategories={selectedTagCategories}
                                         selectedMainCategory={selectedMainCategory}
                                         selectedSubCategory={selectedSubCategory}
+                                        selectedSize={selectedSize}
+                                        selectedColor={selectedColor}
                                         onTagCategoryChange={setSelectedTagCategories}
                                         onMainCategoryChange={setSelectedMainCategory}
                                         onSubCategoryChange={setSelectedSubCategory}
+                                        onSizeChange={setSelectedSize}
+                                        onColorChange={setSelectedColor}
                                         onClearFilters={handleClearFilters}
                                     />
                                     <button
@@ -172,10 +233,10 @@ const Products: React.FC = () => {
                             </div>
                         )}
 
-                        {/* Products Grid */}
-                        <main className="flex-1">
+                        {/* Products Grid - Scrollable */}
+                        <main className="flex-1 h-full overflow-y-auto custom-scrollbar pb-20">
                             {products.length === 0 ? (
-                                <div className="text-center py-16 bg-white rounded-2xl shadow-md">
+                                <div className="text-center py-16 bg-white rounded-2xl shadow-md mx-2">
                                     <p className="text-gray-500 text-lg">No products found matching your filters.</p>
                                     <button
                                         onClick={handleClearFilters}
@@ -185,7 +246,7 @@ const Products: React.FC = () => {
                                     </button>
                                 </div>
                             ) : (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 px-2">
                                     {products.map((product) => (
                                         <ProductCard
                                             key={product._id}

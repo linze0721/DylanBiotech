@@ -28,7 +28,7 @@
           opacity="0.8" />
   </g>
 
-  <!-- Text: RogueThread -->
+  <!-- Text: roguethread -->
   <!-- Font: Inter/Roboto style, Bold. 'Rogue' is darker, 'Thread' is lighter/pinker -->
   <text x="80" y="53" font-family="'Inter', 'Roboto', sans-serif" font-weight="800" font-size="44" letter-spacing="-1">
     <tspan fill="#312E81">Rogue</tspan><tspan fill="url(#brandGradient)">Thread</tspan>

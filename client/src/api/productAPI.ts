@@ -63,3 +63,19 @@ export const getProductVariants = async (productId: string): Promise<ProductVari
     return [];
   }
 };
+
+export const validateCart = async (items: { productId: string; variantId?: string; quantity: number }[]): Promise<{
+  product: Product;
+  variant?: any;
+  quantity: number;
+  price: number;
+  stock: number;
+}[]> => {
+  try {
+    const response = await axiosClient.post('/products/validate-cart', { items });
+    return response.data.validatedItems || [];
+  } catch (error) {
+    console.error('Error validating cart:', error);
+    return [];
+  }
+};

@@ -33,6 +33,7 @@ import analyticsRoutes from './routes/analyticsRoutes';
 import settingsRoutes from './routes/settingsRoutes';
 import paymentRoutes from './routes/paymentRoutes';
 import seedRoutes from './routes/seedRoutes';
+import reviewRoutes from './routes/reviewRoutes';
 
 // Health
 import healthRoutes from "./routes/healthRoutes"
@@ -96,6 +97,7 @@ app.use('/api/analytics', analyticsRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/payment', paymentRoutes);
 app.use('/api/seed', seedRoutes);
+app.use('/api/reviews', reviewRoutes);
 
 // Root route
 app.get('/', (req, res) => {

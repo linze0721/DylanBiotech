@@ -3,13 +3,15 @@ import { useParams, Link } from 'react-router-dom';
 import { apiFetch } from '../utils/apiFetch';
 import { Layout } from '@/components/layout/Layout';
 import { Order } from '../types/order';
-import { FiCheckCircle, FiPackage, FiMapPin, FiArrowRight } from 'react-icons/fi';
+import { FiCheckCircle, FiPackage, FiMapPin, FiArrowRight, FiRotateCcw } from 'react-icons/fi';
+import { ReturnRequestModal } from '@/components/profile/ReturnRequestModal';
 
 const OrderConfirmation: React.FC = () => {
     const { orderId } = useParams<{ orderId: string }>();
     const [order, setOrder] = useState<Order | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [returnModalOpen, setReturnModalOpen] = useState(false);
 
     useEffect(() => {
         const fetchOrder = async () => {
@@ -31,6 +33,22 @@ const OrderConfirmation: React.FC = () => {
             fetchOrder();
         }
     }, [orderId]);
+
+    const handleReturnSuccess = () => {
+        // Refresh order data
+        if (orderId) {
+            const fetchOrder = async () => {
+                try {
+                    const res = await apiFetch(`/orders/${orderId}`);
+                    const data = await res.json();
+                    setOrder(data.order);
+                } catch (err) {
+                    console.error("Failed to refresh order", err);
+                }
+            };
+            fetchOrder();
+        }
+    };
 
     if (loading) {
         return (
@@ -185,8 +203,38 @@ const OrderConfirmation: React.FC = () => {
                             View All Orders <FiArrowRight />
                         </Link>
                     </div>
+
+                    {/* Return Action */}
+                    {order.status === 'Delivered' && (
+                        <div className="mt-6 flex justify-center">
+                            {order.returnInfo ? (
+                                <div className={`px-6 py-4 rounded-lg bg-gray-50 border border-gray-200 w-full text-center`}>
+                                    <h3 className="font-semibold text-gray-900 mb-1">Return Status: {order.returnInfo.status}</h3>
+                                    <p className="text-sm text-gray-500">
+                                        Submitted on {new Date(order.returnInfo.requestedAt || '').toLocaleDateString()}
+                                    </p>
+                                </div>
+                            ) : (
+                                <button
+                                    onClick={() => setReturnModalOpen(true)}
+                                    className="text-indigo-600 font-semibold hover:text-indigo-800 flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-indigo-50 transition-colors"
+                                >
+                                    <FiRotateCcw /> Request Return / Refund
+                                </button>
+                            )}
+                        </div>
+                    )}
                 </div>
             </div>
+
+            {order && (
+                <ReturnRequestModal
+                    open={returnModalOpen}
+                    onClose={() => setReturnModalOpen(false)}
+                    orderId={order._id}
+                    onSuccess={handleReturnSuccess}
+                />
+            )}
         </Layout>
     );
 };

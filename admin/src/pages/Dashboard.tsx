@@ -13,7 +13,16 @@ import {
   FiStar,
   FiActivity,
 } from 'react-icons/fi';
-import { getDashboardStats, type DashboardStats } from '../services/adminApi';
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer
+} from 'recharts';
+import { getDashboardStats, getFinancialStats, type DashboardStats } from '../services/adminApi';
 import AdminPageHeader from '../components/common/AdminPageHeader';
 import { QuickActionsWidget, InventoryValueWidget } from '../components/dashboard/DashboardWidgets';
 
@@ -81,6 +90,7 @@ function StatCard({ title, value, icon, change, color }: StatCardProps) {
 
 export default function Dashboard() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [financialStats, setFinancialStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -90,9 +100,13 @@ export default function Dashboard() {
         setLoading(true);
         setError(null);
         console.log('Fetching dashboard stats...');
-        const data = await getDashboardStats();
-        console.log('Dashboard stats received:', data);
-        setStats(data);
+        const [dashboardData, financialData] = await Promise.all([
+          getDashboardStats(),
+          getFinancialStats('monthly')
+        ]);
+        console.log('Dashboard stats received:', dashboardData);
+        setStats(dashboardData);
+        setFinancialStats(financialData);
       } catch (err) {
         const errorMessage = err instanceof Error ? err.message : 'Failed to load dashboard statistics';
         setError(errorMessage);
@@ -235,6 +249,35 @@ export default function Dashboard() {
         />
       </div>
 
+      {/* Revenue Trend */}
+      {
+        financialStats?.marginAnalysis && (
+          <div className="bg-surface rounded-xl border border-border-subtle p-6">
+            <h2 className="text-xl font-semibold text-text-primary mb-4 flex items-center gap-2">
+              <FiTrendingUp className="text-primary" />
+              Revenue Trend (Last 12 Months)
+            </h2>
+            <div className="h-[300px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={financialStats.marginAnalysis}>
+                  <defs>
+                    <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#8884d8" stopOpacity={0.8} />
+                      <stop offset="95%" stopColor="#8884d8" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="_id" />
+                  <YAxis tickFormatter={(value) => `₹${value / 1000}k`} />
+                  <Tooltip formatter={(value: number) => [`₹${value.toLocaleString()}`, 'Revenue']} />
+                  <Area type="monotone" dataKey="revenue" stroke="#8884d8" fillOpacity={1} fill="url(#colorRevenue)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        )
+      }
+
       {/* Secondary Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <StatCard
@@ -347,6 +390,6 @@ export default function Dashboard() {
         <QuickActionsWidget />
         <InventoryValueWidget stats={stats.inventory} />
       </div>
-    </div>
+    </div >
   );
 }

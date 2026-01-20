@@ -45,6 +45,7 @@ export interface Product {
     discountPercentage?: number;
     productType?: 'physical' | 'digital' | 'service';
     digitalFile?: string;
+    sizeChart?: string;
     specifications?: ProductSpecifications;
 }
 

@@ -247,7 +247,7 @@ const RegisterForm: React.FC = () => {
   if (step === 1) {
     return (
       <AuthCardLayout
-        title="Join RogueThread"
+        title="Join roguethread"
         subtitle="Let's get started"
         icon={<PersonAdd />}
       >

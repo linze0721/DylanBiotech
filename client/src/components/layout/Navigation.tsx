@@ -415,7 +415,7 @@ const Navigation: React.FC = () => {
                     to="/"
                     className="text-2xl font-bold text-slate-900 hover:text-indigo-600 transition-colors duration-300 relative group"
                   >
-                    <img src="/logo.png" alt="RogueThread" className="h-12 w-auto object-contain" />
+                    <img src="/logo.png" alt="roguethread" className="h-12 w-auto object-contain" />
                   </Link>
 
                   {/* Delivering to section */}

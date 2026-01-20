@@ -60,10 +60,10 @@ export const Layout: React.FC<LayoutProps> = ({
             color: 'text.primary',
             fontSize: '1.5rem',
             fontWeight: 'bold',
-            // borderBottom removed to hide the visible strip
+            borderBottom: '1px solid rgba(0,0,0,0.05)',
           }}
         >
-          {surfaceContent || <img src="/logo.png" alt="RogueThread" style={{ height: '50px', width: 'auto' }} />}
+          {surfaceContent || <img src="/logo.png" alt="roguethread" style={{ height: '50px', width: 'auto' }} />}
         </Box>
       )}
 

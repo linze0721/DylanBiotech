@@ -88,4 +88,7 @@ router.put(
   productCtrl.updateVariant
 );
 
+// Cart validation
+router.post('/validate-cart', productCtrl.validateCart);
+
 export default router;

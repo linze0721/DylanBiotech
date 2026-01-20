@@ -112,4 +112,41 @@ export class AnalyticsService {
             taxAnalysis: orderStats
         };
     }
+    async getInventoryAnalytics() {
+        // 1. Category Distribution
+        const categoryDistribution = await Product.aggregate([
+            {
+                $lookup: {
+                    from: 'categories',
+                    localField: 'mainCategory',
+                    foreignField: '_id',
+                    as: 'category'
+                }
+            },
+            { $unwind: '$category' },
+            {
+                $group: {
+                    _id: '$category.name',
+                    count: { $sum: 1 },
+                    value: { $sum: { $multiply: ['$price', '$stock'] } }
+                }
+            },
+            { $sort: { count: -1 } }
+        ]);
+
+        // 2. Stock Status (Active vs Low Stock vs Out of Stock)
+        const totalProducts = await Product.countDocuments();
+        const lowStock = await Product.countDocuments({ stock: { $gt: 0, $lt: 10 } });
+        const outOfStock = await Product.countDocuments({ stock: 0 });
+        const inStock = await Product.countDocuments({ stock: { $gte: 10 } });
+
+        return {
+            categoryDistribution,
+            stockStatus: [
+                { name: 'In Stock', value: inStock, fill: '#10B981' }, // green
+                { name: 'Low Stock', value: lowStock, fill: '#F59E0B' }, // amber
+                { name: 'Out of Stock', value: outOfStock, fill: '#EF4444' } // red
+            ]
+        };
+    }
 }

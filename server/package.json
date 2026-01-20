@@ -9,6 +9,7 @@
     "dev": "nodemon --exec ts-node --files src/index.ts",
     "seed:categories": "ts-node --files src/utils/seedCategories.ts",
     "seed:products": "ts-node --files src/scripts/seedProducts.ts",
+    "seed:products:final": "ts-node --files src/scripts/seedProductsFinal.ts",
     "create:admin": "ts-node --files src/utils/createAdmin.ts"
   },
   "keywords": [],

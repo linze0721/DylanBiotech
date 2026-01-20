@@ -13,6 +13,10 @@ import Cart from '../pages/Cart';
 import Wishlist from '../pages/Wishlist';
 import Checkout from '../pages/Checkout';
 import OrderConfirmation from '../pages/OrderConfirmation';
+import PrivacyPolicy from '../pages/legal/PrivacyPolicy';
+import TermsAndConditions from '../pages/legal/TermsAndConditions';
+import ReturnPolicy from '../pages/legal/ReturnPolicy';
+import ShippingPolicy from '../pages/legal/ShippingPolicy';
 
 // Protected Route component
 interface ProtectedRouteProps {
@@ -46,6 +50,7 @@ const AppRoutes: React.FC = () => {
         {/* Product Routes */}
         <Route path="/products" element={<Products />} />
         <Route path="/products/:id" element={<ProductDetail />} />
+        <Route path="/search" element={<Products />} />
 
         {/* Cart & Wishlist Routes */}
         <Route path="/cart" element={<Cart />} />
@@ -79,6 +84,10 @@ const AppRoutes: React.FC = () => {
         />
 
         {/* Add more routes here as needed */}
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/terms-conditions" element={<TermsAndConditions />} />
+        <Route path="/return-policy" element={<ReturnPolicy />} />
+        <Route path="/shipping-policy" element={<ShippingPolicy />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>

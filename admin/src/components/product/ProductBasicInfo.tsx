@@ -45,18 +45,28 @@ export const ProductBasicInfo: React.FC<ProductBasicInfoProps> = ({
                 required
             />
             {!quickMode && (
-                <TextField
-                    label="Description"
-                    name="description"
-                    value={formData.description}
-                    onChange={handleChange}
-                    error={!!errors.description}
-                    helperText={errors.description}
-                    fullWidth
-                    multiline
-                    rows={4}
-                    required
-                />
+                <>
+                    <TextField
+                        label="Description"
+                        name="description"
+                        value={formData.description}
+                        onChange={handleChange}
+                        error={!!errors.description}
+                        helperText={errors.description}
+                        fullWidth
+                        multiline
+                        rows={4}
+                        required
+                    />
+                    <TextField
+                        label="Size Chart URL (Optional)"
+                        name="sizeChart"
+                        value={(formData as any).sizeChart || ''}
+                        onChange={handleChange}
+                        fullWidth
+                        helperText="Provide a direct link to the size chart image"
+                    />
+                </>
             )}
         </Box>
     );

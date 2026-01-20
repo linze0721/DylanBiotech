@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useProduct, useProductVariants } from '../hooks/useProduct';
 import type { ProductVariant } from '../types/product';
@@ -8,11 +8,17 @@ import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { VariantSelector } from '../components/products/VariantSelector';
+import { ReviewList } from '../components/products/ReviewList';
+import { ReviewForm } from '../components/products/ReviewForm';
+import SizeGuideModal from '../components/products/SizeGuideModal';
+import { useAuth } from '../context/AuthContext';
+import { apiFetch } from '../utils/apiFetch';
 
 const ProductDetail: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const { addToCart } = useCart();
     const { toggleWishlist, isInWishlist } = useWishlist();
+    const { user } = useAuth();
 
     // Fetch product and variants using React Query
     const { data: product, isLoading: productLoading, error: productError } = useProduct(id);
@@ -21,6 +27,32 @@ const ProductDetail: React.FC = () => {
     const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
     const [activeImage, setActiveImage] = useState<string>('');
     const [quantity, setQuantity] = useState(1);
+
+    // Reviews State
+    const [reviews, setReviews] = useState([]);
+    const [reviewsLoading, setReviewsLoading] = useState(false);
+    const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+
+    const fetchReviews = useCallback(async () => {
+        if (!id) return;
+        setReviewsLoading(true);
+        try {
+            const res = await apiFetch(`/reviews/product/${id}`);
+            if (res.ok) {
+                const data = await res.json();
+                setReviews(data);
+            }
+        } catch (error) {
+            console.error("Failed to fetch reviews", error);
+        } finally {
+            setReviewsLoading(false);
+        }
+    }, [id]);
+
+    useEffect(() => {
+        fetchReviews();
+    }, [fetchReviews]);
+
 
     // Set active image when product loads
     useEffect(() => {
@@ -231,14 +263,24 @@ const ProductDetail: React.FC = () => {
                                         <p>{product.description}</p>
                                     </div>
 
-                                    {/* Variants - Amazon Style */}
                                     {variants.length > 0 && (
-                                        <VariantSelector
-                                            variants={variants}
-                                            selectedVariant={selectedVariant}
-                                            onVariantChange={handleVariantChange}
-                                            productImage={product.image}
-                                        />
+                                        <div className="mb-6">
+                                            <div className="flex justify-between items-end mb-2">
+                                                <h3 className="text-sm font-medium text-gray-900">Select Variant</h3>
+                                                <button
+                                                    onClick={() => setSizeGuideOpen(true)}
+                                                    className="text-sm text-indigo-600 hover:text-indigo-800 underline"
+                                                >
+                                                    Size Guide
+                                                </button>
+                                            </div>
+                                            <VariantSelector
+                                                variants={variants}
+                                                selectedVariant={selectedVariant}
+                                                onVariantChange={handleVariantChange}
+                                                productImage={product.image}
+                                            />
+                                        </div>
                                     )}
 
                                     {/* Add to Cart */}
@@ -423,10 +465,55 @@ const ProductDetail: React.FC = () => {
                                 </div>
                             </div>
                         )}
+
+                        {/* REVIEWS SECTION */}
+                        <div className="bg-white rounded-2xl shadow-sm overflow-hidden" id="reviews">
+                            <div className="px-8 py-6 bg-gradient-to-r from-indigo-50 to-purple-50 border-b border-gray-200">
+                                <h2 className="text-2xl font-bold text-gray-900">Customer Reviews</h2>
+                            </div>
+                            <div className="p-8">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div>
+                                        <h3 className="text-lg font-semibold mb-4">Reviews ({reviews.length})</h3>
+                                        {reviewsLoading ? (
+                                            <div className="animate-pulse flex space-x-4">
+                                                <div className="flex-1 space-y-4 py-1">
+                                                    <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                                                    <div className="space-y-2">
+                                                        <div className="h-4 bg-gray-200 rounded"></div>
+                                                        <div className="h-4 bg-gray-200 rounded w-5/6"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <ReviewList reviews={reviews} />
+                                        )}
+                                    </div>
+                                    <div>
+                                        {user ? (
+                                            <ReviewForm productId={id} onReviewSubmitted={fetchReviews} />
+                                        ) : (
+                                            <div className="bg-gray-50 p-6 rounded-lg text-center">
+                                                <p className="mb-4 text-gray-600">Please log in to write a review.</p>
+                                                <Link to="/login" className="text-indigo-600 font-semibold hover:underline">
+                                                    Log In
+                                                </Link>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
             </div>
-        </Layout>
+            <SizeGuideModal
+                open={sizeGuideOpen}
+                onClose={() => setSizeGuideOpen(false)}
+                image={product.sizeChart}
+            />
+        </Layout >
     );
 };
 

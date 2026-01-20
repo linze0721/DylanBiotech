@@ -14,6 +14,8 @@ import {
   FiPlusSquare,
   FiAlertTriangle,
   FiUpload,
+  FiStar,
+  FiCornerUpLeft,
 } from 'react-icons/fi';
 import { type NavItem, type NavGroup } from '../../components/sidebar/AdminSidebar';
 
@@ -57,12 +59,14 @@ export const sidebarGroups: NavGroup[] = [
         ],
       },
       { name: 'Coupons', href: '/admin/coupons', icon: <FiPercent /> },
+      { name: 'Reviews', href: '/admin/reviews', icon: <FiStar /> },
     ]
   },
   {
     title: 'Business',
     items: [
       { name: 'Orders', href: '/admin/orders', icon: <FiClipboard /> },
+      { name: 'Returns', href: '/admin/returns', icon: <FiCornerUpLeft /> },
       { name: 'Users', href: '/admin/users', icon: <FiUsers /> },
     ]
   },

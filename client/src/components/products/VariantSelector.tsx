@@ -25,7 +25,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
         const grouped: GroupedVariants = {};
 
         variants.forEach(variant => {
-            Object.entries(variant.attributes || {}).forEach(([key, value]) => {
+            Object.entries(variant.specifications || {}).forEach(([key, value]) => {
                 if (!grouped[key]) grouped[key] = {};
                 if (!grouped[key][value as string]) grouped[key][value as string] = [];
                 grouped[key][value as string].push(variant);
@@ -36,7 +36,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
     }, [variants]);
 
     // Extract selected color and size
-    const selectedAttributes = selectedVariant?.attributes || {};
+    const selectedAttributes = selectedVariant?.specifications || {};
     const selectedColor = selectedAttributes.Color || selectedAttributes.color;
     const selectedSize = selectedAttributes.Size || selectedAttributes.size;
 
@@ -44,7 +44,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
     const colorFilteredVariants = useMemo(() => {
         if (!selectedColor) return variants;
         return variants.filter(v =>
-            (v.attributes?.Color || v.attributes?.color) === selectedColor
+            (v.specifications?.Color || v.specifications?.color) === selectedColor
         );
     }, [variants, selectedColor]);
 
@@ -52,7 +52,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
     const colorOptions = useMemo(() => {
         const colors: { [key: string]: ProductVariant } = {};
         variants.forEach(variant => {
-            const color = variant.attributes?.Color || variant.attributes?.color;
+            const color = variant.specifications?.Color || variant.specifications?.color;
             if (color && !colors[color]) {
                 colors[color] = variant;
             }
@@ -67,7 +67,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
     const sizeOptions = useMemo(() => {
         const sizes = new Set<string>();
         colorFilteredVariants.forEach(variant => {
-            const size = variant.attributes?.Size || variant.attributes?.size;
+            const size = variant.specifications?.Size || variant.specifications?.size;
             if (size) sizes.add(size as string);
         });
         return Array.from(sizes);
@@ -80,7 +80,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
     const handleSizeSelect = (size: string) => {
         // Find variant with selected color and new size
         const variant = colorFilteredVariants.find(v =>
-            (v.attributes?.Size || v.attributes?.size) === size
+            (v.specifications?.Size || v.specifications?.size) === size
         );
         if (variant) {
             onVariantChange(variant);
@@ -105,7 +105,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                                 }`}
                         >
                             <span className="text-sm font-medium text-gray-900 mb-1">
-                                {Object.values(variant.attributes || {}).join(', ')}
+                                {Object.values(variant.specifications || {}).join(', ')}
                             </span>
                             <span className="text-sm font-bold text-gray-700">
                                 ₹{variant.price.toFixed(2)}

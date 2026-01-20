@@ -179,7 +179,7 @@ export default function Login() {
 
         <Box sx={{ mt: 3, textAlign: 'center' }}>
           <Typography variant="body2" sx={{ color: 'white', opacity: 0.9 }}>
-            © 2024 RogueThread Admin Portal. All rights reserved.
+            © 2024 roguethread Admin Portal. All rights reserved.
           </Typography>
         </Box>
       </Container>

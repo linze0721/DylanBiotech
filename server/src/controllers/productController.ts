@@ -274,3 +274,15 @@ export const getVariants = asyncHandler(async (req: Request, res: Response) => {
   const variants = await productService.getVariantsByProduct(req.params.productId);
   res.json({ success: true, variants });
 });
+
+// 🌐 Validate Cart Items (Public)
+export const validateCart = asyncHandler(async (req: Request, res: Response) => {
+  const { items } = req.body;
+  if (!items || !Array.isArray(items)) {
+    res.status(400);
+    throw new Error('Items array is required');
+  }
+
+  const validatedItems = await productService.validateCartItems(items);
+  res.json({ success: true, validatedItems });
+});

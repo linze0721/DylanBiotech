@@ -27,6 +27,8 @@ import Orders from './pages/orders/Orders';
 import OrderDetails from './pages/orders/OrderDetails';
 import Coupons from './pages/coupons/Coupons';
 import AddCoupon from './pages/coupons/AddCoupon';
+import Returns from './pages/Returns';
+import Reviews from './pages/Reviews';
 
 function AppContent() {
   const { mode } = useThemeContext();
@@ -69,6 +71,8 @@ function AppContent() {
                   <Route path="users" element={<Users />} />
                   <Route path="admins" element={<AdminManagement />} />
                   <Route path="analytics" element={<Analytics />} />
+                  <Route path="returns" element={<Returns />} />
+                  <Route path="reviews" element={<Reviews />} />
                   <Route path="settings" element={<Settings />} />
                   <Route path="profile" element={<Profile />} />
                 </Routes>

@@ -10,9 +10,13 @@ interface ProductFiltersProps {
     selectedTagCategories: string[];
     selectedMainCategory: string;
     selectedSubCategory: string;
+    selectedSize: string;
+    selectedColor: string;
     onTagCategoryChange: (tagCategories: string[]) => void;
     onMainCategoryChange: (categoryId: string) => void;
     onSubCategoryChange: (categoryId: string) => void;
+    onSizeChange: (size: string) => void;
+    onColorChange: (color: string) => void;
     onClearFilters: () => void;
 }
 
@@ -20,9 +24,13 @@ const ProductFilters: React.FC<ProductFiltersProps> = ({
     selectedTagCategories,
     selectedMainCategory,
     selectedSubCategory,
+    selectedSize,
+    selectedColor,
     onTagCategoryChange,
     onMainCategoryChange,
     onSubCategoryChange,
+    onSizeChange,
+    onColorChange,
     onClearFilters,
 }) => {
     const [tagCategories, setTagCategories] = useState<TagCategory[]>([]);
@@ -30,6 +38,8 @@ const ProductFilters: React.FC<ProductFiltersProps> = ({
     const [expandedSections, setExpandedSections] = useState({
         tagCategories: true,
         categories: true,
+        colors: true,
+        sizes: true,
     });
     const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
 
@@ -83,8 +93,8 @@ const ProductFilters: React.FC<ProductFiltersProps> = ({
             return false;
         });
 
-    const hasActiveFilters = selectedTagCategories.length > 0 || selectedMainCategory || selectedSubCategory;
-    const activeFilterCount = selectedTagCategories.length + (selectedMainCategory ? 1 : 0) + (selectedSubCategory ? 1 : 0);
+    const hasActiveFilters = selectedTagCategories.length > 0 || selectedMainCategory || selectedSubCategory || selectedSize || selectedColor;
+    const activeFilterCount = selectedTagCategories.length + (selectedMainCategory ? 1 : 0) + (selectedSubCategory ? 1 : 0) + (selectedSize ? 1 : 0) + (selectedColor ? 1 : 0);
 
     return (
         <div className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-gray-100/50 overflow-hidden">
@@ -144,6 +154,25 @@ const ProductFilters: React.FC<ProductFiltersProps> = ({
                                 <FiX className="text-pink-400 group-hover:text-pink-600 transition-colors" />
                             </span>
                         )}
+                        {selectedColor && (
+                            <span
+                                className="group inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-rose-50 to-orange-50 text-rose-700 rounded-full text-xs font-semibold border border-rose-100 hover:border-rose-200 transition-all cursor-pointer"
+                                onClick={() => onColorChange('')}
+                            >
+                                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: selectedColor.toLowerCase() }} />
+                                {selectedColor}
+                                <FiX className="text-rose-400 group-hover:text-rose-600 transition-colors" />
+                            </span>
+                        )}
+                        {selectedSize && (
+                            <span
+                                className="group inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-blue-50 to-cyan-50 text-blue-700 rounded-full text-xs font-semibold border border-blue-100 hover:border-blue-200 transition-all cursor-pointer"
+                                onClick={() => onSizeChange('')}
+                            >
+                                Size: {selectedSize}
+                                <FiX className="text-blue-400 group-hover:text-blue-600 transition-colors" />
+                            </span>
+                        )}
                     </div>
                 )}
 
@@ -176,8 +205,8 @@ const ProductFilters: React.FC<ProductFiltersProps> = ({
                                         key={tag._id}
                                         onClick={() => handleTagCategoryToggle(tag.name)}
                                         className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${isSelected
-                                                ? 'bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-md shadow-rose-200'
-                                                : 'bg-white border-2 border-gray-200 text-gray-700 hover:border-rose-300 hover:bg-rose-50'
+                                            ? 'bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-md shadow-rose-200'
+                                            : 'bg-white border-2 border-gray-200 text-gray-700 hover:border-rose-300 hover:bg-rose-50'
                                             }`}
                                     >
                                         {/* Check icon or color dot */}
@@ -193,6 +222,79 @@ const ProductFilters: React.FC<ProductFiltersProps> = ({
                                     </button>
                                 );
                             })}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Divider */}
+                <div className="h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent" />
+
+                {/* Divider */}
+                <div className="h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent" />
+
+                {/* Color Section */}
+                <div>
+                    <button
+                        onClick={() => toggleSection('colors' as any)}
+                        className="flex items-center justify-between w-full group"
+                    >
+                        <div className="flex items-center gap-2">
+                            <div className="p-1.5 bg-rose-100 rounded-lg">
+                                <div className="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-rose-500 to-orange-400" />
+                            </div>
+                            <h4 className="font-semibold text-gray-800">Colors</h4>
+                        </div>
+                        <FiChevronDown className={`text-gray-400 group-hover:text-gray-600 transition-all duration-300 ${(expandedSections as any).colors ? 'rotate-180' : ''}`} />
+                    </button>
+                    <div className={`overflow-hidden transition-all duration-300 ease-out ${(expandedSections as any).colors ? 'max-h-64 opacity-100 mt-3' : 'max-h-0 opacity-0'}`}>
+                        <div className="flex flex-wrap gap-2">
+                            {['Red', 'Blue', 'Green', 'Black', 'White', 'Yellow', 'Pink', 'Purple', 'Orange', 'Grey'].map(color => (
+                                <button
+                                    key={color}
+                                    onClick={() => onColorChange(selectedColor === color ? '' : color)}
+                                    className={`w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center transition-all ${selectedColor === color ? 'ring-2 ring-indigo-500 scale-110' : 'hover:scale-105'
+                                        }`}
+                                    style={{ backgroundColor: color.toLowerCase() }}
+                                    title={color}
+                                >
+                                    {selectedColor === color && <FiCheck className={color.toLowerCase() === 'white' ? 'text-black' : 'text-white'} />}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Divider */}
+                <div className="h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent" />
+
+                {/* Size Section */}
+                <div>
+                    <button
+                        onClick={() => toggleSection('sizes' as any)}
+                        className="flex items-center justify-between w-full group"
+                    >
+                        <div className="flex items-center gap-2">
+                            <div className="p-1.5 bg-blue-100 rounded-lg">
+                                <span className="text-xs font-bold text-blue-600">S/M</span>
+                            </div>
+                            <h4 className="font-semibold text-gray-800">Sizes</h4>
+                        </div>
+                        <FiChevronDown className={`text-gray-400 group-hover:text-gray-600 transition-all duration-300 ${(expandedSections as any).sizes ? 'rotate-180' : ''}`} />
+                    </button>
+                    <div className={`overflow-hidden transition-all duration-300 ease-out ${(expandedSections as any).sizes ? 'max-h-64 opacity-100 mt-3' : 'max-h-0 opacity-0'}`}>
+                        <div className="flex flex-wrap gap-2">
+                            {['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'].map(size => (
+                                <button
+                                    key={size}
+                                    onClick={() => onSizeChange(selectedSize === size ? '' : size)}
+                                    className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-all ${selectedSize === size
+                                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-md'
+                                        : 'bg-white text-gray-700 border-gray-200 hover:border-indigo-300 hover:text-indigo-600'
+                                        }`}
+                                >
+                                    {size}
+                                </button>
+                            ))}
                         </div>
                     </div>
                 </div>

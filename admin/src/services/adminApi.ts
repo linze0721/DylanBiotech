@@ -222,3 +222,14 @@ export const updateOrderTracking = async (orderId: string, trackingData: { carri
   return response;
 };
 
+/**
+ * Get inventory analytics
+ */
+export async function getInventoryStats(): Promise<any> {
+  const response = await apiFetch<ApiResponse<any>>('/analytics/inventory');
+  if (!response.success || !response.stats) {
+    throw new Error(response.message || 'Failed to fetch inventory stats');
+  }
+  return response.stats;
+}
+

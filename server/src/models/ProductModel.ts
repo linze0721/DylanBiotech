@@ -24,12 +24,15 @@ export interface IProduct extends Document {
     costPrice?: number;
     stock: number;
     image?: string;
+    specifications?: Record<string, string>;
   }[];
   isActive: boolean;
   featured: boolean;
-  productType?: 'physical' | 'digital';
+  productType?: 'physical' | 'digital' | 'service';
+  digitalFile?: string;
   rating?: number; // optional
   reviews?: number; // optional
+  sizeChart?: string;
   seo?: {
     metaTitle?: string;
     metaDescription?: string;
@@ -90,17 +93,24 @@ const productSchema = new Schema<IProduct>({
     price: { type: Number, required: true },
     costPrice: { type: Number },
     stock: { type: Number, required: true },
-    image: { type: String }
+    image: { type: String },
+    specifications: {
+      type: Map,
+      of: String,
+      default: {}
+    }
   }],
   isActive: { type: Boolean, default: true },
   featured: { type: Boolean, default: false },
   productType: {
     type: String,
-    enum: ['physical', 'digital'],
+    enum: ['physical', 'digital', 'service'],
     default: 'physical'
   },
+  digitalFile: { type: String, required: false }, // path or url to digital file
   rating: { type: Number, min: 0, max: 5, default: 0 },
   reviews: { type: Number, default: 0 },
+  sizeChart: { type: String, required: false }, // URL to size chart image
   seo: {
     metaTitle: { type: String, trim: true },
     metaDescription: { type: String, trim: true },

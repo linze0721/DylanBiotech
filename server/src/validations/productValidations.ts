@@ -118,6 +118,8 @@ export const createProductSchema = {
         .optional(),
       isActive: z.coerce.boolean().optional().default(true),
       featured: z.coerce.boolean().optional().default(false),
+      productType: z.enum(['physical', 'digital', 'service']).optional().default('physical'),
+      digitalFile: z.string().optional(),
       rating: ratingSchema.optional().default(0),
       reviews: z.coerce
         .number()
@@ -212,6 +214,8 @@ export const updateProductSchema = {
         .optional(),
       isActive: z.coerce.boolean().optional(),
       featured: z.coerce.boolean().optional(),
+      productType: z.enum(['physical', 'digital', 'service']).optional(),
+      digitalFile: z.string().optional(),
       rating: ratingSchema,
       reviews: z.coerce
         .number()
