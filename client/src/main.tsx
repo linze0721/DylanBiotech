@@ -1,4 +1,3 @@
-// src/main.tsx (or index.tsx)
 import './lib/firebaseClient';
 import './index.css'; // ✅ Import global styles
 import React from 'react';
@@ -9,9 +8,6 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools'; // Optional
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import theme from './theme';
 import App from './App';
-import { AuthProvider } from './context/AuthContext';
-import { CartProvider } from './context/CartContext';
-import { WishlistProvider } from './context/WishlistContext';
 import { HelmetProvider } from 'react-helmet-async';
 
 // ✅ Create a client
@@ -19,7 +15,9 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: 1, // Optional: retry failed queries once
-      refetchOnWindowFocus: false, // Optional: disable refetch on window focus
+      refetchOnWindowFocus: false, // Disabling refetch on window focus reduces API calls
+      staleTime: 1000 * 60 * 5, // Data is considered fresh for 5 minutes
+      gcTime: 1000 * 60 * 30, // Keep inactive cache for 30 minutes
     },
     mutations: {
       retry: 0, // Don't retry mutations (like login) by default
@@ -34,15 +32,9 @@ root.render(
       <ThemeProvider theme={theme}>
         <CssBaseline />
         <HelmetProvider>
-          <AuthProvider>
-            <CartProvider>
-              <WishlistProvider>
-                <Router>
-                  <App />
-                </Router>
-              </WishlistProvider>
-            </CartProvider>
-          </AuthProvider>
+          <Router>
+            <App />
+          </Router>
         </HelmetProvider>
       </ThemeProvider>
       <ReactQueryDevtools initialIsOpen={false} /> {/* ✅ Devtools (optional, but super helpful) */}

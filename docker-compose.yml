@@ -1,26 +1,70 @@
-# docker-compose.yml
 version: '3.8'
 
 services:
-  # 🔹 Backend API (uses MongoDB Atlas)
-  backend:
-    build: ./server
-    container_name: dylan_backend
+  db:
+    image: mongo:6.0
+    container_name: dylan-mongodb
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASS:-password}
     ports:
-      - "5001:5001"
-    env_file:
-      - ./server/.env          # Load secrets from file
+      - "27017:27017" # Bind to localhost only in production firewall
     volumes:
-      # Live reload for development
-      - ./server:/app
-      - /app/node_modules
-    command: npm run dev
+      - mongo_data:/data/db
+    networks:
+      - dylan-network
 
-  # 🔹 Admin Frontend
-  admin:
-    build: ./admin
-    container_name: dylan_admin
+  redis:
+    image: redis:7.0-alpine
+    container_name: dylan-redis
+    restart: always
     ports:
-      - "3000:80"
+      - "6379:6379" # Bind to localhost only in production firewall
+    volumes:
+      - redis_data:/data
+    networks:
+      - dylan-network
+
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    container_name: dylan-backend
+    restart: always
+    env_file:
+      - ./server/.env.production
+    environment:
+      - NODE_ENV=production
+      - REDIS_URL=redis://redis:6379
+      - MONGO_URI=mongodb://${MONGO_ROOT_USER:-root}:${MONGO_ROOT_PASS:-password}@db:27017/dylanbiotech?authSource=admin
+    ports:
+      - "5000:5000"
     depends_on:
-      - backend
+      - db
+      - redis
+    networks:
+      - dylan-network
+
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile.prod
+    container_name: dylan-frontend
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - server
+    networks:
+      - dylan-network
+
+volumes:
+  mongo_data:
+  redis_data:
+
+
+networks:
+  dylan-network:
+    driver: bridge

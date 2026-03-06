@@ -9,13 +9,15 @@ import {
   FiPercent,
   FiClipboard,
   FiBarChart2,
-  FiShield,
   FiList,
   FiPlusSquare,
   FiAlertTriangle,
   FiUpload,
   FiStar,
   FiCornerUpLeft,
+  FiLayout,
+  FiKey,
+  FiActivity
 } from 'react-icons/fi';
 import { type NavItem, type NavGroup } from '../../components/sidebar/AdminSidebar';
 
@@ -73,8 +75,10 @@ export const sidebarGroups: NavGroup[] = [
   {
     title: 'System',
     items: [
-      { name: 'Admin Management', href: '/admin/admins', icon: <FiShield />, requireSuperAdmin: true },
+      { name: 'Roles & Permissions', href: '/admin/roles', icon: <FiKey />, requireSuperAdmin: true },
+      { name: 'Audit Logs', href: '/admin/audit-logs', icon: <FiActivity />, requireSuperAdmin: true },
       { name: 'Analytics', href: '/admin/analytics', icon: <FiBarChart2 /> },
+      { name: 'Homepage Layout', href: '/admin/content/homepage', icon: <FiLayout /> },
       { name: 'Settings', href: '/admin/settings', icon: <FiSettings /> },
     ]
   }

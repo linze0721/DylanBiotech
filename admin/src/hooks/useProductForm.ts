@@ -13,6 +13,7 @@ import {
     createProductWithFiles,
     createVariantWithFiles,
     updateVariantWithFiles,
+    deleteVariant,
     getProduct,
     updateProduct,
     getProductVariants,
@@ -61,6 +62,7 @@ export function useProductForm() {
     const [hasVariants, setHasVariants] = useState(false);
     const [productType, setProductType] = useState<'simple' | 'variant'>('simple');
     const [variants, setVariants] = useState<ProductVariant[]>([]);
+    const [deletedVariantIds, setDeletedVariantIds] = useState<string[]>([]);
     const [hasDraft, setHasDraft] = useState(false);
     const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -197,10 +199,10 @@ export function useProductForm() {
                     setFormData({
                         name: product.name, brand: product.brand, description: product.description,
                         price: product.price, costPrice: product.costPrice || 0, originalPrice: product.originalPrice || 0,
-                        mainCategory: typeof product.mainCategory === 'object' ? product.mainCategory._id : product.mainCategory,
+                        mainCategory: typeof product.mainCategory === 'object' && product.mainCategory !== null ? product.mainCategory._id : product.mainCategory || '',
                         subCategory: typeof product.subCategory === 'object' && product.subCategory !== null ? product.subCategory._id : product.subCategory || '',
                         childCategory: typeof product.childCategory === 'object' && product.childCategory !== null ? product.childCategory._id : product.childCategory || '',
-                        tagCategories: Array.isArray(product.tagCategories) ? product.tagCategories.map((t: any) => typeof t === 'object' ? t._id : t) : [],
+                        tagCategories: Array.isArray(product.tagCategories) ? product.tagCategories.map((t: any) => typeof t === 'object' && t !== null ? t._id : t) : [],
                         stock: product.stock, discountPercentage: product.discountPercentage,
                         image: product.image || '', images: product.images || [],
                         isActive: product.isActive, featured: product.featured,
@@ -330,7 +332,15 @@ export function useProductForm() {
 
     const generateSKU = useCallback((variantIndex: number): string => { const variant = variants[variantIndex]; if (!variant) return ''; const baseName = formData.name.toUpperCase().replace(/[^A-Z0-9]/g, '').substring(0, 8); const attrValues = Object.values(variant.specifications || {}).map(val => val.toUpperCase().replace(/[^A-Z0-9]/g, '').substring(0, 3)).join('-'); return `${baseName}-${attrValues || 'VAR'}-${variantIndex + 1}`.substring(0, 50); }, [variants, formData.name]);
     const handleAddVariant = useCallback(() => { const newVariant: ProductVariant = { name: '', sku: '', price: formData.price || 0, originalPrice: formData.originalPrice || 0, costPrice: formData.costPrice || 0, discountPercentage: formData.discountPercentage || 0, stock: 0, specifications: { Color: '', Size: '' }, image: '', images: [], tag: 'None' as const, isActive: true }; setVariants(prev => [...prev, newVariant]); }, [formData.price, formData.originalPrice, formData.costPrice, formData.discountPercentage]);
-    const handleRemoveVariant = useCallback((index: number) => { setVariants(prev => prev.filter((_, i) => i !== index)); }, []);
+    const handleRemoveVariant = useCallback((index: number) => {
+        setVariants(prev => {
+            const variantToRemove = prev[index];
+            if (variantToRemove && variantToRemove._id) {
+                setDeletedVariantIds(current => [...current, variantToRemove._id!]);
+            }
+            return prev.filter((_, i) => i !== index);
+        });
+    }, []);
     const handleVariantChange = useCallback((index: number, field: string | Record<string, any>, value?: any) => { setVariants(prev => { const updated = [...prev]; if (typeof field === 'string') { updated[index] = { ...updated[index], [field]: value }; } else { updated[index] = { ...updated[index], ...field }; } return updated; }); }, []);
     const handleVariantSpecificationChange = useCallback((index: number, key: string, value: string) => { setVariants(prev => { const updated = [...prev]; updated[index] = { ...updated[index], specifications: { ...updated[index].specifications, [key]: value } }; const specString = Object.entries(updated[index].specifications || {}).filter(([, v]) => v.trim()).map(([k, v]) => `${k}: ${v}`).join(', '); if (specString) { updated[index].name = `${formData.name} - ${specString}`; } return updated; }); }, [formData.name]);
     const handleVariantSpecificationKeyChange = useCallback((index: number, oldKey: string, newKey: string) => { if (!newKey.trim() || oldKey === newKey) return; setVariants(prev => { const updated = [...prev]; const specs = { ...updated[index].specifications }; const value = specs[oldKey]; delete specs[oldKey]; specs[newKey] = value; updated[index] = { ...updated[index], specifications: specs }; return updated; }); }, []);
@@ -356,7 +366,7 @@ export function useProductForm() {
         }
         if (productType === 'simple') {
             if (formData.price < 0) newErrors.price = 'Price must be positive';
-            else if (formData.price > 1000000) newErrors.price = 'Price cannot exceed $1,000,000';
+            else if (formData.price > 1000000) newErrors.price = 'Price cannot exceed ₹1,000,000';
             const stockValue = formData.stock ?? 0;
             if (stockValue < 0) newErrors.stock = 'Stock cannot be negative';
             else if (stockValue > 1000000) newErrors.stock = 'Stock cannot exceed 1,000,000';
@@ -393,7 +403,7 @@ export function useProductForm() {
         if (data.childCategory) fd.append('childCategory', typeof data.childCategory === 'string' ? data.childCategory : (data.childCategory as any)._id);
         fd.append('stock', (data.stock || 0).toString()); fd.append('isActive', (data.isActive ?? true).toString()); fd.append('featured', (data.featured ?? false).toString());
         fd.append('price', data.price.toString()); fd.append('originalPrice', (data.originalPrice || 0).toString()); fd.append('costPrice', (data.costPrice || 0).toString()); fd.append('discountPercentage', (data.discountPercentage || 0).toString());
-        if (data.tagCategories && data.tagCategories.length > 0) fd.append('tagCategories', JSON.stringify(data.tagCategories.map((t: any) => typeof t === 'object' ? t._id : t)));
+        if (data.tagCategories && data.tagCategories.length > 0) fd.append('tagCategories', JSON.stringify(data.tagCategories.map((t: any) => typeof t === 'object' && t !== null ? t._id : t)));
         if (data.seo) fd.append('seo', JSON.stringify(data.seo));
         if (mainFile) fd.append('image', mainFile); else if (data.image?.trim()) fd.append('image', data.image.trim());
         additionalFiles.forEach(file => { if (file) fd.append('images', file); });
@@ -435,10 +445,21 @@ export function useProductForm() {
                     if (variant._id) await updateVariantWithFiles(variant._id, variantFormData); else await createVariantWithFiles(variantFormData);
                 }
             }
+
+            if (isEditMode && deletedVariantIds.length > 0) {
+                for (const variantId of deletedVariantIds) {
+                    try {
+                        await deleteVariant(variantId);
+                    } catch (err) {
+                        console.error('Failed to delete variant:', variantId, err);
+                    }
+                }
+            }
+
             setSuccess(true); setTimeout(() => navigate('/admin/products'), 2000);
         } catch (err) { setError(err instanceof Error ? err.message : 'Failed to create product'); }
         finally { setLoading(false); }
-    }, [validateForm, validateVariants, hasVariants, mainImageFile, additionalImageFiles, isEditMode, id, formData, buildProductFormData, variants, variantImageFiles, variantAdditionalImageFiles, navigate]);
+    }, [validateForm, validateVariants, hasVariants, mainImageFile, additionalImageFiles, isEditMode, id, formData, buildProductFormData, variants, variantImageFiles, variantAdditionalImageFiles, navigate, deletedVariantIds]);
 
     const handleSaveAndAddAnother = useCallback(async () => {
         setError(null); setSuccess(false);
@@ -447,7 +468,7 @@ export function useProductForm() {
         try {
             await createProductWithFiles(buildProductFormData(formData, mainImageFile, additionalImageFiles));
             setFormData({ name: '', brand: formData.brand, description: '', price: 0, costPrice: 0, mainCategory: formData.mainCategory, subCategory: formData.subCategory, childCategory: formData.childCategory, tagCategories: [], stock: 0, originalPrice: undefined, discountPercentage: undefined, image: '', images: [], isActive: true, featured: false, seo: { metaTitle: '', metaDescription: '', metaKeywords: [] }, specifications: { additionalInfo: {}, keyFeatures: [] } });
-            setMainImageFile(null); setAdditionalImageFiles([]); setVariants([]); setHasVariants(false); setProductType('simple');
+            setMainImageFile(null); setAdditionalImageFiles([]); setVariants([]); setHasVariants(false); setProductType('simple'); setDeletedVariantIds([]);
             setSuccess(true); setTimeout(() => setSuccess(false), 2000);
         } catch (err) { setError(err instanceof Error ? err.message : 'Failed to create product'); }
         finally { setLoading(false); }

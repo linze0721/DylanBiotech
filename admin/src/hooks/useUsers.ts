@@ -7,6 +7,7 @@ import {
     restoreUser,
     type User,
 } from '../services/userApi';
+import { listRoles, type AdminRole } from '../services/roleApi';
 import { useAuth } from '../context/AuthContext';
 import type { AdminLevel } from '../services/adminApi';
 
@@ -44,6 +45,9 @@ export function useUsers() {
     const [selectedUser, setSelectedUser] = useState<User | null>(null);
     const [newRole, setNewRole] = useState<'user' | 'admin'>('user');
     const [newAdminLevel, setNewAdminLevel] = useState<AdminLevel>(2);
+    const [newAdminRoleId, setNewAdminRoleId] = useState<string>('');
+    const [availableRoles, setAvailableRoles] = useState<AdminRole[]>([]);
+    const [rolesLoading, setRolesLoading] = useState(false);
     const [hardDelete, setHardDelete] = useState(false);
     const [actionLoading, setActionLoading] = useState(false);
 
@@ -90,6 +94,25 @@ export function useUsers() {
         }
     }, [loadUsers, canViewUsers]);
 
+    // Fetch roles if user can manage roles
+    const fetchRoles = useCallback(async () => {
+        try {
+            setRolesLoading(true);
+            const res = await listRoles();
+            setAvailableRoles(res.roles);
+        } catch (err) {
+            console.error('Failed to fetch admin roles', err);
+        } finally {
+            setRolesLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        if (canManageRoles) {
+            fetchRoles();
+        }
+    }, [canManageRoles, fetchRoles]);
+
     const handleViewUser = async (userId: string) => {
         try {
             const response = await getUserById(userId);
@@ -105,6 +128,7 @@ export function useUsers() {
         setSelectedUser(user);
         setNewRole(user.role);
         setNewAdminLevel(user.adminLevel || 2);
+        setNewAdminRoleId(user.adminRoleId || '');
         setRoleDialogOpen(true);
     };
 
@@ -125,11 +149,19 @@ export function useUsers() {
         try {
             setActionLoading(true);
             setError(null);
+
+            // Only send adminRoleId if it's set and we are promoting to admin
+            // Wait, we still send adminLevel just in case for older compatibility, but prefer adminRoleId.
             await updateUserRole(selectedUser._id, {
                 role: newRole,
                 adminLevel: newRole === 'admin' ? newAdminLevel : undefined,
+                adminRoleId: newRole === 'admin' && newAdminRoleId ? newAdminRoleId : undefined,
             });
-            setSuccess(`User role updated to ${newRole}${newRole === 'admin' ? ` (${ADMIN_LEVEL_LABELS[newAdminLevel]})` : ''}`);
+
+            const roleInfo = newRole === 'admin' ?
+                (newAdminRoleId ? ` with selected role` : ` (${ADMIN_LEVEL_LABELS[newAdminLevel]})`) : '';
+
+            setSuccess(`User role updated to ${newRole}${roleInfo}`);
             setRoleDialogOpen(false);
             await loadUsers();
         } catch (err) {
@@ -234,6 +266,10 @@ export function useUsers() {
         setNewRole,
         newAdminLevel,
         setNewAdminLevel,
+        newAdminRoleId,
+        setNewAdminRoleId,
+        availableRoles,
+        rolesLoading,
         hardDelete,
         setHardDelete,
         actionLoading,

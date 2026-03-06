@@ -6,6 +6,7 @@ import {
   FiChevronRight,
 } from 'react-icons/fi';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Button } from '@dylan/ui';
 
 export interface NavItem {
   name: string;
@@ -164,11 +165,12 @@ export default function AdminSidebar({
                             ) : (
                               // Expanded: Normal behavior
                               <>
-                                <button
+                                <Button
+                                  variant="ghost"
                                   onClick={() => toggleExpanded(item.href)}
-                                  className={`w-full flex items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition-all duration-200 ${active
-                                    ? 'bg-primary text-white shadow-sm'
-                                    : 'text-text-secondary hover:bg-surface-highlight hover:text-text-primary'
+                                  className={`!w-full !flex items-center !justify-between !gap-3 !px-4 !py-2.5 !text-sm !font-medium !border-none !min-h-0 !h-auto !shadow-none !rounded-lg ${active
+                                    ? '!bg-primary !text-white hover:!bg-primary'
+                                    : '!text-text-secondary hover:!bg-surface-highlight hover:!text-text-primary'
                                     }`}
                                 >
                                   <div className="flex items-center gap-3 min-w-0">
@@ -180,7 +182,7 @@ export default function AdminSidebar({
                                   ) : (
                                     <FiChevronRight className="text-sm shrink-0" />
                                   )}
-                                </button>
+                                </Button>
                                 {isExpanded && (
                                   <ul className="mt-1.5 ml-4 space-y-1 border-l-2 border-slate-200 pl-4 animate-in slide-in-from-left-2 dark:border-slate-800">
                                     {item.children!.map((child) => {
@@ -348,7 +350,8 @@ function CollapsedNavItemWithMindMap({
                   {/* Connection node */}
                   <div className="absolute left-3.5 top-3.5 w-1.5 h-1.5 rounded-full bg-primary/60 group-hover/item:bg-primary group-hover/item:scale-150 transition-transform"></div>
 
-                  <button
+                  <Button
+                    variant="ghost"
                     type="button"
                     onClick={(e) => {
                       e.preventDefault();
@@ -356,7 +359,7 @@ function CollapsedNavItemWithMindMap({
                       console.log('Child clicked:', child.href);
                       onChildClick(child.href);
                     }}
-                    className={`relative flex items-center gap-3 pl-6 pr-3 py-2.5 text-sm transition-all duration-200 rounded-lg group/link w-full text-left ${childActive
+                    className={`relative flex items-center gap-3 pl-6 pr-3 py-2.5 text-sm transition-all duration-200 group/link w-full text-left min-h-0 h-auto ${childActive
                       ? 'bg-secondary text-primary font-medium border border-primary/40 shadow-sm'
                       : 'text-text-secondary hover:bg-surface-highlight hover:text-text-primary hover:border-border-subtle border border-transparent'
                       }`}
@@ -371,7 +374,7 @@ function CollapsedNavItemWithMindMap({
                     {childActive && (
                       <span className="w-2 h-2 bg-primary rounded-full animate-pulse ring-2 ring-primary/50"></span>
                     )}
-                  </button>
+                  </Button>
                 </div>
               );
             })}
@@ -396,10 +399,10 @@ function CollapsedNavItemWithMindMap({
   return (
     <>
       <button
-        ref={buttonRef}
+        ref={buttonRef as unknown as React.RefObject<HTMLButtonElement>}
         type="button"
         data-mindmap-button
-        onClick={handleParentClick}
+        onClick={handleParentClick as unknown as React.MouseEventHandler<HTMLButtonElement>}
         onDoubleClick={(e) => {
           // Double-click navigates to parent
           e.preventDefault();

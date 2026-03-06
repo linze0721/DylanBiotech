@@ -10,10 +10,4 @@ export interface WishlistState {
     itemCount: number;
 }
 
-export interface WishlistContextType extends WishlistState {
-    addToWishlist: (product: Product) => void;
-    removeFromWishlist: (productId: string) => void;
-    toggleWishlist: (product: Product) => void;
-    isInWishlist: (productId: string) => boolean;
-    clearWishlist: () => void;
-}
+

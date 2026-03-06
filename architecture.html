@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Architecture - DylanBiotech</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#e0e7ff',
+                primaryTextColor: '#1e3a8a',
+                primaryBorderColor: '#3730a3',
+                lineColor: '#6366f1',
+                secondaryColor: '#f0fdf4',
+                tertiaryColor: '#fff1f2'
+            },
+            fontFamily: 'Inter, sans-serif'
+        });
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .diagram-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        .diagram-header {
+            background: #f1f5f9;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .diagram-content {
+            padding: 2rem;
+            overflow-x: auto;
+        }
+
+        .concept-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+
+        .badge-tooling {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-app {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-data {
+            background: #f3e8ff;
+            color: #6b21a8;
+        }
+    </style>
+</head>
+
+<body class="text-slate-800 pb-20">
+
+    <div class="max-w-6xl mx-auto px-6 py-12">
+        <header class="mb-12 text-center">
+            <h1 class="text-4xl font-extrabold text-slate-900 mb-3 tracking-tight">🏗️ System Architecture</h1>
+            <p class="text-lg text-slate-500 max-w-2xl mx-auto">Interactive visualization of the tooling ecosystem,
+                application structure, and data flows.</p>
+        </header>
+
+        <!-- Tooling Section -->
+        <section class="mb-16">
+            <div class="flex items-center gap-4 mb-6">
+                <span
+                    class="flex items-center justify-center w-8 h-8 rounded-full bg-blue-600 text-white font-bold text-sm">1</span>
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Tooling Ecosystem</h2>
+                    <p class="text-slate-500 text-sm">How configuration files drive the build & quality process.</p>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-6">
+                <div class="diagram-card col-span-2">
+                    <div class="diagram-content">
+                        <pre class="mermaid">
+graph LR
+    subgraph Core["📦 Core Configuration"]
+        direction TB
+        PackageJSON[("package.json")]
+        ViteConfig["⚡ vite.config.ts"]
+    end
+
+    subgraph Quality["🛡️ Quality Assurance"]
+        direction TB
+        Vitest["🧪 vitest.config.ts"]
+        ESLint["🧹 eslint.config.js"]
+        Prettier["✨ .prettierrc"]
+    end
+
+    subgraph Styles["🎨 Styling Engine"]
+        PostCSS["⚙️ postcss.config.js"]
+        Tailwind["🖌️ tailwind.config.js"]
+    end
+
+    PackageJSON -->|"scripts: dev/build"| ViteConfig
+    PackageJSON -->|"scripts: test"| Vitest
+    PackageJSON -->|"scripts: lint"| ESLint
+    PackageJSON -->|"scripts: format"| Prettier
+
+    ViteConfig -->|"plugin"| PostCSS
+    PostCSS -->|"config"| Tailwind
+
+    linkStyle default stroke:#64748b,stroke-width:2px;
+    style PackageJSON fill:#fef3c7,stroke:#d97706,stroke-width:2px
+    style ViteConfig fill:#e0f2fe,stroke:#0284c7,stroke-width:2px
+    style Vitest fill:#f3e8ff,stroke:#9333ea,stroke-width:2px
+                        </pre>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="p-4 bg-white rounded-lg border border-slate-200">
+                        <h3 class="font-bold text-slate-900 mb-1">📦 package.json</h3>
+                        <p class="text-xs text-slate-600">The heart of the project. Defines dependencies (what libraries
+                            we use) and scripts (commands like build, test, dev).</p>
+                    </div>
+                    <div class="p-4 bg-white rounded-lg border border-slate-200">
+                        <h3 class="font-bold text-slate-900 mb-1">⚡ vite.config.ts</h3>
+                        <p class="text-xs text-slate-600">The build tool configuration. It bundles your code, handles
+                            hot reloading, and processes plugins (like React & Tailwind).</p>
+                    </div>
+                    <div class="p-4 bg-white rounded-lg border border-slate-200">
+                        <h3 class="font-bold text-slate-900 mb-1">🧪 vitest.config.ts</h3>
+                        <p class="text-xs text-slate-600">Configuration for the unit test runner. Tells Vitest to use
+                            'jsdom' environment to simulate a browser for testing components.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- App Architecture Section -->
+        <section class="mb-16">
+            <div class="flex items-center gap-4 mb-6">
+                <span
+                    class="flex items-center justify-center w-8 h-8 rounded-full bg-green-600 text-white font-bold text-sm">2</span>
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Application Structure</h2>
+                    <p class="text-slate-500 text-sm">Component hierarchy and state management flow.</p>
+                </div>
+            </div>
+
+            <div class="diagram-card mb-6">
+                <div class="diagram-content flex justify-center">
+                    <pre class="mermaid">
+graph TD
+    User((👤 User)) --> IndexHTML
+    
+    subgraph Entry["🚀 Entry Point"]
+        IndexHTML["📄 index.html"]
+        Main["⚛️ main.tsx"]
+        App["📦 App.tsx"]
+    end
+
+    subgraph Providers["🛡️ Global Context Providers"]
+        QueryProv["📡 QueryClientProvider"]
+        ThemeProv["🎨 ThemeProvider"]
+        AuthProv["🔐 AuthProvider"]
+        CartProv["🛒 CartProvider"]
+    end
+
+    subgraph Routing["🔀 Routing Layer"]
+        Router["🛣️ BrowserRouter"]
+        AppRoutes["📑 AppRoutes.tsx"]
+        Guard["🛡️ RequireAuth"]
+    end
+
+    subgraph Pages["📄 Page Components"]
+        Home["🏠 Home"]
+        Product["👗 ProductDetail"]
+        Profile["👤 Profile (Protected)"]
+    end
+
+    IndexHTML --> Main
+    Main --> QueryProv
+    QueryProv --> ThemeProv
+    ThemeProv --> AuthProv
+    AuthProv --> CartProv
+    CartProv --> Router
+    Router --> App
+    App --> AppRoutes
+
+    AppRoutes -->|"/"| Home
+    AppRoutes -->|"/product/:id"| Product
+    AppRoutes -->|"/profile"| Guard
+    Guard -->|"if auth"| Profile
+
+    style Main fill:#dcfce7,stroke:#16a34a,stroke-width:2px
+    style AuthProv fill:#dbeafe,stroke:#2563eb,stroke-width:2px
+    style Home fill:#f1f5f9,stroke:#64748b,stroke-width:1px
+    style Product fill:#f1f5f9,stroke:#64748b,stroke-width:1px
+    style Profile fill:#fef9c3,stroke:#ca8a04,stroke-width:2px
+                    </pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Flow Section -->
+        <section>
+            <div class="flex items-center gap-4 mb-6">
+                <span
+                    class="flex items-center justify-center w-8 h-8 rounded-full bg-purple-600 text-white font-bold text-sm">3</span>
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Data Flow: Login Sequence</h2>
+                    <p class="text-slate-500 text-sm">Step-by-step execution path for user authentication.</p>
+                </div>
+            </div>
+
+            <div class="diagram-card">
+                <div class="diagram-content flex justify-center">
+                    <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor User as 👤 User
+    participant Form as 📝 LoginForm
+    participant Context as 🔐 AuthContext
+    participant Client as 📡 AxiosClient
+    participant API as ☁️ Backend API
+
+    User->>Form: Enters Email/Pass
+    User->>Form: Clicks "Login"
+    Form->>Context: login(email, pass)
+    
+    rect rgb(240, 249, 255)
+        note right of Context: Auth Logic Layer
+        Context->>Client: POST /api/auth/login
+        Client->>API: HTTP Request (JSON)
+        API-->>Client: 200 OK + {token, user}
+    end
+
+    Client-->>Context: Returns Data
+    Context->>Context: setToken(token)
+    Context->>Context: setUser(user)
+    Context->>Context: localStorage.setItem()
+    
+    Context-->>Form: Promise Resolved
+    Form->>User: Redirects to Dashboard
+                    </pre>
+                </div>
+            </div>
+        </section>
+
+        <footer class="text-center text-slate-400 text-sm mt-20">
+            Generated by Antigravity
+        </footer>
+    </div>
+</body>
+
+</html>

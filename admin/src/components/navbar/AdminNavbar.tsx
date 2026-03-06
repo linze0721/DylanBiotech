@@ -4,6 +4,7 @@ import { navbarConfig } from '../../config/navigation';
 import { useState, useRef, useEffect } from 'react';
 import { FiUser, FiMoon, FiSun, FiLogOut, FiChevronDown, FiEye, FiGrid, FiMenu, FiX } from 'react-icons/fi';
 import { useThemeContext } from '../../context/ThemeContext';
+import { Button } from '@dylan/ui';
 import Calculator from '../common/Calculator';
 
 export interface Breadcrumb {
@@ -112,18 +113,18 @@ export default function AdminNavbar({
 
       <div className="flex items-center gap-2">
         {/* Search */}
-        <button className="hidden lg:flex items-center gap-2 px-3 py-2 text-sm text-text-secondary hover:text-text-primary hover:bg-surface-highlight rounded-lg transition-colors border border-border-subtle">
+        <Button variant="ghost" className="hidden lg:flex items-center gap-2 px-3 py-2 text-sm text-text-secondary hover:text-text-primary hover:bg-surface-highlight border border-border-subtle min-h-0 h-auto">
           {navbarConfig.search.icon}
           <span className="text-text-secondary">{navbarConfig.search.placeholder}</span>
-        </button>
+        </Button>
 
         {/* Notifications */}
-        <button className="relative btn-icon-ghost">
+        <Button variant="ghost" className="relative btn-icon-ghost min-h-0 h-auto p-2 border-none">
           {navbarConfig.notifications.icon}
           {navbarConfig.notifications.showBadge && (
             <span className={`absolute top-2 right-2 w-2 h-2 ${navbarConfig.notifications.badgeColor} rounded-full ring-2 ring-surface`}></span>
           )}
-        </button>
+        </Button>
 
         {/* User profile */}
         <div className="relative pl-3 border-l border-border-subtle ml-2">
@@ -160,38 +161,40 @@ export default function AdminNavbar({
               </div>
 
               <div className="space-y-1">
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => {
                     navigate('/admin/profile');
                     setMenuOpen(false);
                   }}
-                  className="menu-item"
+                  className="menu-item min-h-0 h-auto border-none w-full !justify-start"
                 >
                   <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-blue-100 transition-colors dark:bg-blue-900/30 dark:text-blue-400">
                     <FiUser className="text-lg" />
                   </div>
                   Profile Settings
-                </button>
+                </Button>
 
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => {
                     setShowCalculator(!showCalculator);
                     setMenuOpen(false);
                   }}
-                  className="menu-item"
+                  className="menu-item min-h-0 h-auto border-none w-full !justify-start"
                 >
                   <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-100 transition-colors dark:bg-indigo-900/30 dark:text-indigo-400">
                     <FiGrid className="text-lg" />
                   </div>
                   Calculator
-                </button>
+                </Button>
 
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => {
                     toggleColorMode();
-                    // Don't close menu to verify change
                   }}
-                  className="menu-item"
+                  className="menu-item min-h-0 h-auto border-none w-full !justify-start"
                 >
                   <div className={`w-8 h-8 rounded-lg ${mode === 'dark' ? 'bg-purple-50 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400' : 'bg-amber-50 text-amber-600'} flex items-center justify-center group-hover:bg-opacity-80 transition-colors`}>
                     {mode === 'dark' ? <FiMoon className="text-lg" /> : <FiSun className="text-lg" />}
@@ -202,13 +205,14 @@ export default function AdminNavbar({
                   <div className={`w-9 h-5 rounded-full p-0.5 transition-colors ${mode === 'dark' ? 'bg-primary' : 'bg-slate-200'}`}>
                     <div className={`w-4 h-4 bg-white rounded-full shadow-sm transform transition-transform ${mode === 'dark' ? 'translate-x-4' : 'translate-x-0'}`} />
                   </div>
-                </button>
+                </Button>
 
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => {
                     toggleHighContrast();
                   }}
-                  className="menu-item"
+                  className="menu-item min-h-0 h-auto border-none w-full !justify-start"
                 >
                   <div className={`w-8 h-8 rounded-lg bg-teal-50 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400 flex items-center justify-center group-hover:bg-opacity-80 transition-colors`}>
                     <FiEye className="text-lg" />
@@ -219,21 +223,22 @@ export default function AdminNavbar({
                   <div className={`w-9 h-5 rounded-full p-0.5 transition-colors ${highContrast ? 'bg-primary' : 'bg-slate-200'}`}>
                     <div className={`w-4 h-4 bg-white rounded-full shadow-sm transform transition-transform ${highContrast ? 'translate-x-4' : 'translate-x-0'}`} />
                   </div>
-                </button>
+                </Button>
 
                 <div className="my-1.5 h-px bg-border-subtle" />
 
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => {
                     if (window.confirm('Log out?')) handleLogout();
                   }}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-rose-600 rounded-lg hover:bg-rose-50 transition-colors group dark:text-rose-400 dark:hover:bg-rose-900/20"
+                  className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50 min-h-0 h-auto border-none dark:text-rose-400 dark:hover:bg-rose-900/20 !justify-start"
                 >
                   <div className="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center group-hover:bg-rose-100 transition-colors dark:bg-rose-900/30 dark:text-rose-400">
                     <FiLogOut className="text-lg" />
                   </div>
                   Sign Out
-                </button>
+                </Button>
               </div>
             </div>
           )}

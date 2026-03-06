@@ -1,9 +1,9 @@
 import dotenv from 'dotenv';
 import path from 'path';
 import mongoose from 'mongoose';
-import connectDB from '../config/db';
-import Category from '../models/CategoryModel';
-import Product from '../models/ProductModel';
+import connectDB from '../modules/core/config/db.config';
+import Category from '../modules/categories/models/category.model';
+import Product from '../modules/products/models/product.model';
 
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 

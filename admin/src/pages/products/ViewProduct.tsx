@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { Button } from '@dylan/ui';
 import {
     FiArrowLeft,
     FiEdit,
@@ -62,12 +63,14 @@ export default function ViewProduct() {
                     <FiX className="text-xl" />
                     {error || 'Product not found'}
                 </div>
-                <button
+                <Button
+                    variant="ghost"
                     onClick={() => navigate('/admin/products')}
-                    className="mt-4 flex items-center gap-2 text-slate-600 hover:text-slate-900"
+                    className="mt-4"
+                    leftIcon={<FiArrowLeft />}
                 >
-                    <FiArrowLeft /> Back to Products
-                </button>
+                    Back to Products
+                </Button>
             </div>
         );
     }
@@ -79,12 +82,13 @@ export default function ViewProduct() {
             {/* Header */}
             <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-4">
-                    <button
+                    <Button
+                        variant="ghost"
                         onClick={() => navigate('/admin/products')}
-                        className="p-2 hover:bg-slate-100 rounded-full transition-colors"
+                        className="p-2 rounded-full"
                     >
-                        <FiArrowLeft className="text-xl text-slate-600" />
-                    </button>
+                        <FiArrowLeft className="text-xl" />
+                    </Button>
                     <div>
                         <h1 className="text-2xl font-bold text-slate-900">{product.name}</h1>
                         <div className="flex items-center gap-2 text-sm text-slate-500 mt-1">
@@ -128,14 +132,15 @@ export default function ViewProduct() {
                         {allImages.length > 1 && (
                             <div className="p-4 grid grid-cols-4 gap-2">
                                 {allImages.map((img, idx) => (
-                                    <button
+                                    <Button
                                         key={idx}
+                                        variant="ghost"
                                         onClick={() => setActiveImage(img)}
-                                        className={`aspect-square rounded-lg border-2 overflow-hidden ${activeImage === img ? 'border-primary' : 'border-transparent'
+                                        className={`block aspect-square rounded-lg border-2 overflow-hidden p-0 min-h-0 h-auto ${activeImage === img ? 'border-primary' : 'border-transparent'
                                             }`}
                                     >
                                         <img src={img} alt="" className="w-full h-full object-cover" />
-                                    </button>
+                                    </Button>
                                 ))}
                             </div>
                         )}
@@ -205,11 +210,11 @@ export default function ViewProduct() {
                                 <label className="block text-sm font-medium text-slate-500 mb-1">Categories</label>
                                 <div className="flex flex-wrap gap-2">
                                     <span className="px-2 py-1 bg-slate-100 text-slate-700 text-xs rounded-md">
-                                        {typeof product.mainCategory === 'object' ? product.mainCategory.name : 'Main'}
+                                        {typeof product.mainCategory === 'object' && product.mainCategory !== null ? product.mainCategory.name : 'Main'}
                                     </span>
                                     {product.subCategory && (
                                         <span className="px-2 py-1 bg-slate-100 text-slate-700 text-xs rounded-md">
-                                            {typeof product.subCategory === 'object' ? product.subCategory.name : 'Sub'}
+                                            {typeof product.subCategory === 'object' && product.subCategory !== null ? product.subCategory.name : 'Sub'}
                                         </span>
                                     )}
                                 </div>
@@ -232,7 +237,7 @@ export default function ViewProduct() {
                                             key={tag._id || tag}
                                             className="px-2 py-1 bg-secondary text-primary text-xs rounded-full border border-primary/20"
                                         >
-                                            {typeof tag === 'object' ? tag.name : tag}
+                                            {typeof tag === 'object' && tag !== null ? tag.name : tag}
                                         </span>
                                     ))}
                                 </div>
@@ -277,9 +282,9 @@ export default function ViewProduct() {
                                                 <td className="py-3 px-4 text-sm text-slate-600">{variant.stock}</td>
                                                 <td className="py-3 px-4 text-sm text-slate-600">
                                                     <div className="flex flex-wrap gap-1">
-                                                        {Object.entries(variant.attributes).map(([key, value]) => (
+                                                        {Object.entries(variant.specifications || {}).map(([key, value]) => (
                                                             <span key={key} className="px-1.5 py-0.5 bg-slate-100 rounded text-xs">
-                                                                {key}: {value}
+                                                                {key}: {String(value)}
                                                             </span>
                                                         ))}
                                                     </div>

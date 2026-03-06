@@ -18,81 +18,83 @@ export interface ApiResponse<T> {
 /**
  * Create a new product (with file upload support)
  */
-/**
- * Create a new product (with file upload support)
- */
 export async function createProductWithFiles(formData: FormData): Promise<Product> {
-  const response = await apiFetch<ApiResponse<Product>>('/products', {
+  const response = await apiFetch<any>('/products', {
     method: 'POST',
     body: formData,
   });
 
-  if (!response.success || !response.product) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to create product');
   }
 
-  return response.product;
+  // createProduct controller returns product directly in data
+  return response.data;
 }
 
 /**
  * Create a new product (legacy - URL only)
  */
 export async function createProduct(data: CreateProductData): Promise<Product> {
-  const response = await apiFetch<ApiResponse<Product>>('/products', {
+  const response = await apiFetch<any>('/products', {
     method: 'POST',
     body: JSON.stringify(data),
   });
 
-  if (!response.success || !response.product) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to create product');
   }
 
-  return response.product;
+  // createProduct controller returns product directly in data
+  return response.data;
 }
 
 /**
  * Get a product by ID
  */
 export async function getProduct(id: string): Promise<Product> {
-  const response = await apiFetch<ApiResponse<Product>>(`/products/${id}`);
+  const response = await apiFetch<any>(`/products/${id}`);
 
-  if (!response.success || !response.product) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to fetch product');
   }
 
-  return response.product;
+  // getProduct controller returns { product: ... }
+  return response.data.product || response.data;
 }
 
 /**
  * Update a product
  */
 export async function updateProduct(id: string, data: Partial<CreateProductData>): Promise<Product> {
-  const response = await apiFetch<ApiResponse<Product>>(`/products/${id}`, {
+  const response = await apiFetch<any>(`/products/${id}`, {
     method: 'PUT',
     body: JSON.stringify(data),
   });
 
-  if (!response.success || !response.product) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to update product');
   }
 
-  return response.product;
+  // updateProduct controller returns { product: ... }
+  return response.data.product || response.data;
 }
 
 /**
  * Update a product (with file upload support)
  */
 export async function updateProductWithFiles(id: string, formData: FormData): Promise<Product> {
-  const response = await apiFetch<ApiResponse<Product>>(`/products/${id}`, {
+  const response = await apiFetch<any>(`/products/${id}`, {
     method: 'PUT',
     body: formData,
   });
 
-  if (!response.success || !response.product) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to update product');
   }
 
-  return response.product;
+  // updateProduct controller returns { product: ... }
+  return response.data.product || response.data;
 }
 
 /**
@@ -125,6 +127,7 @@ export interface ListProductsResponse {
   totalPages: number;
 }
 
+
 export async function listProducts(params: ListProductsParams = {}): Promise<ListProductsResponse> {
   const queryParams = new URLSearchParams();
   if (params.page) queryParams.append('page', params.page.toString());
@@ -138,7 +141,13 @@ export async function listProducts(params: ListProductsParams = {}): Promise<Lis
   const queryString = queryParams.toString();
   const endpoint = `/products${queryString ? `?${queryString}` : ''}`;
 
-  return await apiFetch<ListProductsResponse>(endpoint);
+  const response = await apiFetch<any>(endpoint);
+
+  if (!response.success || !response.data) {
+    throw new Error(response.message || 'Failed to fetch products');
+  }
+
+  return response.data;
 }
 
 /**
@@ -148,10 +157,16 @@ export async function bulkProductOperations(
   ids: string[],
   action: 'delete' | 'activate' | 'deactivate'
 ): Promise<{ success: boolean; count: number; message: string }> {
-  return await apiFetch('/products/bulk-operations', {
+  const response = await apiFetch<any>('/products/bulk-operations', {
     method: 'POST',
     body: JSON.stringify({ ids, action }),
   });
+
+  if (!response.success || !response.data) {
+    throw new Error(response.message || 'Failed to perform bulk operation');
+  }
+
+  return response.data;
 }
 
 // ===== Product Variants =====
@@ -168,68 +183,75 @@ export interface VariantApiResponse<T> {
 /**
  * Create a product variant (with file upload support)
  */
-/**
- * Create a product variant (with file upload support)
- */
 export async function createVariantWithFiles(formData: FormData): Promise<ProductVariant> {
-  const response = await apiFetch<VariantApiResponse<ProductVariant>>('/products/variants', {
+  const response = await apiFetch<any>('/products/variants', {
     method: 'POST',
     body: formData,
   });
 
-  if (!response.success || !response.variant) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to create variant');
   }
 
-  return response.variant;
+  // createVariant controller returns { variant: ... }
+  return response.data.variant || response.data;
 }
 
 /**
  * Update a product variant (with file upload support)
  */
-/**
- * Update a product variant (with file upload support)
- */
 export async function updateVariantWithFiles(id: string, formData: FormData): Promise<ProductVariant> {
-  const response = await apiFetch<VariantApiResponse<ProductVariant>>(`/products/variants/${id}`, {
+  const response = await apiFetch<any>(`/products/variants/${id}`, {
     method: 'PUT',
     body: formData,
   });
 
-  if (!response.success || !response.variant) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to update variant');
   }
 
-  return response.variant;
+  // updateVariant controller returns { variant: ... }
+  return response.data.variant || response.data;
+}
+
+/**
+ * Delete a product variant
+ */
+export async function deleteVariant(id: string): Promise<void> {
+  await apiFetch(`/products/variants/${id}`, {
+    method: 'DELETE',
+  });
 }
 
 /**
  * Create a product variant (legacy - URL only)
  */
 export async function createVariant(data: CreateVariantData): Promise<ProductVariant> {
-  const response = await apiFetch<VariantApiResponse<ProductVariant>>('/products/variants', {
+  const response = await apiFetch<any>('/products/variants', {
     method: 'POST',
     body: JSON.stringify(data),
   });
 
-  if (!response.success || !response.variant) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to create variant');
   }
 
-  return response.variant;
+  // createVariant controller returns { variant: ... }
+  return response.data.variant || response.data;
 }
 
 /**
  * Get all variants for a product
  */
 export async function getProductVariants(productId: string): Promise<ProductVariant[]> {
-  const response = await apiFetch<VariantApiResponse<ProductVariant>>(`/products/${productId}/variants`);
+  const response = await apiFetch<any>(`/products/${productId}/variants`);
 
-  if (!response.success || !response.variants) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to fetch variants');
   }
 
-  return response.variants;
+  // getVariants controller returns { variants: ... }
+  return response.data.variants || [];
 }
 
 /**
@@ -256,11 +278,11 @@ export async function duplicateProduct(id: string): Promise<Product> {
     costPrice: original.costPrice,
     originalPrice: original.originalPrice,
     discountPercentage: original.discountPercentage,
-    mainCategory: typeof original.mainCategory === 'object' ? original.mainCategory._id : original.mainCategory,
-    subCategory: typeof original.subCategory === 'object' && original.subCategory ? original.subCategory._id : original.subCategory || undefined,
-    childCategory: typeof original.childCategory === 'object' && original.childCategory ? original.childCategory._id : original.childCategory || undefined,
+    mainCategory: typeof original.mainCategory === 'object' && original.mainCategory !== null ? original.mainCategory._id : original.mainCategory,
+    subCategory: typeof original.subCategory === 'object' && original.subCategory !== null ? original.subCategory._id : original.subCategory || undefined,
+    childCategory: typeof original.childCategory === 'object' && original.childCategory !== null ? original.childCategory._id : original.childCategory || undefined,
     tagCategories: Array.isArray(original.tagCategories)
-      ? original.tagCategories.map((t: string | { _id: string }) => typeof t === 'object' ? t._id : t)
+      ? original.tagCategories.map((t: string | { _id: string }) => typeof t === 'object' && t !== null ? t._id : t)
       : [],
     stock: 0, // Reset stock for duplicate
     image: original.image,

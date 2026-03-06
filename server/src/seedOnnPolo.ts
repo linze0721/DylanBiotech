@@ -1,9 +1,9 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
-import Product from './models/ProductModel';
-import ProductVariant from './models/ProductVariant';
-import Category from './models/CategoryModel';
-import TagCategory from './models/TagCategory';
+import Product from './modules/products/models/product.model';
+import ProductVariant from './modules/products/models/product-variant.model';
+import Category from './modules/categories/models/category.model';
+import TagCategory from './modules/tag-categories/models/tag-category.model';
 
 dotenv.config();
 

@@ -16,51 +16,45 @@ import {
 } from '@mui/material';
 import { FiSave, FiArrowLeft } from 'react-icons/fi';
 import { useNavigate, useParams } from 'react-router-dom';
-import { apiFetch } from '../../utils/apiFetch';
-
-interface CouponData {
-    code: string;
-    type: 'PERCENTAGE' | 'FIXED_AMOUNT';
-    value: number;
-    minPurchaseAmount: number;
-    maxDiscountAmount?: number;
-    startDate: string;
-    endDate: string;
-    usageLimit: number;
-    isActive: boolean;
-}
+import { createCoupon, updateCoupon, getCouponById, type CreateCouponData } from '../../services/couponApi';
 
 export default function AddCoupon() {
     const navigate = useNavigate();
     const { id } = useParams();
     const isEditMode = !!id;
 
-    const [formData, setFormData] = useState<CouponData>({
+    const [formData, setFormData] = useState<CreateCouponData>({
         code: '',
         type: 'PERCENTAGE',
         value: 0,
-        minPurchaseAmount: 0,
-        maxDiscountAmount: 0,
         startDate: new Date().toISOString().split('T')[0],
         endDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
         usageLimit: 0,
         isActive: true,
-    });
+        minPurchaseAmount: 0,
+        maxDiscountAmount: 0,
+    } as CreateCouponData);
 
     useEffect(() => {
-        if (isEditMode) {
-            fetchCoupon();
+        if (isEditMode && id) {
+            fetchCoupon(id);
         }
     }, [id]);
 
-    const fetchCoupon = async () => {
+    const fetchCoupon = async (couponId: string) => {
         try {
-            const data = await apiFetch<CouponData>(`/coupons/${id}`);
+            const data = await getCouponById(couponId);
             setFormData({
-                ...data,
-                startDate: data.startDate.split('T')[0],
-                endDate: data.endDate.split('T')[0],
-            });
+                code: data.code,
+                type: data.type,
+                value: data.value,
+                startDate: new Date(data.startDate).toISOString().split('T')[0],
+                endDate: new Date(data.endDate).toISOString().split('T')[0],
+                usageLimit: data.usageLimit || 0,
+                isActive: data.isActive,
+                minPurchaseAmount: data.minPurchaseAmount || 0,
+                maxDiscountAmount: data.maxDiscountAmount || 0,
+            } as CreateCouponData);
         } catch (error) {
             console.error('Failed to fetch coupon:', error);
         }
@@ -68,24 +62,39 @@ export default function AddCoupon() {
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | any) => {
         const { name, value, type, checked } = e.target;
+
+        let parsedValue = value;
+        if (type === 'number') {
+            parsedValue = value === '' ? 0 : Number(value);
+        } else if (type === 'checkbox') {
+            parsedValue = checked;
+        }
+
         setFormData(prev => ({
             ...prev,
-            [name]: type === 'checkbox' ? checked : value
+            [name]: parsedValue
         }));
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-            const url = isEditMode ? `/coupons/${id}` : '/coupons';
-            const method = isEditMode ? 'PUT' : 'POST';
+            const dataToSubmit = {
+                ...formData,
+                startDate: new Date(formData.startDate).toISOString(),
+                endDate: new Date(formData.endDate).toISOString(),
+            };
 
-            await apiFetch(url, {
-                method,
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(formData),
-            });
+            // Remove maxDiscountAmount if type is FIXED_AMOUNT to prevent validation errors
+            if (dataToSubmit.type === 'FIXED_AMOUNT') {
+                delete dataToSubmit.maxDiscountAmount;
+            }
 
+            if (isEditMode && id) {
+                await updateCoupon(id, dataToSubmit);
+            } else {
+                await createCoupon(dataToSubmit);
+            }
             navigate('/admin/coupons');
         } catch (error) {
             console.error('Failed to save coupon:', error);
@@ -128,7 +137,7 @@ export default function AddCoupon() {
                                 onChange={handleChange}
                             >
                                 <MenuItem value="PERCENTAGE">Percentage (%)</MenuItem>
-                                <MenuItem value="FIXED_AMOUNT">Fixed Amount ($)</MenuItem>
+                                <MenuItem value="FIXED_AMOUNT">Fixed Amount (₹)</MenuItem>
                             </Select>
                         </FormControl>
                     </Grid>
@@ -143,7 +152,7 @@ export default function AddCoupon() {
                             fullWidth
                             required
                             InputProps={{
-                                endAdornment: <InputAdornment position="end">{formData.type === 'PERCENTAGE' ? '%' : '$'}</InputAdornment>,
+                                endAdornment: <InputAdornment position="end">{formData.type === 'PERCENTAGE' ? '%' : '₹'}</InputAdornment>,
                             }}
                         />
                     </Grid>
@@ -157,7 +166,7 @@ export default function AddCoupon() {
                             onChange={handleChange}
                             fullWidth
                             InputProps={{
-                                startAdornment: <InputAdornment position="start">$</InputAdornment>,
+                                startAdornment: <InputAdornment position="start">₹</InputAdornment>,
                             }}
                         />
                     </Grid>
@@ -173,7 +182,7 @@ export default function AddCoupon() {
                                 fullWidth
                                 helperText="Optional cap for percentage discounts"
                                 InputProps={{
-                                    startAdornment: <InputAdornment position="start">$</InputAdornment>,
+                                    startAdornment: <InputAdornment position="start">₹</InputAdornment>,
                                 }}
                             />
                         </Grid>

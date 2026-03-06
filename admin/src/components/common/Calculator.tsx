@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { FiX, FiPercent, FiTrendingUp, FiDollarSign, FiGrid, FiMaximize2 } from 'react-icons/fi';
+import { Button } from '@dylan/ui';
 import { motion, useDragControls } from 'framer-motion';
 
 interface CalculatorProps {
@@ -59,50 +60,55 @@ export default function Calculator({ onClose }: CalculatorProps) {
                 </span>
             </h3>
             <div className="flex items-center gap-1" onPointerDown={(e) => e.stopPropagation()}>
-                <button
+                <Button
+                    variant="ghost"
                     onClick={onClose}
-                    className="p-1 hover:bg-surface-highlight rounded-full text-text-secondary transition-colors"
+                    className="p-1 hover:bg-surface-highlight rounded-full text-text-secondary transition-colors min-h-0 h-auto"
                 >
                     <FiX />
-                </button>
+                </Button>
             </div>
         </div>
     );
 
     const renderTabs = () => (
         <div className="flex border-b border-border-subtle bg-surface flex-none">
-            <button
+            <Button
+                variant="ghost"
                 onClick={() => setMode('general')}
-                className={`flex-1 py-2 text-xs font-medium flex flex-col items-center gap-1 transition-colors ${mode === 'general' ? 'text-primary bg-primary/10' : 'text-text-secondary hover:bg-surface-highlight'}`}
+                className={`flex-1 py-2 text-xs font-medium flex-col items-center gap-1 transition-colors min-h-0 h-auto rounded-none border-none ${mode === 'general' ? 'text-primary bg-primary/10' : 'text-text-secondary hover:bg-surface-highlight'}`}
                 title="Standard Calculator"
             >
                 <FiGrid className="text-lg" />
-                <span>Calc</span>
-            </button>
-            <button
+                <span className="block mt-1">Calc</span>
+            </Button>
+            <Button
+                variant="ghost"
                 onClick={() => setMode('margin')}
-                className={`flex-1 py-2 text-xs font-medium flex flex-col items-center gap-1 transition-colors ${mode === 'margin' ? 'text-green-600 bg-green-50 dark:bg-green-900/20 dark:text-green-400' : 'text-text-secondary hover:bg-surface-highlight'}`}
+                className={`flex-1 py-2 text-xs font-medium flex-col items-center gap-1 transition-colors min-h-0 h-auto rounded-none border-none ${mode === 'margin' ? 'text-green-600 bg-green-50 dark:bg-green-900/20 dark:text-green-400' : 'text-text-secondary hover:bg-surface-highlight'}`}
                 title="Profit Margin"
             >
                 <FiTrendingUp className="text-lg" />
-                <span>Margin</span>
-            </button>
-            <button
+                <span className="block mt-1">Margin</span>
+            </Button>
+            <Button
+                variant="ghost"
                 onClick={() => setMode('discount')}
-                className={`flex-1 py-2 text-xs font-medium flex flex-col items-center gap-1 transition-colors ${mode === 'discount' ? 'text-blue-600 bg-blue-50 dark:bg-blue-900/20 dark:text-blue-400' : 'text-text-secondary hover:bg-surface-highlight'}`}
+                className={`flex-1 py-2 text-xs font-medium flex-col items-center gap-1 transition-colors min-h-0 h-auto rounded-none border-none ${mode === 'discount' ? 'text-blue-600 bg-blue-50 dark:bg-blue-900/20 dark:text-blue-400' : 'text-text-secondary hover:bg-surface-highlight'}`}
                 title="Discount"
             >
                 <FiPercent className="text-lg" />
-                <span>Disc</span>
-            </button>
-            <button
+                <span className="block mt-1">Disc</span>
+            </Button>
+            <Button
+                variant="ghost"
                 onClick={() => setMode('tax')}
-                className={`flex-1 py-2 text-xs font-medium flex flex-col items-center gap-1 transition-colors ${mode === 'tax' ? 'text-orange-600 bg-orange-50 dark:bg-orange-900/20 dark:text-orange-400' : 'text-text-secondary hover:bg-surface-highlight'}`}
+                className={`flex-1 py-2 text-xs font-medium flex-col items-center gap-1 transition-colors min-h-0 h-auto rounded-none border-none ${mode === 'tax' ? 'text-orange-600 bg-orange-50 dark:bg-orange-900/20 dark:text-orange-400' : 'text-text-secondary hover:bg-surface-highlight'}`}
                 title="Tax"
             >
                 <FiDollarSign className="text-lg" />
-                <span>Tax</span>
-            </button>
+                <span className="block mt-1">Tax</span>
+            </Button>
         </div>
     );
 
@@ -155,7 +161,7 @@ function GeneralCalculator() {
 
     const handleEqual = () => {
         try {
-            // eslint-disable-next-line
+
             const result = eval(equation + display);
             setDisplay(String(result));
             setEquation('');
@@ -249,13 +255,14 @@ function GeneralCalculator() {
             </div>
             <div className="p-4 grid grid-cols-4 gap-2 flex-1 overflow-auto bg-surface">
                 {buttons.map((btn, idx) => (
-                    <button
+                    <Button
                         key={idx}
+                        variant="ghost"
                         onClick={btn.onClick}
-                        className={`rounded-lg text-lg font-medium transition-all active:scale-95 flex items-center justify-center shadow-sm ${btn.className}`}
+                        className={`rounded-lg text-lg font-medium transition-all active:scale-95 flex items-center justify-center shadow-sm min-h-0 h-auto font-sans p-0 m-0 ${btn.className}`}
                     >
                         {btn.label}
-                    </button>
+                    </Button>
                 ))}
             </div>
         </div>
@@ -433,12 +440,13 @@ function TaxCalculator() {
                         />
                     </div>
                     <div className="flex-1 flex items-end">
-                        <button
+                        <Button
+                            variant="ghost"
                             onClick={() => setIsInclusive(!isInclusive)}
-                            className={`w-full py-2 px-1 text-sm rounded-lg border transition-colors ${isInclusive ? 'bg-orange-100 border-orange-200 text-orange-700 dark:bg-orange-900/20 dark:border-orange-800 dark:text-orange-400' : 'bg-surface border-border-subtle text-text-secondary'}`}
+                            className={`w-full py-2 px-1 text-sm rounded-lg border transition-colors min-h-0 h-auto ${isInclusive ? 'bg-orange-100 border-orange-200 text-orange-700 dark:bg-orange-900/20 dark:border-orange-800 dark:text-orange-400' : 'bg-surface border-border-subtle text-text-secondary'}`}
                         >
                             {isInclusive ? 'Tax Inclusive' : 'Tax Exclusive'}
-                        </button>
+                        </Button>
                     </div>
                 </div>
             </div>

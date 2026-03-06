@@ -9,6 +9,7 @@ export interface User {
   phone?: string;
   role: 'user' | 'admin';
   adminLevel?: AdminLevel;
+  adminRoleId?: string;
   isDeleted?: boolean;
   deletedAt?: string | null;
   createdAt: string;
@@ -45,6 +46,7 @@ export interface UserResponse {
 export interface UpdateUserRoleInput {
   role: 'user' | 'admin';
   adminLevel?: AdminLevel;
+  adminRoleId?: string;
 }
 
 /**
@@ -52,7 +54,7 @@ export interface UpdateUserRoleInput {
  */
 export async function listUsers(params?: ListUsersParams): Promise<ListUsersResponse> {
   const queryParams = new URLSearchParams();
-  
+
   if (params?.page) queryParams.append('page', params.page.toString());
   if (params?.limit) queryParams.append('limit', params.limit.toString());
   if (params?.role) queryParams.append('role', params.role);
@@ -65,16 +67,23 @@ export async function listUsers(params?: ListUsersParams): Promise<ListUsersResp
   if (params?.sortBy) queryParams.append('sortBy', params.sortBy);
   if (params?.sortOrder) queryParams.append('sortOrder', params.sortOrder);
 
-  const response = await apiFetch<ListUsersResponse>(`/users?${queryParams.toString()}`);
-  return response;
+  const response = await apiFetch<any>(`/users?${queryParams.toString()}`);
+
+  // listUsers returns { users, total... } in data
+  return response.data;
 }
 
 /**
  * Get user by ID
  */
 export async function getUserById(userId: string): Promise<UserResponse> {
-  const response = await apiFetch<UserResponse>(`/users/${userId}`);
-  return response;
+  const response = await apiFetch<any>(`/users/${userId}`);
+
+  // getUserById returns { user } in data
+  return {
+    success: true,
+    user: response.data.user
+  };
 }
 
 /**
@@ -84,11 +93,16 @@ export async function updateUserRole(
   userId: string,
   data: UpdateUserRoleInput
 ): Promise<UserResponse> {
-  const response = await apiFetch<UserResponse>(`/users/${userId}/role`, {
+  const response = await apiFetch<any>(`/users/${userId}/role`, {
     method: 'PUT',
     body: JSON.stringify(data),
   });
-  return response;
+
+  // updateUserRole returns { user } in data
+  return {
+    success: true,
+    user: response.data.user
+  };
 }
 
 /**
@@ -112,10 +126,15 @@ export async function deleteUser(
  * Restore deleted user
  */
 export async function restoreUser(userId: string): Promise<UserResponse> {
-  const response = await apiFetch<UserResponse>(`/users/${userId}/restore`, {
+  const response = await apiFetch<any>(`/users/${userId}/restore`, {
     method: 'POST',
   });
-  return response;
+
+  // restoreUser returns { user } in data
+  return {
+    success: true,
+    user: response.data?.user
+  };
 }
 
 

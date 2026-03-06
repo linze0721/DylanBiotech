@@ -1,6 +1,6 @@
 // src/firebase-admin.ts
 import * as admin from "firebase-admin";
-import * as serviceAccount from "./config/verifymykyc-5f02e-firebase-adminsdk-fbsvc-41079032c4.json"; // ✅ Direct JSON import
+import * as serviceAccount from "./modules/core/config/verifymykyc-5f02e-firebase-adminsdk-fbsvc-41079032c4.json"; // ✅ Direct JSON import
 
 // Initialize only once
 if (!admin.apps.length) {

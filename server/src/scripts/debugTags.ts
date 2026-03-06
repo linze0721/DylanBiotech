@@ -1,8 +1,8 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import path from 'path';
-import Product from '../models/ProductModel';
-import TagCategory from '../models/TagCategory';
+import Product from '../modules/products/models/product.model';
+import TagCategory from '../modules/tag-categories/models/tag-category.model';
 
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 

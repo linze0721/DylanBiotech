@@ -89,14 +89,32 @@ export interface UpdateAdminPermissionsInput {
 /**
  * Fetch admin dashboard statistics
  */
-export async function getDashboardStats(): Promise<DashboardStats> {
-  const response = await apiFetch<ApiResponse<DashboardStats>>('/admin/stats');
 
-  if (!response.success || !response.stats) {
+/**
+ * Fetch admin dashboard statistics
+ */
+export async function getDashboardStats(): Promise<DashboardStats> {
+  // Use 'any' for the generic to avoid type mismatch during unwrapping, 
+  // or define a proper wrapper type if preferred.
+  // The server returns nested structure: { success: true, data: { success: true, stats: { ... } } }
+  // OR just { success: true, data: { stats: { ... } } } depending on controller.
+  // Based on admin.controller.ts: ApiResponse.success(..., { success: true, stats })
+  // So data = { success: true, stats: ... }
+
+  const response = await apiFetch<any>('/admin/stats');
+
+  // Check top-level success
+  if (!response.success) {
     throw new Error(response.message || 'Failed to fetch dashboard statistics');
   }
 
-  return response.stats;
+  // Unwrap data
+  const data = response.data;
+  if (!data || !data.stats) {
+    throw new Error('Invalid response structure for dashboard stats');
+  }
+
+  return data.stats;
 }
 
 /**
@@ -116,16 +134,16 @@ export async function listAdmins(params?: {
   if (params?.search) queryParams.append('search', params.search);
   if (params?.includeDeleted) queryParams.append('includeDeleted', 'true');
 
-  const response = await apiFetch<ListAdminsResponse>(`/admin/admins?${queryParams.toString()}`);
-  return response;
+  const response = await apiFetch<any>(`/admin/admins?${queryParams.toString()}`);
+  return response.data;
 }
 
 /**
  * Get admin by ID (Super admin only)
  */
 export async function getAdminById(adminId: string): Promise<AdminResponse> {
-  const response = await apiFetch<AdminResponse>(`/admin/admins/${adminId}`);
-  return response;
+  const response = await apiFetch<any>(`/admin/admins/${adminId}`);
+  return response.data;
 }
 
 /**
@@ -135,11 +153,11 @@ export async function updateAdminPermissions(
   adminId: string,
   updates: UpdateAdminPermissionsInput
 ): Promise<AdminResponse> {
-  const response = await apiFetch<AdminResponse>(`/admin/admins/${adminId}/permissions`, {
+  const response = await apiFetch<any>(`/admin/admins/${adminId}/permissions`, {
     method: 'PUT',
     body: JSON.stringify(updates),
   });
-  return response;
+  return response.data;
 }
 
 /**
@@ -149,11 +167,11 @@ export async function grantPermission(
   adminId: string,
   permission: Permission
 ): Promise<AdminResponse> {
-  const response = await apiFetch<AdminResponse>(`/admin/admins/${adminId}/permissions/grant`, {
+  const response = await apiFetch<any>(`/admin/admins/${adminId}/permissions/grant`, {
     method: 'POST',
     body: JSON.stringify({ permission }),
   });
-  return response;
+  return response.data;
 }
 
 /**
@@ -163,11 +181,11 @@ export async function revokePermission(
   adminId: string,
   permission: Permission
 ): Promise<AdminResponse> {
-  const response = await apiFetch<AdminResponse>(`/admin/admins/${adminId}/permissions/revoke`, {
+  const response = await apiFetch<any>(`/admin/admins/${adminId}/permissions/revoke`, {
     method: 'POST',
     body: JSON.stringify({ permission }),
   });
-  return response;
+  return response.data;
 }
 
 /**
@@ -193,11 +211,12 @@ export async function promoteUserToAdmin(
  * Get financial analytics
  */
 export async function getFinancialStats(period: 'daily' | 'weekly' | 'monthly'): Promise<any> {
-  const response = await apiFetch<ApiResponse<any>>(`/analytics/financial?period=${period}`);
-  if (!response.success || !response.stats) {
+  // Use `any` for the response type to avoid strict matching errors, then extract `data`
+  const response = await apiFetch<any>(`/analytics/financial?period=${period}`);
+  if (!response.success || !response.data?.stats) {
     throw new Error(response.message || 'Failed to fetch financial stats');
   }
-  return response.stats;
+  return response.data.stats;
 }
 
 /**
@@ -226,10 +245,10 @@ export const updateOrderTracking = async (orderId: string, trackingData: { carri
  * Get inventory analytics
  */
 export async function getInventoryStats(): Promise<any> {
-  const response = await apiFetch<ApiResponse<any>>('/analytics/inventory');
-  if (!response.success || !response.stats) {
+  const response = await apiFetch<any>('/analytics/inventory');
+  if (!response.success || !response.data?.stats) {
     throw new Error(response.message || 'Failed to fetch inventory stats');
   }
-  return response.stats;
+  return response.data.stats;
 }
 

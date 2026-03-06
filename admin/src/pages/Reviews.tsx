@@ -1,19 +1,14 @@
 import { useEffect, useState } from 'react';
 import {
-    Box,
-    Paper,
-    Typography,
-    Chip,
-    IconButton,
-    Rating,
-    Tooltip,
-    Stack
-} from '@mui/material';
-import { DataGrid, type GridColDef, type GridRenderCellParams, type GridPaginationModel } from '@mui/x-data-grid';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import CancelIcon from '@mui/icons-material/Cancel';
-import DeleteIcon from '@mui/icons-material/Delete';
+    FiCheckCircle,
+    FiXCircle,
+    FiTrash2,
+    FiStar,
+    FiMessageSquare,
+} from 'react-icons/fi';
+import { DataTable, Button, type DataTableColumn } from '@dylan/ui';
 import { apiFetch } from '../utils/apiFetch';
+import AdminPageHeader from '../components/common/AdminPageHeader';
 
 interface Review {
     _id: string;
@@ -34,20 +29,27 @@ interface Review {
     createdAt: string;
 }
 
+const STATUS_STYLES: Record<string, string> = {
+    Approved: 'badge-success',
+    Rejected: 'badge-error',
+    Pending: 'bg-yellow-100 text-yellow-800 border border-yellow-200',
+};
+
 const Reviews = () => {
     const [reviews, setReviews] = useState<Review[]>([]);
     const [loading, setLoading] = useState(false);
-    const [page, setPage] = useState(0);
-    const [pageSize, setPageSize] = useState(20);
+    const [page, setPage] = useState(1);
+    const [pageSize] = useState(20);
     const [total, setTotal] = useState(0);
 
     const fetchReviews = async () => {
         setLoading(true);
         try {
-            const res = await apiFetch(`/reviews/admin/all?page=${page + 1}&limit=${pageSize}`);
-            const data = await (res as any).json();
-            setReviews(data.reviews);
-            setTotal(data.total);
+            const res: any = await apiFetch(`/reviews/admin/all?page=${page}&limit=${pageSize}`);
+            if (res.data) {
+                setReviews(res.data.reviews || []);
+                setTotal(res.data.total || 0);
+            }
         } catch (error) {
             console.error("Failed to fetch reviews", error);
         } finally {
@@ -87,120 +89,150 @@ const Reviews = () => {
         }
     };
 
-    const columns: GridColDef[] = [
-        {
-            field: 'product',
-            headerName: 'Product',
-            flex: 1.5,
-            renderCell: (params: GridRenderCellParams) => (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    {params.value?.image && (
-                        <Box component="img" src={params.value.image} sx={{ width: 40, height: 40, borderRadius: 1, objectFit: 'cover' }} />
-                    )}
-                    <Box>
-                        <Typography variant="body2" noWrap sx={{ maxWidth: 200 }}>{params.value?.name}</Typography>
-                    </Box>
-                </Box>
-            )
-        },
-        {
-            field: 'user',
-            headerName: 'User',
-            flex: 1,
-            renderCell: (params: GridRenderCellParams) => (
-                <Box>
-                    <Typography variant="body2">{params.value?.name}</Typography>
-                    <Typography variant="caption" color="text.secondary">{params.value?.email}</Typography>
-                </Box>
-            )
-        },
-        {
-            field: 'rating',
-            headerName: 'Rating',
-            width: 140,
-            renderCell: (params: GridRenderCellParams) => (
-                <Stack>
-                    <Rating value={params.value} readOnly size="small" />
-                    {params.row.isVerifiedPurchase && <Typography variant="caption" color="success.main" sx={{ fontSize: '0.7rem' }}>Verified Purchase</Typography>}
-                </Stack>
-            )
-        },
-        {
-            field: 'comment',
-            headerName: 'Comment',
-            flex: 2,
-        },
-        {
-            field: 'status',
-            headerName: 'Status',
-            width: 120,
-            renderCell: (params: GridRenderCellParams) => {
-                let color: "default" | "primary" | "secondary" | "error" | "info" | "success" | "warning" = "default";
-                if (params.value === 'Approved') color = "success";
-                if (params.value === 'Rejected') color = "error";
-                if (params.value === 'Pending') color = "warning";
+    const totalPages = Math.ceil(total / pageSize);
 
-                return <Chip label={params.value} color={color} size="small" />;
-            }
+    const columns: DataTableColumn<Review>[] = [
+        {
+            key: 'product',
+            label: 'Product',
+            render: (review) => (
+                <div className="flex items-center gap-3">
+                    {review.product?.image && (
+                        <img
+                            src={review.product.image}
+                            alt={review.product?.name}
+                            className="w-10 h-10 rounded-lg object-cover border border-border-subtle"
+                        />
+                    )}
+                    <span className="text-sm font-medium text-text-primary truncate max-w-[200px]">
+                        {review.product?.name}
+                    </span>
+                </div>
+            ),
         },
         {
-            field: 'createdAt',
-            headerName: 'Date',
-            width: 150,
-            valueFormatter: (params: any) => new Date(params.value).toLocaleString()
+            key: 'user',
+            label: 'User',
+            render: (review) => (
+                <div>
+                    <div className="text-sm font-medium text-text-primary">{review.user?.name}</div>
+                    <div className="text-xs text-text-secondary">{review.user?.email}</div>
+                </div>
+            ),
         },
         {
-            field: 'actions',
-            headerName: 'Actions',
-            width: 150,
-            renderCell: (params: GridRenderCellParams) => (
-                <Box>
-                    {params.row.status === 'Pending' && (
+            key: 'rating',
+            label: 'Rating',
+            render: (review) => (
+                <div>
+                    <div className="flex items-center gap-1">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                            <FiStar
+                                key={star}
+                                className={`text-sm ${star <= review.rating ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300'}`}
+                                style={{ fill: star <= review.rating ? '#eab308' : 'none' }}
+                            />
+                        ))}
+                        <span className="text-xs text-text-secondary ml-1">({review.rating})</span>
+                    </div>
+                    {review.isVerifiedPurchase && (
+                        <span className="text-[10px] text-green-600 font-medium">Verified Purchase</span>
+                    )}
+                </div>
+            ),
+        },
+        {
+            key: 'comment',
+            label: 'Comment',
+            render: (review) => (
+                <p className="text-sm text-text-secondary truncate max-w-[250px]" title={review.comment}>
+                    {review.comment}
+                </p>
+            ),
+        },
+        {
+            key: 'status',
+            label: 'Status',
+            render: (review) => (
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_STYLES[review.status] || 'bg-gray-100 text-gray-800'}`}>
+                    {review.status}
+                </span>
+            ),
+        },
+        {
+            key: 'createdAt',
+            label: 'Date',
+            render: (review) => (
+                <span className="text-sm text-text-secondary whitespace-nowrap">
+                    {new Date(review.createdAt).toLocaleDateString()}
+                </span>
+            ),
+        },
+        {
+            key: 'actions',
+            label: 'Actions',
+            align: 'right',
+            render: (review) => (
+                <div className="flex items-center justify-end gap-1">
+                    {review.status === 'Pending' && (
                         <>
-                            <Tooltip title="Approve">
-                                <IconButton color="success" size="small" onClick={() => handleStatusChange(params.row._id, 'Approved')}>
-                                    <CheckCircleIcon />
-                                </IconButton>
-                            </Tooltip>
-                            <Tooltip title="Reject">
-                                <IconButton color="error" size="small" onClick={() => handleStatusChange(params.row._id, 'Rejected')}>
-                                    <CancelIcon />
-                                </IconButton>
-                            </Tooltip>
+                            <Button
+                                variant="ghost"
+                                onClick={() => handleStatusChange(review._id, 'Approved')}
+                                className="p-1.5 text-green-600 hover:text-green-700 hover:bg-green-50"
+                                title="Approve"
+                            >
+                                <FiCheckCircle className="text-lg" />
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                onClick={() => handleStatusChange(review._id, 'Rejected')}
+                                className="p-1.5 text-red-500 hover:text-red-600 hover:bg-red-50"
+                                title="Reject"
+                            >
+                                <FiXCircle className="text-lg" />
+                            </Button>
                         </>
                     )}
-                    <Tooltip title="Delete">
-                        <IconButton color="error" size="small" onClick={() => handleDelete(params.row._id)}>
-                            <DeleteIcon />
-                        </IconButton>
-                    </Tooltip>
-                </Box>
-            )
-        }
+                    <Button
+                        variant="ghost"
+                        onClick={() => handleDelete(review._id)}
+                        className="p-1.5 text-red-500 hover:text-red-600 hover:bg-red-50"
+                        title="Delete"
+                    >
+                        <FiTrash2 className="text-lg" />
+                    </Button>
+                </div>
+            ),
+        },
     ];
 
     return (
-        <Box sx={{ p: 3 }}>
-            <Typography variant="h5" sx={{ mb: 3 }}>Reviews Management</Typography>
-            <Paper sx={{ height: 600, width: '100%' }}>
-                <DataGrid
-                    rows={reviews}
-                    columns={columns}
-                    getRowId={(row: Review) => row._id}
-                    loading={loading}
-                    pagination
-                    paginationMode="server"
-                    rowCount={total}
-                    pageSizeOptions={[20, 50, 100]}
-                    paginationModel={{ page, pageSize }}
-                    onPaginationModelChange={(model: GridPaginationModel) => {
-                        setPage(model.page);
-                        setPageSize(model.pageSize);
-                    }}
-                    disableRowSelectionOnClick
-                />
-            </Paper>
-        </Box>
+        <div className="space-y-6">
+            <AdminPageHeader
+                title="Reviews Management"
+                description="Moderate and manage customer product reviews"
+            />
+
+            <DataTable<Review>
+                columns={columns}
+                data={reviews}
+                rowKey={(review) => review._id}
+                loading={loading}
+                loadingMessage="Loading reviews..."
+                emptyIcon={<FiMessageSquare />}
+                emptyTitle="No reviews found"
+                emptyMessage="No customer reviews to display."
+                pagination={totalPages > 1 ? {
+                    page,
+                    totalPages,
+                    total,
+                    limit: pageSize,
+                    onPageChange: setPage,
+                    itemLabel: 'reviews',
+                } : undefined}
+            />
+        </div>
     );
 };
 

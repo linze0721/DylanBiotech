@@ -1,9 +1,5 @@
-// src/pages/Users.tsx
+import { DataTable, Button, ActionButton } from '@dylan/ui';
 import {
-  FiEdit2 as Edit,
-  FiEye as Visibility,
-  FiTrash2 as Delete,
-  FiRefreshCcw as Restore,
   FiUser as Person,
   FiShield as AdminPanelSettings,
   FiPhone as Phone,
@@ -35,9 +31,9 @@ function Modal({ isOpen, onClose, title, children, footer }: ModalProps) {
       <div className="bg-surface rounded-xl border border-border-subtle shadow-xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         <div className="px-6 py-4 border-b border-border-subtle flex items-center justify-between">
           <h3 className="text-lg font-bold text-text-primary">{title}</h3>
-          <button onClick={onClose} className="text-text-secondary hover:text-text-primary">
+          <Button variant="ghost" onClick={onClose} className="text-text-secondary hover:text-text-primary min-h-0 h-auto p-1 border-none">
             <span className="text-2xl">×</span>
-          </button>
+          </Button>
         </div>
         <div className="p-6">
           {children}
@@ -95,6 +91,10 @@ export default function Users() {
     setNewRole,
     newAdminLevel,
     setNewAdminLevel,
+    newAdminRoleId,
+    setNewAdminRoleId,
+    availableRoles,
+    rolesLoading,
     hardDelete,
     setHardDelete,
     actionLoading,
@@ -131,27 +131,28 @@ export default function Users() {
         title="Users Management"
         description="Manage users, roles, and permissions"
         action={
-          <button
+          <Button
+            variant="ghost"
             onClick={handleFilterReset}
-            className="flex items-center gap-2 px-4 py-2 border border-border-subtle rounded-lg hover:bg-surface-highlight transition-colors text-text-secondary"
+            leftIcon={<FilterList className="text-lg" />}
+            className="border border-border-subtle hover:bg-surface-highlight text-text-secondary"
           >
-            <FilterList className="text-lg" />
             Reset Filters
-          </button>
+          </Button>
         }
       />
 
       {error && (
         <div className="rounded-lg bg-red-50 border border-red-200 p-4 flex items-center justify-between">
           <span className="text-red-700">{error}</span>
-          <button onClick={() => setError(null)} className="text-red-700 hover:text-red-900">×</button>
+          <Button variant="ghost" onClick={() => setError(null)} className="text-red-700 hover:text-red-900 min-h-0 h-auto p-0 border-none">×</Button>
         </div>
       )}
 
       {success && (
         <div className="rounded-lg bg-green-50 border border-green-200 p-4 flex items-center justify-between">
           <span className="text-green-700">{success}</span>
-          <button onClick={() => setSuccess(null)} className="text-green-700 hover:text-green-900">×</button>
+          <Button variant="ghost" onClick={() => setSuccess(null)} className="text-green-700 hover:text-green-900 min-h-0 h-auto p-0 border-none">×</Button>
         </div>
       )}
 
@@ -182,9 +183,9 @@ export default function Users() {
             label="Status"
             onChange={(value) => setDeletedFilter(value as 'all' | 'active' | 'deleted')}
             options={[
+              { value: 'all', label: 'All' },
               { value: 'active', label: 'Active' },
               { value: 'deleted', label: 'Deleted' },
-              { value: 'all', label: 'All' },
             ]}
             fullWidth
           />
@@ -241,128 +242,111 @@ export default function Users() {
         </div>
       </div>
 
-      <div className="card-base overflow-hidden">
-        {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-          </div>
-        ) : (
-          <>
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-surface-highlight border-b border-border-subtle">
-                  <tr>
-                    <th className="table-header">Name</th>
-                    <th className="table-header">Email</th>
-                    <th className="table-header">Phone</th>
-                    <th className="table-header">Role</th>
-                    <th className="table-header">Created</th>
-                    <th className="table-header">Status</th>
-                    <th className="table-header text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="bg-surface divide-y divide-border-subtle">
-                  {users.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="text-center py-8 text-text-secondary">No users found</td>
-                    </tr>
-                  ) : (
-                    users.map((user) => (
-                      <tr key={user._id} className="hover:bg-surface-highlight transition-colors">
-                        <td className="table-cell">
-                          <div className="flex items-center gap-2">
-                            {user.role === 'admin' ? (
-                              <AdminPanelSettings className="text-primary" />
-                            ) : (
-                              <Person className="text-text-secondary" />
-                            )}
-                            <span className="font-medium text-text-primary">{user.name}</span>
-                          </div>
-                        </td>
-                        <td className="table-cell text-text-secondary">{user.email || 'N/A'}</td>
-                        <td className="table-cell">
-                          {user.phone ? (
-                            <div className="flex items-center gap-1 text-green-600">
-                              <Phone fontSize="small" />
-                              <span className="text-sm">{user.phone}</span>
-                            </div>
-                          ) : (
-                            <div className="flex items-center gap-1 text-text-secondary opacity-50">
-                              <PhoneDisabled fontSize="small" />
-                              <span className="text-xs">No phone</span>
-                            </div>
-                          )}
-                        </td>
-                        <td className="table-cell">
-                          {user.role === 'admin' ? (
-                            <span className="badge badge-primary">
-                              {user.adminLevel ? ADMIN_LEVEL_LABELS[user.adminLevel] : 'Admin'}
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">User</span>
-                          )}
-                        </td>
-                        <td className="table-cell">
-                          <div className="flex items-center gap-1 text-text-secondary">
-                            <CalendarToday fontSize="small" />
-                            <span>{new Date(user.createdAt).toLocaleDateString()}</span>
-                          </div>
-                        </td>
-                        <td className="table-cell">
-                          <span className={`badge ${user.isDeleted ? 'badge-error' : 'badge-success'}`}>
-                            {user.isDeleted ? 'Deleted' : 'Active'}
-                          </span>
-                        </td>
-                        <td className="table-cell text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            <button onClick={() => handleViewUser(user._id)} className="p-1.5 text-text-secondary hover:text-primary hover:bg-surface-highlight rounded transition-colors" title="View">
-                              <Visibility fontSize="small" />
-                            </button>
-                            {canManageRoles && !user.isDeleted && (
-                              <button onClick={() => handleOpenRoleDialog(user)} className="p-1.5 text-primary hover:text-accent hover:bg-primary/10 rounded transition-colors" title="Change Role">
-                                <Edit fontSize="small" />
-                              </button>
-                            )}
-                            {canDeleteUsers && !user.isDeleted && (
-                              <button onClick={() => handleOpenDeleteDialog(user)} className="p-1.5 text-red-500 hover:text-red-600 hover:bg-red-50 rounded transition-colors" title="Delete">
-                                <Delete fontSize="small" />
-                              </button>
-                            )}
-                            {canManageUsers && user.isDeleted && (
-                              <button onClick={() => handleOpenRestoreDialog(user)} className="p-1.5 text-green-500 hover:text-green-600 hover:bg-green-50 rounded transition-colors" title="Restore">
-                                <Restore fontSize="small" />
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {totalPages > 1 && (
-              <div className="px-6 py-4 border-t border-border-subtle flex items-center justify-center">
-                <div className="flex items-center gap-2">
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
-                    <button
-                      key={pageNum}
-                      onClick={() => setPage(pageNum)}
-                      className={`px-3 py-1 text-sm rounded-lg transition-colors ${page === pageNum
-                        ? 'bg-primary text-white'
-                        : 'text-text-secondary hover:bg-surface-highlight'
-                        }`}
-                    >
-                      {pageNum}
-                    </button>
-                  ))}
-                </div>
+      <DataTable
+        columns={[
+          {
+            key: 'name',
+            label: 'Name',
+            render: (user: any) => (
+              <div className="flex items-center gap-2">
+                {user.role === 'admin' ? (
+                  <AdminPanelSettings className="text-primary" />
+                ) : (
+                  <Person className="text-text-secondary" />
+                )}
+                <span className="font-medium text-text-primary">{user.name}</span>
               </div>
-            )}
-          </>
-        )}
-      </div>
+            ),
+          },
+          {
+            key: 'email',
+            label: 'Email',
+            render: (user: any) => <span className="text-text-secondary">{user.email || 'N/A'}</span>,
+          },
+          {
+            key: 'phone',
+            label: 'Phone',
+            render: (user: any) => user.phone ? (
+              <div className="flex items-center gap-1 text-green-600">
+                <Phone fontSize="small" />
+                <span className="text-sm">{user.phone}</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1 text-text-secondary opacity-50">
+                <PhoneDisabled fontSize="small" />
+                <span className="text-xs">No phone</span>
+              </div>
+            ),
+          },
+          {
+            key: 'role',
+            label: 'Role',
+            render: (user: any) => user.role === 'admin' ? (
+              <span className="badge badge-primary">
+                {user.adminRoleId && availableRoles.length > 0
+                  ? (availableRoles.find((r: any) => r._id === user.adminRoleId)?.name || 'Admin')
+                  : (user.adminLevel ? ADMIN_LEVEL_LABELS[user.adminLevel as AdminLevel] : 'Admin')
+                }
+              </span>
+            ) : (
+              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">User</span>
+            ),
+          },
+          {
+            key: 'createdAt',
+            label: 'Created',
+            render: (user: any) => (
+              <div className="flex items-center gap-1 text-text-secondary">
+                <CalendarToday fontSize="small" />
+                <span>{new Date(user.createdAt).toLocaleDateString()}</span>
+              </div>
+            ),
+          },
+          {
+            key: 'status',
+            label: 'Status',
+            render: (user: any) => (
+              <span className={`badge ${user.isDeleted ? 'badge-error' : 'badge-success'}`}>
+                {user.isDeleted ? 'Deleted' : 'Active'}
+              </span>
+            ),
+          },
+          {
+            key: 'actions',
+            label: 'Actions',
+            align: 'right' as const,
+            render: (user: any) => (
+              <div className="flex items-center justify-end gap-1">
+                <ActionButton action="view" onClick={() => handleViewUser(user._id)} title="View" />
+                {canManageRoles && !user.isDeleted && (
+                  <ActionButton action="edit" onClick={() => handleOpenRoleDialog(user)} title="Change Role" />
+                )}
+                {canDeleteUsers && !user.isDeleted && (
+                  <ActionButton action="delete" onClick={() => handleOpenDeleteDialog(user)} title="Delete" />
+                )}
+                {canManageUsers && user.isDeleted && (
+                  <ActionButton action="history" onClick={() => handleOpenRestoreDialog(user)} title="Restore" className="!text-green-500 hover:!text-green-600 hover:!bg-green-50 dark:!text-green-400 dark:hover:!bg-green-900/20" />
+                )}
+              </div>
+            ),
+          },
+        ]}
+        data={users}
+        rowKey={(user: any) => user._id}
+        loading={loading}
+        loadingMessage="Loading users..."
+        emptyIcon={<Person />}
+        emptyTitle="No users found"
+        emptyMessage="Try adjusting your filters"
+        pagination={totalPages > 1 ? {
+          page,
+          totalPages,
+          total,
+          limit: 10,
+          onPageChange: setPage,
+          itemLabel: 'users',
+        } : undefined}
+      />
 
       {/* View User Dialog */}
       <Modal
@@ -371,17 +355,16 @@ export default function Users() {
         title="User Details"
         footer={
           <div className="flex gap-2 w-full justify-end">
-            <button onClick={() => setViewDialogOpen(false)} className="px-4 py-2 text-sm font-medium text-text-secondary hover:bg-surface-highlight rounded-lg transition-colors">Close</button>
+            <Button variant="ghost" onClick={() => setViewDialogOpen(false)}>Close</Button>
             {selectedUser && canManageRoles && !selectedUser.isDeleted && (
-              <button
+              <Button
                 onClick={() => {
                   setViewDialogOpen(false);
                   handleOpenRoleDialog(selectedUser);
                 }}
-                className="px-4 py-2 text-sm font-medium bg-primary text-white hover:bg-accent rounded-lg transition-colors"
               >
                 Change Role
-              </button>
+              </Button>
             )}
           </div>
         }
@@ -405,7 +388,12 @@ export default function Users() {
                 <label className="text-xs font-semibold text-text-secondary uppercase">Role</label>
                 <div className="mt-1">
                   {selectedUser.role === 'admin' ? (
-                    <span className="badge badge-primary">{selectedUser.adminLevel ? ADMIN_LEVEL_LABELS[selectedUser.adminLevel] : 'Admin'}</span>
+                    <span className="badge badge-primary">
+                      {selectedUser.adminRoleId && availableRoles.length > 0
+                        ? (availableRoles.find(r => r._id === selectedUser.adminRoleId)?.name || 'Admin')
+                        : (selectedUser.adminLevel ? ADMIN_LEVEL_LABELS[selectedUser.adminLevel] : 'Admin')
+                      }
+                    </span>
                   ) : (
                     <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">User</span>
                   )}
@@ -441,15 +429,14 @@ export default function Users() {
         title="Update User Role"
         footer={
           <div className="flex gap-2 w-full justify-end">
-            <button onClick={() => setRoleDialogOpen(false)} disabled={actionLoading} className="px-4 py-2 text-sm font-medium text-text-secondary hover:bg-surface-highlight rounded-lg transition-colors">Cancel</button>
-            <button
+            <Button variant="ghost" onClick={() => setRoleDialogOpen(false)} disabled={actionLoading}>Cancel</Button>
+            <Button
               onClick={handleUpdateRole}
               disabled={actionLoading}
-              className="px-4 py-2 text-sm font-medium bg-primary text-white hover:bg-accent rounded-lg transition-colors flex items-center gap-2"
+              isLoading={actionLoading}
             >
-              {actionLoading && <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>}
               Update Role
-            </button>
+            </Button>
           </div>
         }
       >
@@ -470,19 +457,42 @@ export default function Users() {
             </div>
 
             {newRole === 'admin' && (
-              <div className="space-y-2 animate-in fade-in slide-in-from-top-1">
-                <label className="block text-sm font-medium text-text-primary">Admin Level</label>
-                <select
-                  value={newAdminLevel}
-                  onChange={(e) => setNewAdminLevel(Number(e.target.value) as AdminLevel)}
-                  className="w-full bg-surface border border-border-subtle rounded-lg px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-primary"
-                >
-                  <option value={1}>Moderator</option>
-                  <option value={2}>Admin</option>
-                  <option value={3}>Super Admin</option>
-                </select>
-                <div className="bg-blue-50 text-blue-700 p-3 rounded-lg text-xs mt-2">
-                  Promoting to admin will grant default permissions for the selected level.
+              <div className="space-y-4 animate-in fade-in slide-in-from-top-1">
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-text-primary">Admin Role</label>
+                  {rolesLoading ? (
+                    <div className="text-sm text-text-secondary">Loading roles...</div>
+                  ) : (
+                    <select
+                      value={newAdminRoleId}
+                      onChange={(e) => setNewAdminRoleId(e.target.value)}
+                      className="w-full bg-surface border border-border-subtle rounded-lg px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-primary"
+                    >
+                      <option value="">-- Select a custom Role --</option>
+                      {availableRoles.map(role => (
+                        <option key={role._id} value={role._id}>{role.name}</option>
+                      ))}
+                    </select>
+                  )}
+                  <p className="text-xs text-text-secondary mt-1">
+                    Select a custom role to grant tailored permissions.
+                  </p>
+                </div>
+
+                <div className="space-y-2 pt-2 border-t border-border-subtle">
+                  <label className="block text-sm font-medium text-text-primary">Legacy Admin Level (Fallback)</label>
+                  <select
+                    value={newAdminLevel}
+                    onChange={(e) => setNewAdminLevel(Number(e.target.value) as AdminLevel)}
+                    className="w-full bg-surface border border-border-subtle rounded-lg px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-primary opacity-80"
+                  >
+                    <option value={1}>Moderator</option>
+                    <option value={2}>Admin</option>
+                    <option value={3}>Super Admin</option>
+                  </select>
+                  <div className="bg-blue-50 text-blue-700 p-3 rounded-lg text-xs mt-2">
+                    Super Admin level bypasses specific role permissions. Use with caution.
+                  </div>
                 </div>
               </div>
             )}
@@ -497,15 +507,15 @@ export default function Users() {
         title="Delete User"
         footer={
           <div className="flex gap-2 w-full justify-end">
-            <button onClick={() => setDeleteDialogOpen(false)} disabled={actionLoading} className="px-4 py-2 text-sm font-medium text-text-secondary hover:bg-surface-highlight rounded-lg transition-colors">Cancel</button>
-            <button
+            <Button variant="ghost" onClick={() => setDeleteDialogOpen(false)} disabled={actionLoading}>Cancel</Button>
+            <Button
+              variant="danger"
               onClick={handleDeleteUser}
               disabled={actionLoading}
-              className="px-4 py-2 text-sm font-medium bg-red-600 text-white hover:bg-red-700 rounded-lg transition-colors flex items-center gap-2"
+              isLoading={actionLoading}
             >
-              {actionLoading && <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>}
               Delete User
-            </button>
+            </Button>
           </div>
         }
       >
@@ -543,15 +553,15 @@ export default function Users() {
         title="Restore User"
         footer={
           <div className="flex gap-2 w-full justify-end">
-            <button onClick={() => setRestoreDialogOpen(false)} disabled={actionLoading} className="px-4 py-2 text-sm font-medium text-text-secondary hover:bg-surface-highlight rounded-lg transition-colors">Cancel</button>
-            <button
+            <Button variant="ghost" onClick={() => setRestoreDialogOpen(false)} disabled={actionLoading}>Cancel</Button>
+            <Button
               onClick={handleRestoreUser}
               disabled={actionLoading}
-              className="px-4 py-2 text-sm font-medium bg-green-600 text-white hover:bg-green-700 rounded-lg transition-colors flex items-center gap-2"
+              isLoading={actionLoading}
+              className="bg-green-600 hover:bg-green-700"
             >
-              {actionLoading && <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>}
               Restore User
-            </button>
+            </Button>
           </div>
         }
       >

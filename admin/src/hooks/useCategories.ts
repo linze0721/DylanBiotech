@@ -127,7 +127,7 @@ export function useCategories() {
     function getParentId(category: Category): string | null {
         if (!category.parent && !category.parentCategory) return null;
         if (typeof category.parent === 'string') return category.parent;
-        if (typeof category.parent === 'object' && category.parent) return category.parent._id;
+        if (typeof category.parent === 'object' && category.parent !== null && category.parent) return category.parent._id;
         if (category.parentCategory) return category.parentCategory;
         return null;
     }
@@ -136,7 +136,7 @@ export function useCategories() {
     function getParentName(category: Category): string {
         if (category.level === 0) return '-';
 
-        if (category.parent && typeof category.parent === 'object') {
+        if (category.parent && typeof category.parent === 'object' && category.parent !== null) {
             return category.parent.name;
         }
 

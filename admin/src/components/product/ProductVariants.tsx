@@ -30,6 +30,7 @@ import {
 } from 'react-icons/fi';
 import type { ProductVariant } from '../../types/product';
 import type { TagCategory } from '../../services/tagCategoryApi';
+import { Button as DylanButton } from '@dylan/ui';
 import { VariantGenerator } from './VariantGenerator';
 import BulkVariantActions from './BulkVariantActions';
 
@@ -523,13 +524,13 @@ export const ProductVariants: React.FC<ProductVariantsProps> = ({
                                                             </label>
                                                         )}
                                                     </div>
-                                                    <button
-                                                        type="button"
+                                                    <DylanButton
+                                                        variant="ghost"
                                                         onClick={() => handleRemoveVariantImage(index, imgIndex)}
-                                                        className="absolute -top-1 -right-1 p-1 bg-red-500 text-white rounded-full shadow opacity-0 group-hover:opacity-100 transition-opacity"
+                                                        className="absolute -top-1 -right-1 p-1 bg-red-500 text-white hover:bg-red-600 hover:text-white rounded-full shadow opacity-0 group-hover:opacity-100 transition-opacity min-h-0 h-auto"
                                                     >
                                                         <FiX className="text-xs" />
-                                                    </button>
+                                                    </DylanButton>
                                                 </div>
                                             );
                                         })}
@@ -538,14 +539,14 @@ export const ProductVariants: React.FC<ProductVariantsProps> = ({
                                         {(variant.images?.length || 0) < 5 && (
                                             <div className="flex-shrink-0">
                                                 <p className="text-xs text-transparent mb-1">Add</p>
-                                                <button
-                                                    type="button"
+                                                <DylanButton
+                                                    variant="ghost"
                                                     onClick={() => handleAddVariantImage(index)}
-                                                    className="w-20 h-20 rounded-lg border-2 border-dashed border-slate-300 hover:border-primary hover:bg-primary/5 flex flex-col items-center justify-center text-slate-400 hover:text-primary transition-colors"
+                                                    className="w-20 h-20 rounded-lg border-2 border-dashed border-slate-300 hover:border-primary hover:bg-primary/5 flex-col text-slate-400 hover:text-primary min-h-0"
                                                 >
                                                     <FiPlus className="text-lg" />
-                                                    <span className="text-xs mt-1">Add</span>
-                                                </button>
+                                                    <span className="text-xs mt-1 block">Add</span>
+                                                </DylanButton>
                                             </div>
                                         )}
                                     </div>

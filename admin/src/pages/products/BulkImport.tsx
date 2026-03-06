@@ -3,13 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import {
     FiUpload,
     FiDownload,
-    FiFile,
     FiCheck,
     FiX,
     FiAlertCircle,
     FiArrowLeft,
     FiInfo,
 } from 'react-icons/fi';
+import { Button } from '@dylan/ui';
 import AdminPageHeader from '../../components/common/AdminPageHeader';
 
 interface CSVRow {
@@ -176,13 +176,14 @@ export default function BulkImport() {
                 title="Bulk Import Products"
                 description="Upload a CSV file to import multiple products at once"
                 action={
-                    <button
+                    <Button
+                        variant="ghost"
                         onClick={() => navigate('/admin/products')}
-                        className="flex items-center gap-2 px-4 py-2 border border-border-subtle rounded-lg hover:bg-surface-highlight transition-colors"
+                        leftIcon={<FiArrowLeft />}
+                        className="border border-border-subtle hover:bg-surface-highlight"
                     >
-                        <FiArrowLeft />
                         Back to Products
-                    </button>
+                    </Button>
                 }
             />
 
@@ -197,13 +198,14 @@ export default function BulkImport() {
                             <p><strong>Optional columns:</strong> {OPTIONAL_COLUMNS.join(', ')}</p>
                             <p>First row must be column headers. Each subsequent row is one product.</p>
                         </div>
-                        <button
+                        <Button
+                            variant="ghost"
                             onClick={downloadTemplate}
-                            className="mt-3 inline-flex items-center gap-2 text-sm text-blue-700 hover:text-blue-900 font-medium"
+                            leftIcon={<FiDownload />}
+                            className="mt-3 text-blue-700 hover:text-blue-900 bg-transparent hover:bg-transparent px-0"
                         >
-                            <FiDownload />
                             Download Template CSV
-                        </button>
+                        </Button>
                     </div>
                 </div>
             </div>
@@ -253,23 +255,14 @@ export default function BulkImport() {
                                 </span>
                             )}
                         </div>
-                        <button
+                        <Button
                             onClick={handleImport}
                             disabled={importing || validCount === 0}
-                            className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                            isLoading={importing}
+                            leftIcon={!importing ? <FiUpload /> : undefined}
                         >
-                            {importing ? (
-                                <>
-                                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                                    Importing... {importProgress}%
-                                </>
-                            ) : (
-                                <>
-                                    <FiUpload />
-                                    Import {validCount} Products
-                                </>
-                            )}
-                        </button>
+                            {importing ? `Importing... ${importProgress}%` : `Import ${validCount} Products`}
+                        </Button>
                     </div>
 
                     <div className="overflow-x-auto max-h-96">
@@ -332,12 +325,12 @@ export default function BulkImport() {
                             <p className="text-sm text-red-700">Failed to import</p>
                         </div>
                     </div>
-                    <button
+                    <Button
                         onClick={() => navigate('/admin/products')}
-                        className="mt-4 w-full px-4 py-2 bg-primary text-white rounded-lg hover:bg-accent transition-colors"
+                        className="mt-4 w-full px-4 py-2"
                     >
                         View All Products
-                    </button>
+                    </Button>
                 </div>
             )}
         </div>

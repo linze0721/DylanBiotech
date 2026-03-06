@@ -3,14 +3,13 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   FiPlus,
-  FiEdit2,
-  FiTrash2,
   FiRefreshCw,
   FiAlertCircle,
   FiCheckCircle,
   FiX,
   FiTag,
 } from 'react-icons/fi';
+import { DataTable, Button, ActionButton, type DataTableColumn } from '@dylan/ui';
 
 import {
   listTagCategories,
@@ -118,16 +117,127 @@ export default function TagCategories() {
     return color.charAt(0).toUpperCase() + color.slice(1);
   }
 
-  if (loading && tags.length === 0) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-text-secondary">Loading tag categories...</p>
+  const columns: DataTableColumn<TagCategory>[] = [
+    {
+      key: 'tag',
+      label: 'Tag',
+      render: (tag) => (
+        <div className="flex items-center gap-3">
+          {tag.icon ? (
+            <img
+              src={tag.icon}
+              alt={tag.name}
+              className="w-10 h-10 rounded-lg object-cover"
+              onError={(e) => {
+                (e.target as HTMLImageElement).style.display = 'none';
+              }}
+            />
+          ) : (
+            <div
+              className="w-10 h-10 rounded-lg flex items-center justify-center text-white text-sm font-semibold"
+              style={{
+                backgroundColor: tag.color || '#6366f1',
+              }}
+            >
+              {tag.name.charAt(0).toUpperCase()}
+            </div>
+          )}
+          <div>
+            <div className="text-sm font-medium text-text-primary">{tag.name}</div>
+            {tag.description && (
+              <div className="text-xs text-text-secondary line-clamp-1 max-w-xs">
+                {tag.description}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
-    );
-  }
+      ),
+    },
+    {
+      key: 'color',
+      label: 'Color',
+      render: (tag) => tag.color ? (
+        <div className="flex items-center gap-2">
+          <div
+            className="w-6 h-6 rounded border border-border-subtle"
+            style={{
+              backgroundColor: tag.color.startsWith('#') ? tag.color : undefined,
+            }}
+          ></div>
+          <span className="text-sm text-text-secondary">{getColorDisplay(tag.color)}</span>
+        </div>
+      ) : (
+        <span className="text-sm text-text-secondary opacity-50">-</span>
+      ),
+    },
+    {
+      key: 'productCount',
+      label: 'Products',
+      render: (tag) => (
+        <span className="text-sm text-text-secondary">{(tag as any).productCount || 0}</span>
+      ),
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      render: (tag) => (
+        <Button
+          variant="ghost"
+          onClick={(e) => { e.stopPropagation(); handleToggleActive(tag); }}
+          disabled={updatingId === tag._id}
+          className={`badge transition-colors cursor-pointer min-h-0 h-auto px-2.5 py-0.5 rounded-full font-medium ${tag.isActive
+            ? 'badge-success hover:bg-opacity-80'
+            : 'badge-error hover:bg-opacity-80'
+            } disabled:opacity-50`}
+        >
+          {updatingId === tag._id ? (
+            <>
+              <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-current"></div>
+              Updating...
+            </>
+          ) : tag.isActive ? (
+            <>
+              <FiCheckCircle className="text-xs" />
+              Active
+            </>
+          ) : (
+            <>
+              <FiX className="text-xs" />
+              Inactive
+            </>
+          )}
+        </Button>
+      ),
+    },
+    {
+      key: 'slug',
+      label: 'Slug',
+      render: (tag) => (
+        <code className="text-xs text-text-secondary bg-surface-highlight px-2 py-1 rounded">
+          {tag.slug}
+        </code>
+      ),
+    },
+    {
+      key: 'actions',
+      label: 'Actions',
+      align: 'right',
+      render: (tag) => (
+        <div className="flex items-center justify-end gap-2">
+          <ActionButton
+            action="edit"
+            onClick={() => handleEdit(tag._id)}
+            title="Edit"
+          />
+          <ActionButton
+            action="delete"
+            onClick={() => setShowDeleteConfirm({ id: tag._id, name: tag.name })}
+            title="Delete"
+          />
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -135,13 +245,12 @@ export default function TagCategories() {
         title="Tag Categories"
         description="Manage product tags (Best Seller, New Arrival, etc.)"
         action={
-          <button
+          <Button
             onClick={() => navigate('/admin/tag-categories/new')}
-            className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-accent transition-colors"
+            leftIcon={<FiPlus className="text-lg" />}
           >
-            <FiPlus className="text-lg" />
             Add Tag Category
-          </button>
+          </Button>
         }
       />
 
@@ -156,12 +265,13 @@ export default function TagCategories() {
                 <p className="text-red-700 text-sm mt-1">{error}</p>
               </div>
             </div>
-            <button
+            <Button
+              variant="ghost"
               onClick={() => setError(null)}
-              className="text-red-600 hover:text-red-800"
+              className="text-red-600 hover:text-red-800 p-2"
             >
               <FiX className="text-lg" />
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -198,172 +308,39 @@ export default function TagCategories() {
           <p className="text-sm text-text-secondary">
             Showing {filteredTags.length} of {tags.length} tag categories
           </p>
-          <button
+          <Button
+            variant="ghost"
             onClick={loadTags}
             disabled={loading}
-            className="flex items-center gap-2 px-3 py-1.5 text-sm text-text-secondary hover:text-text-primary hover:bg-surface-highlight rounded-lg transition-colors disabled:opacity-50"
+            className="text-sm text-text-secondary hover:text-text-primary hover:bg-surface-highlight px-3 py-1.5 min-h-0 h-auto"
+            leftIcon={<FiRefreshCw className={`text-sm ${loading ? 'animate-spin' : ''}`} />}
           >
-            <FiRefreshCw className={`text-sm ${loading ? 'animate-spin' : ''}`} />
             Refresh
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Tags Table */}
-      {filteredTags.length === 0 ? (
-        <div className="bg-surface rounded-xl border border-border-subtle p-12 text-center">
-          <FiTag className="text-4xl text-text-secondary opacity-50 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-text-primary mb-2">No tag categories found</h3>
-          <p className="text-text-secondary mb-4">
-            {tags.length === 0
-              ? 'Get started by creating your first tag category'
-              : 'Try adjusting your filters'}
-          </p>
-          {tags.length === 0 && (
-            <button
-              onClick={() => navigate('/admin/tag-categories/new')}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-accent transition-colors"
-            >
-              <FiPlus className="text-lg" />
-              Add Tag Category
-            </button>
-          )}
-        </div>
-      ) : (
-        <div className="bg-surface rounded-xl border border-border-subtle overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-surface-highlight border-b border-border-subtle">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-text-secondary uppercase tracking-wider">
-                    Tag
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-text-secondary uppercase tracking-wider">
-                    Color
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-text-secondary uppercase tracking-wider">
-                    Products
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-text-secondary uppercase tracking-wider">
-                    Status
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-text-secondary uppercase tracking-wider">
-                    Slug
-                  </th>
-                  <th className="px-6 py-3 text-right text-xs font-semibold text-text-secondary uppercase tracking-wider">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-surface divide-y divide-border-subtle">
-                {filteredTags.map((tag) => (
-                  <tr key={tag._id} className="hover:bg-surface-highlight transition-colors">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-3">
-                        {tag.icon ? (
-                          <img
-                            src={tag.icon}
-                            alt={tag.name}
-                            className="w-10 h-10 rounded-lg object-cover"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).style.display = 'none';
-                            }}
-                          />
-                        ) : (
-                          <div
-                            className="w-10 h-10 rounded-lg flex items-center justify-center text-white text-sm font-semibold"
-                            style={{
-                              backgroundColor: tag.color || '#6366f1',
-                            }}
-                          >
-                            {tag.name.charAt(0).toUpperCase()}
-                          </div>
-                        )}
-                        <div>
-                          <div className="text-sm font-medium text-text-primary">{tag.name}</div>
-                          {tag.description && (
-                            <div className="text-xs text-text-secondary line-clamp-1 max-w-xs">
-                              {tag.description}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {tag.color ? (
-                        <div className="flex items-center gap-2">
-                          <div
-                            className="w-6 h-6 rounded border border-border-subtle"
-                            style={{
-                              backgroundColor: tag.color.startsWith('#') ? tag.color : undefined,
-                            }}
-                          ></div>
-                          <span className="text-sm text-text-secondary">{getColorDisplay(tag.color)}</span>
-                        </div>
-                      ) : (
-                        <span className="text-sm text-text-secondary opacity-50">-</span>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="text-sm text-text-secondary">{tag.productCount || 0}</span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <button
-                        onClick={() => handleToggleActive(tag)}
-                        disabled={updatingId === tag._id}
-                        className={`badge transition-colors cursor-pointer ${tag.isActive
-                          ? 'badge-success hover:bg-opacity-80'
-                          : 'badge-error hover:bg-opacity-80'
-                          } disabled:opacity-50`}
-                      >
-                        {updatingId === tag._id ? (
-                          <>
-                            <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-current"></div>
-                            Updating...
-                          </>
-                        ) : tag.isActive ? (
-                          <>
-                            <FiCheckCircle className="text-xs" />
-                            Active
-                          </>
-                        ) : (
-                          <>
-                            <FiX className="text-xs" />
-                            Inactive
-                          </>
-                        )}
-                      </button>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <code className="text-xs text-text-secondary bg-surface-highlight px-2 py-1 rounded">
-                        {tag.slug}
-                      </code>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => handleEdit(tag._id)}
-                          className="text-primary hover:text-accent p-2 hover:bg-secondary rounded-lg transition-colors"
-                          title="Edit"
-                        >
-                          <FiEdit2 className="text-lg" />
-                        </button>
-                        <button
-                          onClick={() => setShowDeleteConfirm({ id: tag._id, name: tag.name })}
-                          className="text-red-500 hover:text-red-400 p-2 hover:bg-red-50/10 rounded-lg transition-colors"
-                          title="Delete"
-                        >
-                          <FiTrash2 className="text-lg" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+      <DataTable<TagCategory>
+        columns={columns}
+        data={filteredTags}
+        rowKey={(tag) => tag._id}
+        loading={loading && tags.length === 0}
+        loadingMessage="Loading tag categories..."
+        emptyIcon={<FiTag />}
+        emptyTitle="No tag categories found"
+        emptyMessage={tags.length === 0
+          ? 'Get started by creating your first tag category'
+          : 'Try adjusting your filters'}
+        emptyAction={tags.length === 0 ? (
+          <Button
+            onClick={() => navigate('/admin/tag-categories/new')}
+            leftIcon={<FiPlus className="text-lg" />}
+          >
+            Add Tag Category
+          </Button>
+        ) : undefined}
+      />
 
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
@@ -380,26 +357,21 @@ export default function TagCategories() {
               cannot be undone.
             </p>
             <div className="flex items-center justify-end gap-3">
-              <button
+              <Button
+                variant="ghost"
                 onClick={() => setShowDeleteConfirm(null)}
-                className="px-4 py-2 text-text-secondary bg-surface-highlight rounded-lg hover:bg-border-subtle transition-colors"
+                className="text-text-secondary bg-surface-highlight hover:bg-border-subtle"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="danger"
                 onClick={() => handleDelete(showDeleteConfirm.id)}
                 disabled={deletingId === showDeleteConfirm.id}
-                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                isLoading={deletingId === showDeleteConfirm.id}
               >
-                {deletingId === showDeleteConfirm.id ? (
-                  <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                    Deleting...
-                  </>
-                ) : (
-                  'Delete'
-                )}
-              </button>
+                Delete
+              </Button>
             </div>
           </div>
         </div>

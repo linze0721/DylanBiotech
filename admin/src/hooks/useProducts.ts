@@ -54,15 +54,16 @@ export function useProducts(options: UseProductsOptions = {}) {
         loadCategoriesData();
     }, []);
 
-    // Extract unique brands from products
+    // Extract unique brands from products and merge with existing ones
     useEffect(() => {
         if (products.length > 0) {
-            const uniqueBrands = [...new Set(products.map(p => p.brand))].sort();
+            const uniqueBrands = [...new Set(products.map(p => p.brand))].filter(Boolean).sort();
             setBrands(prevBrands => {
-                // Only update if brands have actually changed to avoid infinite loops if this was a dependency
-                const newBrandsJSON = JSON.stringify(uniqueBrands);
+                // Merge to avoid losing brands when products are filtered
+                const mergedBrands = [...new Set([...prevBrands, ...uniqueBrands])].sort();
+                const newBrandsJSON = JSON.stringify(mergedBrands);
                 const prevBrandsJSON = JSON.stringify(prevBrands);
-                return newBrandsJSON !== prevBrandsJSON ? uniqueBrands : prevBrands;
+                return newBrandsJSON !== prevBrandsJSON ? mergedBrands : prevBrands;
             });
         }
     }, [products]);

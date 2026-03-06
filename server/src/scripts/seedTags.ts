@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
-import TagCategory from '../models/TagCategory';
-import connectDB from '../config/db';
+import TagCategory from '../modules/tag-categories/models/tag-category.model';
+import connectDB from '../modules/core/config/db.config';
 
 dotenv.config();
 

@@ -145,7 +145,7 @@ export default function Analytics() {
           <Grid size={{ xs: 12, lg: 8 }}>
             <Paper sx={{ p: 3, height: 400 }}>
               <Typography variant="h6" gutterBottom>Revenue vs Cost vs Profit</Typography>
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={marginData}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="_id" />
@@ -162,7 +162,7 @@ export default function Analytics() {
           <Grid size={{ xs: 12, lg: 4 }}>
             <Paper sx={{ p: 3, height: 400 }}>
               <Typography variant="h6" gutterBottom>Profit Margin Trend</Typography>
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={marginData}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="_id" />
@@ -178,7 +178,7 @@ export default function Analytics() {
           <Grid size={{ xs: 12 }}>
             <Paper sx={{ p: 3, height: 400 }}>
               <Typography variant="h6" gutterBottom>Tax Collection</Typography>
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer width="100%" height={300}>
                 <AreaChart data={taxData}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="_id" />
@@ -204,7 +204,7 @@ export default function Analytics() {
         <Grid size={{ xs: 12, md: 6 }}>
           <Paper sx={{ p: 3, height: 400 }}>
             <Typography variant="h6" gutterBottom>Products by Category</Typography>
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height={300}>
               <BarChart data={categoryData} layout="vertical">
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis type="number" />
@@ -219,12 +219,12 @@ export default function Analytics() {
         <Grid size={{ xs: 12, md: 6 }}>
           <Paper sx={{ p: 3, height: 400 }}>
             <Typography variant="h6" gutterBottom>Inventory Value by Category</Typography>
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height={300}>
               <BarChart data={categoryData} layout="vertical">
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis type="number" tickFormatter={(value) => `₹${value / 1000}k`} />
+                <XAxis type="number" tickFormatter={(value: any) => `₹${(value || 0) / 1000}k`} />
                 <YAxis dataKey="_id" type="category" width={100} />
-                <Tooltip formatter={(value: number) => `₹${value.toLocaleString()}`} cursor={{ fill: 'transparent' }} />
+                <Tooltip formatter={(value: any) => `₹${(value || 0).toLocaleString()}`} cursor={{ fill: 'transparent' }} />
                 <Legend />
                 <Bar dataKey="value" fill="#82ca9d" name="Inventory Value" />
               </BarChart>
@@ -234,7 +234,7 @@ export default function Analytics() {
         <Grid size={{ xs: 12 }}>
           <Paper sx={{ p: 3, height: 400 }}>
             <Typography variant="h6" gutterBottom>Stock Status Overview</Typography>
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height={300}>
               <BarChart data={stockStatusData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="name" />

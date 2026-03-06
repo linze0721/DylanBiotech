@@ -1,0 +1,10 @@
+// Profile Components - Barrel Export
+export { AddressTab } from './AddressTab';
+export { EmptyState } from './EmptyState';
+export { OrdersTab } from './OrdersTab';
+export { ProfileForm } from './ProfileForm';
+export { ProfileOverview } from './ProfileOverview';
+export { ProfileTab } from './ProfileTab';
+export { ReturnRequestModal } from './ReturnRequestModal';
+export { SettingsTab } from './SettingsTab';
+export { WishlistTab } from './WishlistTab';

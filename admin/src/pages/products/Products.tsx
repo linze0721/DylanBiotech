@@ -1,27 +1,13 @@
 import { useNavigate } from 'react-router-dom';
-import {
-  FiPlus,
-  FiEdit,
-  FiTrash2,
-  FiEye,
-  FiFilter,
-  FiX,
-  FiChevronLeft,
-  FiChevronRight,
-  FiAlertCircle,
-  FiStar,
-  FiPackage,
-  FiClock,
-  FiCheckSquare,
-  FiSquare,
-  FiCopy,
-} from 'react-icons/fi';
+import { FiPlus, FiTrash2, FiFilter, FiX, FiAlertCircle, FiStar, FiPackage, FiCheckSquare, FiSquare } from 'react-icons/fi';
 import { useState } from 'react';
+import { DataTable, Button, ActionButton } from '@dylan/ui';
 
 import AdminPageHeader from '../../components/common/AdminPageHeader';
 import AdminSearchInput from '../../components/common/AdminSearchInput';
 import AdminFilterSelect from '../../components/common/AdminFilterSelect';
 import ProductStockHistory from '../../components/products/ProductStockHistory';
+import ProductVariantsModal from '../../components/products/ProductVariantsModal';
 import { useProducts } from '../../hooks/useProducts';
 import { duplicateProduct } from '../../services/productApi';
 
@@ -61,11 +47,19 @@ export default function Products() {
   } = useProducts();
 
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
-  const [historyProduct, setHistoryProduct] = useState<{ id: string; name: string } | null>(null);
+  const [historyProduct, setHistoryProduct] = useState<{ id: string; name: string; sku?: string } | null>(null);
 
   const handleOpenHistory = (id: string, name: string) => {
     setHistoryProduct({ id, name });
     setHistoryModalOpen(true);
+  };
+
+  const [variantsModalOpen, setVariantsModalOpen] = useState(false);
+  const [variantsProduct, setVariantsProduct] = useState<{ id: string; name: string } | null>(null);
+
+  const handleOpenVariants = (id: string, name: string) => {
+    setVariantsProduct({ id, name });
+    setVariantsModalOpen(true);
   };
 
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
@@ -91,13 +85,12 @@ export default function Products() {
         title="Products"
         description="Manage all your products"
         action={
-          <button
+          <Button
             onClick={() => navigate('/admin/products/new')}
-            className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-accent transition-colors font-medium"
+            leftIcon={<FiPlus className="text-lg" />}
           >
-            <FiPlus className="text-lg" />
             Add Product
-          </button>
+          </Button>
         }
       />
 
@@ -119,39 +112,42 @@ export default function Products() {
         <div className="bg-primary text-white p-4 rounded-xl flex items-center justify-between shadow-lg animate-in slide-in-from-top-2">
           <div className="flex items-center gap-3">
             <span className="font-semibold">{selectedIds.length} selected</span>
-            <button
+            <Button
+              variant="ghost"
               onClick={() => handleSelectAll(false)}
-              className="text-sm underline opacity-80 hover:opacity-100"
+              className="text-sm underline opacity-80 hover:opacity-100 min-h-0 h-auto p-0 border-none hover:bg-transparent"
             >
               Clear selection
-            </button>
+            </Button>
           </div>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="ghost"
               onClick={() => handleBulkAction('activate')}
               disabled={isBulkLoading}
-              className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-medium transition-colors"
+              className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white min-h-0 h-auto border-none"
             >
               Activate
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
               onClick={() => handleBulkAction('deactivate')}
               disabled={isBulkLoading}
-              className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-medium transition-colors"
+              className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white min-h-0 h-auto border-none"
             >
               Deactivate
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => handleBulkAction('delete')}
               disabled={isBulkLoading}
-              className="px-3 py-1.5 bg-red-500 hover:bg-red-600 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
+              className="px-3 py-1.5 bg-red-500 hover:bg-red-600 text-white min-h-0 h-auto border-none flex items-center gap-2"
             >
               {isBulkLoading ? 'Processing...' : (
                 <>
                   <FiTrash2 /> Delete
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -170,31 +166,28 @@ export default function Products() {
           </div>
 
           {/* Filter Toggle */}
-          <button
+          <Button
+            variant={showFilters || hasActiveFilters ? 'outline' : 'secondary'}
             onClick={() => setShowFilters(!showFilters)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors ${showFilters || hasActiveFilters
-              ? 'bg-secondary border-primary/30 text-primary'
-              : 'bg-surface border-border-subtle text-text-secondary hover:bg-surface-highlight'
-              }`}
+            leftIcon={<FiFilter className="text-lg" />}
           >
-            <FiFilter className="text-lg" />
-            <span>Filters</span>
+            Filters
             {hasActiveFilters && (
-              <span className="bg-primary text-white text-xs px-2 py-0.5 rounded-full">
+              <span className="bg-primary text-white text-xs px-2 py-0.5 rounded-full ml-2">
                 {[selectedCategory, selectedBrand, featuredFilter !== null, searchTerm].filter(Boolean).length}
               </span>
             )}
-          </button>
+          </Button>
 
           {/* Clear Filters */}
           {hasActiveFilters && (
-            <button
+            <Button
+              variant="ghost"
               onClick={handleClearFilters}
-              className="flex items-center gap-2 px-4 py-2 text-text-secondary hover:text-text-primary hover:bg-surface-highlight rounded-lg border border-border-subtle transition-colors"
+              leftIcon={<FiX className="text-lg" />}
             >
-              <FiX className="text-lg" />
               Clear
-            </button>
+            </Button>
           )}
         </div>
 
@@ -251,278 +244,230 @@ export default function Products() {
       </div>
 
       {/* Products Table */}
-      <div className="card-base overflow-hidden">
-        {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-              <p className="text-text-secondary">Loading products...</p>
-            </div>
-          </div>
-        ) : products.length === 0 ? (
-          <div className="text-center py-12">
-            <FiPackage className="mx-auto text-4xl text-text-secondary mb-4 opacity-50" />
-            <h3 className="text-lg font-semibold text-text-primary mb-2">No products found</h3>
-            <p className="text-text-secondary mb-4">
-              {hasActiveFilters
-                ? 'Try adjusting your filters or search terms'
-                : 'Get started by adding your first product'}
-            </p>
-            {!hasActiveFilters && (
-              <button
-                onClick={() => navigate('/admin/products/new')}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-accent transition-colors"
+      <DataTable
+        columns={[
+          {
+            key: 'select',
+            label: (
+              <Button
+                variant="ghost"
+                onClick={(e) => { e.stopPropagation(); handleSelectAll(selectedIds.length !== products.length || products.length === 0); }}
+                className="text-text-secondary hover:text-primary min-h-0 h-auto p-1 border-none"
+                title="Select All on page"
               >
-                <FiPlus className="text-lg" />
-                Add Product
-              </button>
-            )}
-          </div>
-        ) : (
-          <>
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-surface-highlight border-b border-border-subtle">
-                  <tr>
-                    <th className="table-header w-12 text-center">
-                      <button
-                        onClick={() => handleSelectAll(selectedIds.length !== products.length)}
-                        className="text-text-secondary hover:text-primary transition-colors"
-                      >
-                        {selectedIds.length === products.length && products.length > 0 ? (
-                          <FiCheckSquare className="text-xl text-primary" />
-                        ) : (
-                          <FiSquare className="text-xl" />
-                        )}
-                      </button>
-                    </th>
-                    <th className="table-header">
-                      Product
-                    </th>
-                    <th className="table-header">
-                      Brand
-                    </th>
-                    <th className="table-header">
-                      Category
-                    </th>
-                    <th className="table-header">
-                      Price
-                    </th>
-                    <th className="table-header">
-                      Stock
-                    </th>
-                    <th className="table-header">
-                      Status
-                    </th>
-                    <th className="table-header text-right">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-surface divide-y divide-border-subtle">
-                  {products.map((product) => {
-                    const isLowStock = product.stock <= (product.lowStockThreshold || 10);
-                    return (
-                      <tr key={product._id} className={`transition-colors ${selectedIds.includes(product._id) ? 'bg-primary/5' : 'hover:bg-surface-highlight'}`}>
-                        <td className="table-cell text-center">
-                          <button
-                            onClick={() => handleSelectProduct(product._id, !selectedIds.includes(product._id))}
-                            className="text-text-secondary hover:text-primary transition-colors"
-                          >
-                            {selectedIds.includes(product._id) ? (
-                              <FiCheckSquare className="text-xl text-primary" />
-                            ) : (
-                              <FiSquare className="text-xl" />
-                            )}
-                          </button>
-                        </td>
-                        <td className="table-cell">
-                          <div className="flex items-center gap-3">
-                            <div className="w-16 h-16 rounded-lg border border-border-subtle overflow-hidden bg-surface-highlight flex-shrink-0 relative">
-                              {product.image ? (
-                                <img
-                                  src={product.image}
-                                  alt={product.name}
-                                  className="w-full h-full object-cover"
-                                  onError={(e) => {
-                                    (e.target as HTMLImageElement).src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="64" height="64"%3E%3Crect width="64" height="64" fill="%23e2e8f0"/%3E%3Ctext x="50%25" y="50%25" text-anchor="middle" dy=".3em" fill="%2394a3b8" font-size="10"%3ENo Image%3C/text%3E%3C/svg%3E';
-                                  }}
-                                />
-                              ) : (
-                                <div className="w-full h-full flex items-center justify-center text-text-secondary text-xs opacity-50">
-                                  No Image
-                                </div>
-                              )}
-                              {isLowStock && (
-                                <div className="absolute top-0 right-0 bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-bl-lg font-bold">
-                                  LOW
-                                </div>
-                              )}
-                            </div>
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <p className="text-main truncate">{product.name}</p>
-                                {product.featured && (
-                                  <FiStar className="text-yellow-500 flex-shrink-0" title="Featured" />
-                                )}
-                              </div>
-                              <p className="text-xs text-text-secondary truncate mt-1">
-                                {product.description.substring(0, 50)}
-                                {product.description.length > 50 ? '...' : ''}
-                              </p>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="table-cell">
-                          <span className="text-main">{product.brand}</span>
-                        </td>
-                        <td className="table-cell">
-                          <span className="text-subtle">
-                            {typeof product.mainCategory === 'object' && product.mainCategory
-                              ? product.mainCategory.name
-                              : product.mainCategory || 'N/A'}
-                          </span>
-                        </td>
-                        <td className="table-cell">
-                          <span className="text-main">₹{product.price.toFixed(2)}</span>
-                        </td>
-                        <td className="table-cell">
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`text-sm font-medium ${isLowStock ? 'text-red-600' : product.stock < 50 ? 'text-orange-600' : 'text-green-600'
-                                }`}
-                            >
-                              {product.stock}
-                            </span>
-                            {isLowStock && <FiAlertCircle className="text-red-500 text-sm" title="Low Stock" />}
-                          </div>
-                        </td>
-                        <td className="table-cell">
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`badge ${product.isActive ? 'badge-success' : 'badge-error'}`}
-                            >
-                              {product.isActive ? 'Active' : 'Inactive'}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="table-cell text-right">
-                          <div className="flex items-center justify-end gap-2">
-                            <button
-                              onClick={() => handleOpenHistory(product._id, product.name)}
-                              className="p-2 text-text-secondary hover:text-primary hover:bg-surface-highlight rounded-lg transition-colors"
-                              title="Stock History"
-                            >
-                              <FiClock className="text-lg" />
-                            </button>
-                            <button
-                              onClick={() => navigate(`/admin/products/${product._id}`)}
-                              className="p-2 text-primary hover:text-accent hover:bg-secondary rounded-lg transition-colors"
-                              title="View"
-                            >
-                              <FiEye className="text-lg" />
-                            </button>
-                            <button
-                              onClick={() => navigate(`/admin/products/${product._id}/edit`)}
-                              className="btn-icon-ghost"
-                              title="Edit"
-                            >
-                              <FiEdit className="text-lg" />
-                            </button>
-                            <button
-                              onClick={() => handleDuplicateProduct(product._id, product.name)}
-                              disabled={duplicatingId === product._id}
-                              className="p-2 text-purple-600 hover:text-purple-500 hover:bg-purple-50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                              title="Duplicate"
-                            >
-                              {duplicatingId === product._id ? (
-                                <div className="w-5 h-5 border-2 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
-                              ) : (
-                                <FiCopy className="text-lg" />
-                              )}
-                            </button>
-                            <button
-                              onClick={() => handleDeleteProduct(product._id, product.name)}
-                              disabled={deletingId === product._id}
-                              className="p-2 text-red-500 hover:text-red-400 hover:bg-red-50/10 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                              title="Delete"
-                            >
-                              {deletingId === product._id ? (
-                                <div className="w-5 h-5 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
-                              ) : (
-                                <FiTrash2 className="text-lg" />
-                              )}
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="px-6 py-4 border-t border-border-subtle flex items-center justify-between">
-                <div className="text-sm text-text-secondary">
-                  Showing <span className="font-medium text-text-primary">{(page - 1) * limit + 1}</span> to{' '}
-                  <span className="font-medium text-text-primary">{Math.min(page * limit, total)}</span> of{' '}
-                  <span className="font-medium text-text-primary">{total}</span> products
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    disabled={page === 1}
-                    className="p-2 border border-border-subtle rounded-lg hover:bg-surface-highlight disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                  >
-                    <FiChevronLeft className="text-lg" />
-                  </button>
-                  <div className="flex items-center gap-1">
-                    {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                      let pageNum;
-                      if (totalPages <= 5) {
-                        pageNum = i + 1;
-                      } else if (page <= 3) {
-                        pageNum = i + 1;
-                      } else if (page >= totalPages - 2) {
-                        pageNum = totalPages - 4 + i;
-                      } else {
-                        pageNum = page - 2 + i;
-                      }
-                      return (
-                        <button
-                          key={pageNum}
-                          onClick={() => setPage(pageNum)}
-                          className={`px-3 py-1 text-sm rounded-lg transition-colors ${page === pageNum
-                            ? 'bg-primary text-white'
-                            : 'text-text-secondary hover:bg-surface-highlight'
-                            }`}
-                        >
-                          {pageNum}
-                        </button>
-                      );
-                    })}
+                {products.length > 0 && selectedIds.length === products.length ? (
+                  <FiCheckSquare className="text-xl text-primary" />
+                ) : (
+                  <FiSquare className="text-xl" />
+                )}
+              </Button>
+            ),
+            align: 'center' as const,
+            headerClassName: 'w-12',
+            render: (product: any) => (
+              <Button
+                variant="ghost"
+                onClick={(e) => { e.stopPropagation(); handleSelectProduct(product._id, !selectedIds.includes(product._id)); }}
+                className="text-text-secondary hover:text-primary min-h-0 h-auto p-0 border-none"
+              >
+                {selectedIds.includes(product._id) ? (
+                  <FiCheckSquare className="text-xl text-primary" />
+                ) : (
+                  <FiSquare className="text-xl" />
+                )}
+              </Button>
+            ),
+          },
+          {
+            key: 'product',
+            label: 'Product',
+            render: (product: any) => {
+              const isLowStock = product.stock <= (product.lowStockThreshold || 10);
+              return (
+                <div className="flex items-center gap-3">
+                  <div className="w-16 h-16 rounded-lg border border-border-subtle overflow-hidden bg-surface-highlight flex-shrink-0 relative">
+                    {product.image ? (
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="64" height="64"%3E%3Crect width="64" height="64" fill="%23e2e8f0"/%3E%3Ctext x="50%25" y="50%25" text-anchor="middle" dy=".3em" fill="%2394a3b8" font-size="10"%3ENo Image%3C/text%3E%3C/svg%3E';
+                        }}
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-text-secondary text-xs opacity-50">
+                        No Image
+                      </div>
+                    )}
+                    {isLowStock && (
+                      <div className="absolute top-0 right-0 bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-bl-lg font-bold">
+                        LOW
+                      </div>
+                    )}
                   </div>
-                  <button
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={page === totalPages}
-                    className="p-2 border border-border-subtle rounded-lg hover:bg-surface-highlight disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                  >
-                    <FiChevronRight className="text-lg" />
-                  </button>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <p className="text-main truncate">{product.name}</p>
+                      {product.featured && (
+                        <FiStar className="text-yellow-500 flex-shrink-0" title="Featured" />
+                      )}
+                    </div>
+                    <p className="text-xs text-text-secondary truncate mt-1">
+                      {product.description.substring(0, 50)}
+                      {product.description.length > 50 ? '...' : ''}
+                    </p>
+                  </div>
                 </div>
+              );
+            },
+          },
+          {
+            key: 'brand',
+            label: 'Brand',
+            render: (product: any) => <span className="text-main">{product.brand}</span>,
+          },
+          {
+            key: 'category',
+            label: 'Category',
+            render: (product: any) => (
+              <span className="text-subtle">
+                {typeof product.mainCategory === 'object' && product.mainCategory !== null && product.mainCategory
+                  ? product.mainCategory.name
+                  : product.mainCategory || 'N/A'}
+              </span>
+            ),
+          },
+          {
+            key: 'price',
+            label: 'Price',
+            render: (product: any) => <span className="text-main">₹{product.price.toFixed(2)}</span>,
+          },
+          {
+            key: 'stock',
+            label: 'Stock',
+            render: (product: any) => {
+              const objHasVariants = product.variants && product.variants.length > 0;
+              const isLowStock = product.stock <= (product.lowStockThreshold || 10);
+              return (
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`text-sm font-medium ${isLowStock ? 'text-red-600' : product.stock < 50 ? 'text-orange-600' : 'text-green-600'}`}
+                  >
+                    {product.stock}
+                  </span>
+                  {isLowStock && <FiAlertCircle className="text-red-500 text-sm" title="Low Stock" />}
+                  {objHasVariants && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleOpenVariants(product._id, product.name);
+                      }}
+                      className="ml-2 h-7 px-2 text-xs"
+                    >
+                      Variants
+                    </Button>
+                  )}
+                </div>
+              );
+            },
+          },
+          {
+            key: 'status',
+            label: 'Status',
+            render: (product: any) => (
+              <span className={`badge ${product.isActive ? 'badge-success' : 'badge-error'}`}>
+                {product.isActive ? 'Active' : 'Inactive'}
+              </span>
+            ),
+          },
+          {
+            key: 'actions',
+            label: 'Actions',
+            align: 'right' as const,
+            render: (product: any) => (
+              <div className="flex items-center justify-end gap-2">
+                <ActionButton
+                  action="history"
+                  onClick={() => handleOpenHistory(product._id, product.name)}
+                />
+                <ActionButton
+                  action="view"
+                  onClick={() => navigate(`/admin/products/${product._id}`)}
+                />
+                <ActionButton
+                  action="edit"
+                  onClick={() => navigate(`/admin/products/${product._id}/edit`)}
+                />
+                <ActionButton
+                  action="duplicate"
+                  onClick={() => handleDuplicateProduct(product._id, product.name)}
+                  disabled={duplicatingId === product._id}
+                  loading={duplicatingId === product._id}
+                />
+                <ActionButton
+                  action="delete"
+                  onClick={() => handleDeleteProduct(product._id, product.name)}
+                  disabled={deletingId === product._id}
+                  loading={deletingId === product._id}
+                />
               </div>
-            )}
-          </>
-        )}
-      </div>
+            ),
+          },
+        ]}
+        data={products}
+        rowKey={(product: any) => product._id}
+        loading={loading}
+        loadingMessage="Loading products..."
+        emptyIcon={<FiPackage />}
+        emptyTitle="No products found"
+        emptyMessage={hasActiveFilters ? 'Try adjusting your filters or search terms' : 'Get started by adding your first product'}
+        emptyAction={
+          !hasActiveFilters ? (
+            <Button
+              onClick={() => navigate('/admin/products/new')}
+              className="px-4 py-2"
+              leftIcon={<FiPlus className="text-lg" />}
+            >
+              Add Product
+            </Button>
+          ) : undefined
+        }
+        rowClassName={(product: any) =>
+          selectedIds.includes(product._id) ? 'bg-primary/5' : 'hover:bg-surface-highlight'
+        }
+        pagination={totalPages > 1 ? {
+          page,
+          totalPages,
+          total,
+          limit,
+          onPageChange: setPage,
+          itemLabel: 'products',
+        } : undefined}
+      />
       {/* History Modal */}
       {historyModalOpen && historyProduct && (
         <ProductStockHistory
           productId={historyProduct.id}
           productName={historyProduct.name}
+          variantSku={historyProduct.sku}
           onClose={() => setHistoryModalOpen(false)}
+        />
+      )}
+
+      {/* Variants Modal */}
+      {variantsModalOpen && variantsProduct && (
+        <ProductVariantsModal
+          productId={variantsProduct.id}
+          productName={variantsProduct.name}
+          onClose={() => setVariantsModalOpen(false)}
+          onViewHistory={(variantSku, variantName) => {
+            // Give history modal all needed details and open it
+            setHistoryProduct({ id: variantsProduct.id, name: variantName, sku: variantSku });
+            setHistoryModalOpen(true);
+          }}
         />
       )}
     </div>

@@ -7,7 +7,6 @@ import {
   FiUpload,
   FiAlertCircle,
   FiCheckCircle,
-  FiRefreshCw,
   FiImage,
 } from 'react-icons/fi';
 import {
@@ -21,6 +20,7 @@ import {
   type CreateCategoryData,
   type UpdateCategoryData,
 } from '../../services/categoryApi';
+import { Button } from '@dylan/ui';
 import AdminPageHeader from '../../components/common/AdminPageHeader';
 import { isValidImageUrl, validateImageFile, getImagePreview as getImagePreviewUtil } from '../../utils/imageValidation';
 
@@ -84,16 +84,16 @@ export default function AddCategory() {
 
         // If level 2, we need to find the grandparent
         if (category.level === 2) {
-          const parentId = typeof category.parent === 'object' ? category.parent._id : category.parent;
+          const parentId = typeof category.parent === 'object' && category.parent !== null ? category.parent._id : category.parent;
           if (parentId) {
             const parentCat = await getCategoryById(parentId);
             if (parentCat && parentCat.parent) {
-              const grandParentId = typeof parentCat.parent === 'object' ? parentCat.parent._id : parentCat.parent;
+              const grandParentId = typeof parentCat.parent === 'object' && parentCat.parent !== null ? parentCat.parent._id : parentCat.parent;
               setSelectedParentId(grandParentId || '');
             }
           }
         } else if (category.level === 1) {
-          const parentId = typeof category.parent === 'object' ? category.parent._id : category.parent;
+          const parentId = typeof category.parent === 'object' && category.parent !== null ? category.parent._id : category.parent;
           setSelectedParentId(parentId || '');
         }
 
@@ -140,7 +140,7 @@ export default function AddCategory() {
   useEffect(() => {
     if (selectedParentId) {
       const filtered = mainCategories.filter((cat) => {
-        const parentId = typeof cat.parent === 'object' ? cat.parent._id : cat.parent;
+        const parentId = typeof cat.parent === 'object' && cat.parent !== null ? cat.parent._id : cat.parent;
         return parentId === selectedParentId;
       });
       setFilteredMainCategories(filtered);
@@ -349,13 +349,14 @@ export default function AddCategory() {
         title={categoryId ? 'Edit Category' : 'Add Category'}
         description={categoryId ? 'Update category information' : 'Create a new product category'}
         action={
-          <button
+          <Button
+            variant="ghost"
             onClick={() => navigate('/admin/categories')}
-            className="flex items-center gap-2 px-4 py-2 text-text-secondary bg-surface-highlight rounded-lg hover:bg-border-subtle transition-colors"
+            className="text-text-secondary bg-surface-highlight hover:bg-border-subtle"
+            leftIcon={<FiX className="text-lg" />}
           >
-            <FiX className="text-lg" />
             Cancel
-          </button>
+          </Button>
         }
       />
 
@@ -612,16 +613,17 @@ export default function AddCategory() {
                 alt="Category preview"
                 className="w-full h-full object-cover"
               />
-              <button
+              <Button
+                variant="ghost"
                 type="button"
                 onClick={() => {
                   setImageFile(null);
                   setFormData((prev) => ({ ...prev, image: '' }));
                 }}
-                className="absolute top-2 right-2 p-1.5 bg-red-600 text-white rounded-full hover:bg-red-700 transition-colors"
+                className="absolute top-2 right-2 p-1.5 bg-red-600 text-white rounded-full hover:bg-red-700 min-h-0 h-auto w-auto"
               >
                 <FiX className="text-sm" />
-              </button>
+              </Button>
             </div>
           )}
 
@@ -695,30 +697,22 @@ export default function AddCategory() {
 
         {/* Form Actions */}
         <div className="flex items-center justify-end gap-3 pt-4 border-t border-border-subtle">
-          <button
+          <Button
             type="button"
+            variant="ghost"
             onClick={() => navigate('/admin/categories')}
-            className="px-6 py-2 text-text-secondary bg-surface-highlight rounded-lg hover:bg-border-subtle transition-colors"
+            className="text-text-secondary bg-surface-highlight hover:bg-border-subtle"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
             disabled={loading}
-            className="flex items-center gap-2 px-6 py-2 bg-primary text-white rounded-lg hover:bg-accent transition-colors disabled:opacity-50"
+            isLoading={loading}
+            leftIcon={!loading ? <FiSave /> : undefined}
           >
-            {loading ? (
-              <>
-                <FiRefreshCw className="animate-spin" />
-                Saving...
-              </>
-            ) : (
-              <>
-                <FiSave />
-                {categoryId ? 'Update Category' : 'Create Category'}
-              </>
-            )}
-          </button>
+            {categoryId ? 'Update Category' : 'Create Category'}
+          </Button>
         </div>
       </form>
     </div>

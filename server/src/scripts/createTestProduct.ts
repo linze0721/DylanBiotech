@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
-import ProductModel from '../models/ProductModel';
-import CategoryModel from '../models/CategoryModel';
+import ProductModel from '../modules/products/models/product.model';
+import CategoryModel from '../modules/categories/models/category.model';
 import path from 'path';
 
 // Load env vars

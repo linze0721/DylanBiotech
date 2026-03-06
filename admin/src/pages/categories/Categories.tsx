@@ -17,7 +17,6 @@ import { CSS } from '@dnd-kit/utilities';
 import {
   FiPlus,
   FiEdit2,
-  FiTrash2,
   FiRefreshCw,
   FiAlertCircle,
   FiX,
@@ -31,6 +30,7 @@ import {
   FiMove,
   FiSave,
 } from 'react-icons/fi';
+import { Button, ActionButton } from '@dylan/ui';
 import { type Category } from '../../services/categoryApi';
 import AdminPageHeader from '../../components/common/AdminPageHeader';
 import { useCategories } from '../../hooks/useCategories';
@@ -102,25 +102,24 @@ function SortableCategoryCard({ category, onEdit, onDelete, onClick }: {
         </div>
 
         <div className="flex items-center gap-2 pt-4 border-t border-border-subtle">
-          <button
+          <Button
+            variant="secondary"
             onClick={(e) => {
               e.stopPropagation();
               onEdit(category._id);
             }}
-            className="flex-1 flex items-center justify-center gap-1 px-3 py-2 text-sm text-primary bg-secondary rounded-lg hover:bg-secondary/80 transition-colors"
+            className="flex-1 text-primary hover:bg-secondary/80"
+            leftIcon={<FiEdit2 className="text-sm" />}
           >
-            <FiEdit2 className="text-sm" />
             Edit
-          </button>
-          <button
+          </Button>
+          <ActionButton
+            action="delete"
             onClick={(e) => {
               e.stopPropagation();
               onDelete(category._id, category.name);
             }}
-            className="p-2 text-red-600 hover:bg-red-50/10 rounded-lg transition-colors"
-          >
-            <FiTrash2 className="text-lg" />
-          </button>
+          />
         </div>
       </div>
     </div>
@@ -195,13 +194,14 @@ function SortableTableRow({ category, onEdit, onDelete, onClick, getParentName, 
         {getParentName(category)}
       </td>
       <td className="px-6 py-4 whitespace-nowrap">
-        <button
+        <Button
+          variant="ghost"
           onClick={(e) => {
             e.stopPropagation();
             handleToggleActive(category);
           }}
           disabled={updatingId === category._id}
-          className={`badge transition-colors cursor-pointer ${category.isActive
+          className={`badge transition-colors cursor-pointer min-h-0 h-auto px-2.5 py-0.5 rounded-full font-medium ${category.isActive
             ? 'badge-success hover:bg-opacity-80'
             : 'badge-error hover:bg-opacity-80'
             } disabled:opacity-50`}
@@ -222,7 +222,7 @@ function SortableTableRow({ category, onEdit, onDelete, onClick, getParentName, 
               Inactive
             </>
           )}
-        </button>
+        </Button>
       </td>
       <td className="px-6 py-4 whitespace-nowrap">
         <code className="text-xs text-text-secondary bg-surface-highlight px-2 py-1 rounded">
@@ -232,37 +232,34 @@ function SortableTableRow({ category, onEdit, onDelete, onClick, getParentName, 
       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
         <div className="flex items-center justify-end gap-2">
           {category.level === 1 && (
-            <button
+            <Button
+              variant="ghost"
               onClick={(e) => {
                 e.stopPropagation();
                 onClick();
               }}
-              className="text-primary hover:text-accent p-2 hover:bg-secondary rounded-lg transition-colors"
+              className="text-primary hover:text-accent p-2 hover:bg-secondary"
               title="View Subcategories"
             >
               <FiChevronRight className="text-lg" />
-            </button>
+            </Button>
           )}
-          <button
+          <ActionButton
+            action="edit"
             onClick={(e) => {
               e.stopPropagation();
               onEdit(category._id);
             }}
-            className="text-primary hover:text-accent p-2 hover:bg-secondary rounded-lg transition-colors"
             title="Edit"
-          >
-            <FiEdit2 className="text-lg" />
-          </button>
-          <button
+          />
+          <ActionButton
+            action="delete"
             onClick={(e) => {
               e.stopPropagation();
               onDelete(category._id, category.name);
             }}
-            className="text-red-500 hover:text-red-400 p-2 hover:bg-red-50/10 rounded-lg transition-colors"
             title="Delete"
-          >
-            <FiTrash2 className="text-lg" />
-          </button>
+          />
         </div>
       </td>
     </tr>
@@ -334,31 +331,22 @@ export default function Categories() {
         action={
           <div className="flex items-center gap-3">
             {hasChanges && (
-              <button
+              <Button
                 onClick={handleSaveOrder}
                 disabled={saving}
-                className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+                isLoading={saving}
+                className="bg-green-600 text-white hover:bg-green-700"
+                leftIcon={!saving ? <FiSave className="text-lg" /> : undefined}
               >
-                {saving ? (
-                  <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                    Saving...
-                  </>
-                ) : (
-                  <>
-                    <FiSave className="text-lg" />
-                    Save Order
-                  </>
-                )}
-              </button>
+                Save Order
+              </Button>
             )}
-            <button
+            <Button
               onClick={() => navigate('/admin/categories/new')}
-              className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-accent transition-colors"
+              leftIcon={<FiPlus className="text-lg" />}
             >
-              <FiPlus className="text-lg" />
               Add Category
-            </button>
+            </Button>
           </div>
         }
       />
@@ -374,12 +362,13 @@ export default function Categories() {
                 <p className="text-red-700 text-sm mt-1">{error}</p>
               </div>
             </div>
-            <button
+            <Button
+              variant="ghost"
               onClick={() => setError(null)}
-              className="text-red-600 hover:text-red-800"
+              className="text-red-600 hover:text-red-800 p-2"
             >
               <FiX className="text-lg" />
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -387,27 +376,27 @@ export default function Categories() {
       {/* Breadcrumb Navigation */}
       <div className="bg-surface rounded-xl border border-border-subtle p-4">
         <div className="flex items-center gap-2 text-sm">
-          <button
+          <Button
+            variant="ghost"
             onClick={() => {
               setSelectedParent(null);
               setSelectedMain(null);
             }}
-            className={`flex items-center gap-1 px-3 py-1.5 rounded-lg transition-colors ${!selectedParent ? 'bg-secondary text-primary font-semibold' : 'text-text-secondary hover:bg-surface-highlight'
-              }`}
+            className={`flex items-center gap-1 px-3 py-1.5 min-h-0 h-auto ${!selectedParent ? 'bg-secondary text-primary font-semibold' : 'text-text-secondary hover:bg-surface-highlight'}`}
+            leftIcon={<FiHome className="text-sm" />}
           >
-            <FiHome className="text-sm" />
             All Categories
-          </button>
+          </Button>
           {selectedParent && (
             <>
               <FiChevronRight className="text-text-secondary" />
-              <button
+              <Button
+                variant="ghost"
                 onClick={() => setSelectedMain(null)}
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-lg transition-colors ${!selectedMain ? 'bg-secondary text-primary font-semibold' : 'text-text-secondary hover:bg-surface-highlight'
-                  }`}
+                className={`px-3 py-1.5 min-h-0 h-auto ${!selectedMain ? 'bg-secondary text-primary font-semibold' : 'text-text-secondary hover:bg-surface-highlight'}`}
               >
                 {selectedParent.name}
-              </button>
+              </Button>
             </>
           )}
           {selectedMain && (
@@ -423,14 +412,15 @@ export default function Categories() {
           <p className="text-xs text-text-secondary">
             Level {currentView === 'parent' ? '0' : currentView === 'main' ? '1' : '2'} • {displayCategories.length} categories
           </p>
-          <button
+          <Button
+            variant="ghost"
             onClick={loadCategories}
             disabled={loading}
-            className="flex items-center gap-2 px-3 py-1.5 text-xs text-text-secondary hover:text-text-primary hover:bg-surface-highlight rounded-lg transition-colors disabled:opacity-50"
+            className="text-xs text-text-secondary hover:text-text-primary hover:bg-surface-highlight px-3 py-1.5 min-h-0 h-auto"
+            leftIcon={<FiRefreshCw className={`text-sm ${loading ? 'animate-spin' : ''}`} />}
           >
-            <FiRefreshCw className={`text-sm ${loading ? 'animate-spin' : ''}`} />
             Refresh
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -550,22 +540,14 @@ export default function Categories() {
                         </p>
 
                         {/* Toggle to show list */}
-                        <button
+                        <Button
+                          variant="ghost"
                           onClick={() => setShowDeleteConfirm(prev => prev ? { ...prev, showList: !prev.showList } : null)}
-                          className="flex items-center gap-1 mt-2 font-medium text-sm hover:opacity-80 transition-opacity"
+                          className="mt-2 font-medium text-sm hover:opacity-80 px-2 py-1 min-h-0 h-auto"
+                          leftIcon={showDeleteConfirm.showList ? <FiChevronUp className="text-sm" /> : <FiChevronDown className="text-sm" />}
                         >
-                          {showDeleteConfirm.showList ? (
-                            <>
-                              <FiChevronUp className="text-sm" />
-                              Hide categories
-                            </>
-                          ) : (
-                            <>
-                              <FiChevronDown className="text-sm" />
-                              Show {showDeleteConfirm.descendantsCount} categories
-                            </>
-                          )}
-                        </button>
+                          {showDeleteConfirm.showList ? 'Hide categories' : `Show ${showDeleteConfirm.descendantsCount} categories`}
+                        </Button>
 
                         {/* List of categories */}
                         {showDeleteConfirm.showList && (
@@ -594,28 +576,21 @@ export default function Categories() {
             )}
             {!showDeleteConfirm.loading && (
               <div className="flex items-center justify-end gap-3">
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => setShowDeleteConfirm(null)}
-                  className="px-4 py-2 text-text-secondary bg-surface-highlight rounded-lg hover:bg-border-subtle transition-colors"
+                  className="text-text-secondary bg-surface-highlight hover:bg-border-subtle"
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="danger"
                   onClick={() => handleDelete(showDeleteConfirm.id)}
                   disabled={deletingId === showDeleteConfirm.id}
-                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                  isLoading={deletingId === showDeleteConfirm.id}
                 >
-                  {deletingId === showDeleteConfirm.id ? (
-                    <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                      Deleting...
-                    </>
-                  ) : (
-                    <>
-                      Delete{showDeleteConfirm.descendantsCount > 0 && ` (${showDeleteConfirm.descendantsCount + 1} total)`}
-                    </>
-                  )}
-                </button>
+                  Delete{showDeleteConfirm.descendantsCount > 0 && ` (${showDeleteConfirm.descendantsCount + 1} total)`}
+                </Button>
               </div>
             )}
           </div>

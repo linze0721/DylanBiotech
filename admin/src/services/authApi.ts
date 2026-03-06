@@ -29,15 +29,28 @@ export type LoginResponse = {
   token: string;
 };
 
+
+export interface AuthApiResponse {
+  success: boolean;
+  message: string;
+  data: LoginResponse;
+}
+
 /**
  * Login with email and password
  */
 export async function login(credentials: LoginCredentials): Promise<LoginResponse> {
-  const data = await apiFetch<LoginResponse>('/auth/login', {
+  const response = await apiFetch<AuthApiResponse>('/auth/login', {
     method: 'POST',
     body: JSON.stringify(credentials),
     credentials: 'include', //  Required to accept httpOnly cookie
   });
+
+  if (!response.success || !response.data) {
+    throw new Error(response.message || 'Login failed');
+  }
+
+  const data = response.data;
 
   // Store token in localStorage
   if (data.token) {
@@ -54,12 +67,24 @@ export function logout(): void {
   localStorage.removeItem('accessToken');
 }
 
+
+export interface UserApiResponse {
+  success: boolean;
+  message: string;
+  data: User;
+}
+
 /**
  * Get current user from token (verify token is valid)
  */
 export async function getCurrentUser(): Promise<User> {
-  const response = await apiFetch<User>('/users/profile');
-  return response;
+  const response = await apiFetch<UserApiResponse>('/users/profile');
+
+  if (!response.success || !response.data) {
+    throw new Error(response.message || 'Failed to fetch user profile');
+  }
+
+  return response.data;
 }
 
 /**

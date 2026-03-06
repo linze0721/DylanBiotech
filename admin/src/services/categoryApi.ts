@@ -49,13 +49,14 @@ export async function listCategories(options?: ListCategoriesOptions): Promise<C
   const queryString = queryParams.toString();
   const endpoint = `/categories${queryString ? `?${queryString}` : ''}`;
 
-  const response = await apiFetch<ApiResponse<Category>>(endpoint);
+  const response = await apiFetch<any>(endpoint);
 
-  if (!response.success || !response.categories) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to fetch categories');
   }
 
-  return response.categories;
+  // getAllCategories controller returns categories array directly in data
+  return response.data;
 }
 
 /**
@@ -94,13 +95,14 @@ export async function getChildCategories(subCategoryId: string): Promise<Categor
  * Get category by slug
  */
 export async function getCategoryBySlug(slug: string): Promise<Category> {
-  const response = await apiFetch<ApiResponse<Category>>(`/categories/${slug}`);
+  const response = await apiFetch<any>(`/categories/${slug}`);
 
-  if (!response.success || !response.category) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to fetch category');
   }
 
-  return response.category;
+  // getCategoryBySlug controller returns category directly in data
+  return response.data;
 }
 
 /**
@@ -125,32 +127,34 @@ export interface CreateCategoryData {
 }
 
 export async function createCategoryWithFile(formData: FormData): Promise<Category> {
-  const response = await apiFetch<ApiResponse<Category>>('/categories', {
+  const response = await apiFetch<any>('/categories', {
     method: 'POST',
     body: formData,
   });
 
-  if (!response.success || !response.category) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to create category');
   }
 
-  return response.category;
+  // createCategory controller returns category directly in data
+  return response.data;
 }
 
 /**
  * Create a new category (URL only)
  */
 export async function createCategory(data: CreateCategoryData): Promise<Category> {
-  const response = await apiFetch<ApiResponse<Category>>('/categories', {
+  const response = await apiFetch<any>('/categories', {
     method: 'POST',
     body: JSON.stringify(data),
   });
 
-  if (!response.success || !response.category) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to create category');
   }
 
-  return response.category;
+  // createCategory controller returns category directly in data
+  return response.data;
 }
 
 /**
@@ -164,32 +168,34 @@ export interface UpdateCategoryData {
 }
 
 export async function updateCategoryWithFile(id: string, formData: FormData): Promise<Category> {
-  const response = await apiFetch<ApiResponse<Category>>(`/categories/${id}`, {
+  const response = await apiFetch<any>(`/categories/${id}`, {
     method: 'PUT',
     body: formData,
   });
 
-  if (!response.success || !response.category) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to update category');
   }
 
-  return response.category;
+  // updateCategory controller returns category directly in data
+  return response.data;
 }
 
 /**
  * Update a category (URL only)
  */
 export async function updateCategory(id: string, data: UpdateCategoryData): Promise<Category> {
-  const response = await apiFetch<ApiResponse<Category>>(`/categories/${id}`, {
+  const response = await apiFetch<any>(`/categories/${id}`, {
     method: 'PUT',
     body: JSON.stringify(data),
   });
 
-  if (!response.success || !response.category) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to update category');
   }
 
-  return response.category;
+  // updateCategory controller returns category directly in data
+  return response.data;
 }
 
 /**
@@ -205,27 +211,31 @@ export async function deleteCategory(id: string): Promise<void> {
  * Get count of all descendants (children, grandchildren) for a category
  */
 export async function getCategoryDescendantsCount(id: string): Promise<number> {
-  const response = await apiFetch<{ success: boolean; count: number }>(`/categories/${id}/descendants-count`);
-  return response.count || 0;
+  const response = await apiFetch<any>(`/categories/${id}/descendants-count`);
+  // Controller returns { count } inside data
+  // response.data is { count: number }
+  return response.data?.count || 0;
 }
 
 /**
  * Get list of all descendants for a category
  */
 export async function getCategoryDescendants(id: string): Promise<Category[]> {
-  const response = await apiFetch<{ success: boolean; descendants: Category[] }>(`/categories/${id}/descendants`);
-  return response.descendants || [];
+  const response = await apiFetch<any>(`/categories/${id}/descendants`);
+  // Controller returns descendants array directly in data
+  return response.data || [];
 }
 
 /**
  * Reorder categories
  */
 export async function reorderCategories(updates: Array<{ id: string; order: number }>): Promise<{ success: boolean; updated: number }> {
-  const response = await apiFetch<{ success: boolean; updated: number }>('/categories/reorder', {
+  const response = await apiFetch<any>('/categories/reorder', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ updates }),
   });
-  return response;
+  // Controller returns result directly in data
+  return response.data;
 }
 

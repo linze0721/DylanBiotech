@@ -9,7 +9,6 @@ import {
     FiZap,
     FiPlus,
     FiInfo,
-    FiDollarSign,
     FiFolder,
     FiImage,
     FiSearch,
@@ -18,6 +17,8 @@ import {
     FiBox,
 } from 'react-icons/fi';
 import { useProductForm } from '../../hooks/useProductForm';
+import { BiRupee } from 'react-icons/bi';
+import { Button } from '@dylan/ui';
 
 // Import components
 import { ProductBasicInfo } from '../../components/product/ProductBasicInfo';
@@ -125,25 +126,23 @@ export default function AddProduct() {
                     <div className="flex items-center gap-3">
                         {/* Quick Mode Toggle */}
                         {!isEditMode && (
-                            <button
+                            <Button
                                 type="button"
+                                variant={quickMode ? 'primary' : 'secondary'}
                                 onClick={() => setQuickMode(!quickMode)}
-                                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all ${quickMode
-                                    ? 'bg-amber-500 text-white shadow-lg shadow-amber-500/30'
-                                    : 'bg-surface-highlight text-text-secondary hover:text-text-primary'
-                                    }`}
+                                className={quickMode ? 'bg-amber-500 hover:bg-amber-600 shadow-amber-500/30' : ''}
+                                leftIcon={<FiZap className={quickMode ? 'animate-pulse' : ''} />}
                             >
-                                <FiZap className={quickMode ? 'animate-pulse' : ''} />
-                                <span>{quickMode ? 'Quick Mode ON' : 'Quick Mode'}</span>
-                            </button>
+                                {quickMode ? 'Quick Mode ON' : 'Quick Mode'}
+                            </Button>
                         )}
-                        <button
+                        <Button
+                            variant="ghost"
                             onClick={() => navigate('/admin/products')}
-                            className="flex items-center gap-2 px-4 py-2 text-text-secondary hover:text-text-primary hover:bg-surface-highlight rounded-lg transition-colors"
+                            leftIcon={<FiX className="text-lg" />}
                         >
-                            <FiX className="text-lg" />
-                            <span>Cancel</span>
-                        </button>
+                            Cancel
+                        </Button>
                     </div>
                 }
             />
@@ -181,20 +180,21 @@ export default function AddProduct() {
                             </div>
                         </div>
                         <div className="flex items-center gap-2">
-                            <button
+                            <Button
                                 type="button"
+                                variant="ghost"
                                 onClick={dismissDraft}
-                                className="px-3 py-1.5 text-sm text-blue-600 hover:bg-blue-100 rounded transition-colors"
+                                className="text-blue-600 hover:bg-blue-100"
                             >
                                 Discard
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                                 type="button"
                                 onClick={restoreDraft}
-                                className="px-3 py-1.5 text-sm bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                                className="bg-blue-500 hover:bg-blue-600"
                             >
                                 Restore Draft
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>
@@ -292,7 +292,7 @@ export default function AddProduct() {
                 <CollapsibleSection
                     id="pricing"
                     title="Pricing"
-                    icon={<FiDollarSign size={20} />}
+                    icon={<BiRupee size={20} />}
                     hasError={pricingErrors > 0}
                     errorCount={pricingErrors}
                     persistKey="addProduct"
@@ -471,44 +471,35 @@ export default function AddProduct() {
                     </div>
 
                     <div className="flex items-center gap-3">
-                        <button
+                        <Button
                             type="button"
+                            variant="ghost"
                             onClick={() => navigate('/admin/products')}
-                            className="px-6 py-2.5 text-text-secondary hover:text-text-primary hover:bg-surface-highlight rounded-lg transition-colors font-medium"
                         >
                             Cancel
-                        </button>
+                        </Button>
 
                         {/* Save & Add Another - Only in Quick Mode for new products */}
                         {quickMode && !isEditMode && (
-                            <button
+                            <Button
                                 type="button"
                                 onClick={handleSaveAndAddAnother}
                                 disabled={loading}
-                                className="flex items-center gap-2 px-6 py-2.5 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition-colors font-medium disabled:opacity-50"
+                                className="bg-emerald-500 hover:bg-emerald-600"
+                                leftIcon={<FiPlus className="text-lg" />}
                             >
-                                <FiPlus className="text-lg" />
-                                <span>Save & Add Another</span>
-                            </button>
+                                Save & Add Another
+                            </Button>
                         )}
 
-                        <button
+                        <Button
                             type="submit"
                             disabled={loading}
-                            className="flex items-center gap-2 px-6 py-2.5 bg-primary text-white rounded-lg hover:bg-accent transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                            isLoading={loading}
+                            leftIcon={!loading ? <FiSave className="text-lg" /> : undefined}
                         >
-                            {loading ? (
-                                <>
-                                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                                    <span>{isEditMode ? 'Updating...' : 'Creating...'}</span>
-                                </>
-                            ) : (
-                                <>
-                                    <FiSave className="text-lg" />
-                                    <span>{isEditMode ? 'Update Product' : 'Create Product'}</span>
-                                </>
-                            )}
-                        </button>
+                            {isEditMode ? 'Update Product' : 'Create Product'}
+                        </Button>
                     </div>
                 </div>
             </form>

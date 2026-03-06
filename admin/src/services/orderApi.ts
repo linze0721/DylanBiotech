@@ -105,14 +105,30 @@ export async function getAllOrders(params?: {
     if (params?.limit) queryParams.append('limit', params.limit.toString());
     if (params?.status) queryParams.append('status', params.status);
 
-    return apiFetch<OrdersResponse>(`/orders/admin/all?${queryParams.toString()}`);
+    const response = await apiFetch<any>(`/orders/admin/all?${queryParams.toString()}`);
+
+    // getAllOrders (Admin) returns { orders, pagination } in data
+    return response.data;
 }
 
 /**
  * Get order by ID
  */
 export async function getOrderById(id: string): Promise<OrderResponse> {
-    return apiFetch<OrderResponse>(`/orders/admin/${id}`);
+    const response = await apiFetch<any>(`/orders/admin/${id}`);
+
+    // getOrderById (Admin) returns { order } in data
+    // OrderResponse expects { success: boolean, order: IOrder } 
+    // But apiFetch unwraps JSON.
+    // response.data is { order: ... }
+    // We need to return { success: true, order: response.data.order } to match interface?
+    // OR change interface? OrderResponse interface has success and order.
+    // server returns { success, data: { order } }
+
+    return {
+        success: true,
+        order: response.data.order
+    };
 }
 
 /**
@@ -126,8 +142,14 @@ export async function updateOrderStatus(
         note?: string;
     }
 ): Promise<OrderResponse> {
-    return apiFetch<OrderResponse>(`/orders/${id}/status`, {
+    const response = await apiFetch<any>(`/orders/${id}/status`, {
         method: 'PUT',
         body: JSON.stringify(data),
     });
+
+    // updateOrderStatus returns { order } in data
+    return {
+        success: true,
+        order: response.data.order
+    };
 }

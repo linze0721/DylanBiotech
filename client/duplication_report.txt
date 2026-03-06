@@ -1,0 +1,211 @@
+Clone found (typescript):
+ - [1m[32msrc/hooks/carousel/useReducedMotion.ts[39m[22m [1:1 - 16:2] (15 lines, 161 tokens)
+   [1m[32msrc/hooks/ui/useReducedMotion.ts[39m[22m [1:1 - 16:2]
+
+Clone found (tsx):
+ - [1m[32msrc/components/profile/AddressTab.tsx[39m[22m [199:32 - 213:8] (14 lines, 103 tokens)
+   [1m[32msrc/components/profile/AddressTab.tsx[39m[22m [177:27 - 191:17]
+
+Clone found (tsx):
+ - [1m[32msrc/components/products/ProductImageGallery.tsx[39m[22m [60:74 - 75:2] (15 lines, 86 tokens)
+   [1m[32msrc/components/products/ProductImageGallery.tsx[39m[22m [42:76 - 56:3]
+
+Clone found (tsx):
+ - [1m[32msrc/components/products/ProductImageGallery.tsx[39m[22m [76:23 - 89:3] (13 lines, 109 tokens)
+   [1m[32msrc/components/products/ProductImageGallery.tsx[39m[22m [25:25 - 41:2]
+
+Clone found (tsx):
+ - [1m[32msrc/components/products/ProductCarousel.tsx[39m[22m [64:5 - 75:13] (11 lines, 96 tokens)
+   [1m[32msrc/components/products/ProductGrid.tsx[39m[22m [38:5 - 48:2]
+
+Clone found (javascript):
+ - [1m[32msrc/components/layout/Navigation.tsx[39m[22m [229:15 - 262:24] (33 lines, 217 tokens)
+   [1m[32msrc/components/layout/ProfileDrawer.tsx[39m[22m [106:29 - 139:42]
+
+Clone found (tsx):
+ - [1m[32msrc/components/layout/Navigation.tsx[39m[22m [303:15 - 336:25] (33 lines, 206 tokens)
+   [1m[32msrc/components/layout/ProfileDrawer.tsx[39m[22m [180:11 - 213:49]
+
+Clone found (tsx):
+ - [1m[32msrc/components/layout/Navigation.tsx[39m[22m [365:13 - 385:19] (20 lines, 143 tokens)
+   [1m[32msrc/components/layout/ProfileDrawer.tsx[39m[22m [242:9 - 262:37]
+
+Clone found (tsx):
+ - [1m[32msrc/components/layout/DesktopNav.tsx[39m[22m [84:17 - 92:25] (8 lines, 83 tokens)
+   [1m[32msrc/components/layout/Navigation.tsx[39m[22m [497:23 - 505:27]
+
+Clone found (tsx):
+ - [1m[32msrc/components/layout/DesktopNav.tsx[39m[22m [113:21 - 124:2] (11 lines, 78 tokens)
+   [1m[32msrc/components/layout/Navigation.tsx[39m[22m [526:25 - 538:2]
+
+Clone found (javascript):
+ - [1m[32msrc/components/home/LifestyleBanner.tsx[39m[22m [75:37 - 113:2] (38 lines, 254 tokens)
+   [1m[32msrc/components/home/LifestyleBanner.tsx[39m[22m [62:2 - 87:2]
+
+Clone found (tsx):
+ - [1m[32msrc/components/categories/CategoryDropdown.tsx[39m[22m [243:4 - 274:2] (31 lines, 254 tokens)
+   [1m[32msrc/components/categories/CategoryDropdown.tsx[39m[22m [157:8 - 187:2]
+
+Clone found (javascript):
+ - [1m[32msrc/components/carousel/AnimatedCarousel.tsx[39m[22m [84:4 - 95:4] (11 lines, 96 tokens)
+   [1m[32msrc/components/carousel/AnimatedCarousel.tsx[39m[22m [73:4 - 84:4]
+
+Clone found (javascript):
+ - [1m[32msrc/components/carousel/AnimatedCarousel.tsx[39m[22m [95:4 - 105:4] (10 lines, 101 tokens)
+   [1m[32msrc/components/carousel/AnimatedCarousel.tsx[39m[22m [84:4 - 84:4]
+
+Clone found (javascript):
+ - [1m[32msrc/components/carousel/AnimatedCarousel.tsx[39m[22m [184:2 - 193:4] (9 lines, 86 tokens)
+   [1m[32msrc/components/carousel/AnimatedCarousel.tsx[39m[22m [138:2 - 184:4]
+
+Clone found (tsx):
+ - [1m[32msrc/components/auth/PasswordField.tsx[39m[22m [95:2 - 110:19] (15 lines, 111 tokens)
+   [1m[32msrc/components/auth/PasswordField.tsx[39m[22m [58:11 - 73:23]
+
+Clone found (tsx):
+ - [1m[32msrc/components/auth/LoginForm.tsx[39m[22m [15:26 - 28:19] (13 lines, 141 tokens)
+   [1m[32msrc/components/auth/RegisterForm.tsx[39m[22m [12:23 - 25:15]
+
+Clone found (tsx):
+ - [1m[32msrc/components/auth/LoginForm.tsx[39m[22m [211:5 - 220:6] (9 lines, 75 tokens)
+   [1m[32msrc/components/auth/RegisterForm.tsx[39m[22m [224:6 - 232:2]
+
+Clone found (tsx):
+ - [1m[32msrc/components/auth/LoginForm.tsx[39m[22m [296:6 - 310:59] (14 lines, 101 tokens)
+   [1m[32msrc/components/auth/RegisterForm.tsx[39m[22m [340:11 - 354:38]
+
+Clone found (typescript):
+ - [1m[32msrc/store/useCartStore.ts[39m[22m [6:2 - 11:13] (5 lines, 97 tokens)
+   [1m[32msrc/types/cart.ts[39m[22m [16:2 - 21:9]
+
+Clone found (typescript):
+ - [1m[32msrc/store/useAuthStore.ts[39m[22m [142:22 - 152:2] (10 lines, 84 tokens)
+   [1m[32msrc/store/useAuthStore.ts[39m[22m [102:15 - 112:5]
+
+Clone found (typescript):
+ - [1m[32msrc/store/useAuthStore.ts[39m[22m [202:26 - 223:7] (21 lines, 186 tokens)
+   [1m[32msrc/store/useAuthStore.ts[39m[22m [171:22 - 192:13]
+
+Clone found (javascript):
+ - [1m[32msrc/pages/Products.tsx[39m[22m [210:2 - 227:6] (17 lines, 101 tokens)
+   [1m[32msrc/pages/Products.tsx[39m[22m [162:6 - 199:5]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/ProductDetail.tsx[39m[22m [168:2 - 181:49] (13 lines, 85 tokens)
+   [1m[32msrc/components/products/ProductImageGallery.tsx[39m[22m [50:2 - 63:29]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/ProductDetail.tsx[39m[22m [178:74 - 193:2] (15 lines, 90 tokens)
+   [1m[32msrc/pages/ProductDetail.tsx[39m[22m [160:76 - 174:3]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/ProductDetail.tsx[39m[22m [194:23 - 207:3] (13 lines, 109 tokens)
+   [1m[32msrc/pages/ProductDetail.tsx[39m[22m [143:25 - 159:2]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/ProductDetail.tsx[39m[22m [211:29 - 271:53] (60 lines, 508 tokens)
+   [1m[32msrc/components/products/ProductInfo.tsx[39m[22m [47:9 - 107:33]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/ProductDetail.tsx[39m[22m [282:45 - 292:53] (10 lines, 68 tokens)
+   [1m[32msrc/components/products/ProductInfo.tsx[39m[22m [118:25 - 128:33]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/ProductDetail.tsx[39m[22m [329:41 - 357:3] (28 lines, 256 tokens)
+   [1m[32msrc/components/products/ProductInfo.tsx[39m[22m [165:21 - 193:2]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/ProductDetail.tsx[39m[22m [361:21 - 395:2] (34 lines, 370 tokens)
+   [1m[32msrc/components/products/ProductSpecifications.tsx[39m[22m [33:9 - 67:2]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/ProductDetail.tsx[39m[22m [395:7 - 407:8] (12 lines, 91 tokens)
+   [1m[32msrc/components/products/ProductSpecifications.tsx[39m[22m [67:6 - 79:18]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/ProductDetail.tsx[39m[22m [407:2 - 415:8] (8 lines, 83 tokens)
+   [1m[32msrc/components/products/ProductSpecifications.tsx[39m[22m [79:2 - 87:15]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/ProductDetail.tsx[39m[22m [470:25 - 508:3] (38 lines, 363 tokens)
+   [1m[32msrc/components/products/ProductReviews.tsx[39m[22m [22:9 - 59:2]
+
+Clone found (javascript):
+ - [1m[32msrc/pages/Checkout.tsx[39m[22m [211:4 - 263:14] (52 lines, 518 tokens)
+   [1m[32msrc/components/checkout/OrderSummary.tsx[39m[22m [68:4 - 120:19]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/Checkout.tsx[39m[22m [73:29 - 83:45] (10 lines, 103 tokens)
+   [1m[32msrc/components/checkout/AddressSelector.tsx[39m[22m [20:9 - 30:25]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/Checkout.tsx[39m[22m [108:57 - 133:45] (25 lines, 223 tokens)
+   [1m[32msrc/components/checkout/AddressSelector.tsx[39m[22m [55:37 - 80:25]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/Checkout.tsx[39m[22m [144:29 - 154:49] (10 lines, 92 tokens)
+   [1m[32msrc/components/checkout/PaymentMethodSelector.tsx[39m[22m [19:9 - 29:29]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/Checkout.tsx[39m[22m [159:45 - 171:49] (12 lines, 104 tokens)
+   [1m[32msrc/components/checkout/PaymentMethodSelector.tsx[39m[22m [34:25 - 46:29]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/Checkout.tsx[39m[22m [177:45 - 191:2] (14 lines, 85 tokens)
+   [1m[32msrc/components/checkout/PaymentMethodSelector.tsx[39m[22m [52:25 - 65:2]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/Checkout.tsx[39m[22m [205:25 - 213:49] (8 lines, 101 tokens)
+   [1m[32msrc/components/checkout/OrderSummary.tsx[39m[22m [62:9 - 70:33]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/Checkout.tsx[39m[22m [216:45 - 261:45] (45 lines, 430 tokens)
+   [1m[32msrc/components/checkout/OrderSummary.tsx[39m[22m [73:29 - 118:29]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/Checkout.tsx[39m[22m [280:45 - 305:37] (25 lines, 179 tokens)
+   [1m[32msrc/components/checkout/OrderSummary.tsx[39m[22m [137:29 - 162:21]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/Checkout.tsx[39m[22m [308:33 - 323:3] (15 lines, 100 tokens)
+   [1m[32msrc/components/checkout/OrderSummary.tsx[39m[22m [165:17 - 180:2]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/Cart.tsx[39m[22m [184:15 - 190:9] (6 lines, 70 tokens)
+   [1m[32msrc/components/checkout/OrderSummary.tsx[39m[22m [87:29 - 93:12]
+
+Clone found (tsx):
+ - [1m[32msrc/pages/Cart.tsx[39m[22m [190:4 - 196:14] (6 lines, 70 tokens)
+   [1m[32msrc/components/checkout/OrderSummary.tsx[39m[22m [93:12 - 99:13]
+
+Clone found (typescript):
+ - [1m[32msrc/lib/utils.ts[39m[22m [1:1 - 6:2] (5 lines, 97 tokens)
+   [1m[32msrc/utils/style.ts[39m[22m [1:1 - 6:2]
+
+Clone found (typescript):
+ - [1m[32msrc/integrations/firebaseClient.ts[39m[22m [1:1 - 65:2] (64 lines, 525 tokens)
+   [1m[32msrc/lib/firebaseClient.ts[39m[22m [1:1 - 65:8]
+
+Clone found (typescript):
+ - [1m[32msrc/integrations/firebaseClient.ts[39m[22m [65:1 - 81:7] (16 lines, 150 tokens)
+   [1m[32msrc/lib/firebaseClient.ts[39m[22m [66:1 - 81:8]
+
+Clone found (typescript):
+ - [1m[32msrc/constants/countryStates.ts[39m[22m [1:1 - 74:2] (73 lines, 515 tokens)
+   [1m[32msrc/utils/countryStates.ts[39m[22m [1:1 - 74:2]
+
+[90m┌────────────[39m[90m┬────────────────[39m[90m┬─────────────[39m[90m┬──────────────[39m[90m┬──────────────[39m[90m┬──────────────────[39m[90m┬───────────────────┐[39m
+[90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
+[90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
+[90m│[39m tsx        [90m│[39m 89             [90m│[39m 11861       [90m│[39m 95542        [90m│[39m 34           [90m│[39m 614 (5.18%)      [90m│[39m 5166 (5.41%)      [90m│[39m
+[90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
+[90m│[39m typescript [90m│[39m 60             [90m│[39m 2997        [90m│[39m 27674        [90m│[39m 8            [90m│[39m 209 (6.97%)      [90m│[39m 1815 (6.56%)      [90m│[39m
+[90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
+[90m│[39m javascript [90m│[39m 78             [90m│[39m 5611        [90m│[39m 44396        [90m│[39m 7            [90m│[39m 170 (3.03%)      [90m│[39m 1373 (3.09%)      [90m│[39m
+[90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
+[90m│[39m css        [90m│[39m 2              [90m│[39m 128         [90m│[39m 577          [90m│[39m 0            [90m│[39m 0 (0%)           [90m│[39m 0 (0%)            [90m│[39m
+[90m├────────────[39m[90m┼────────────────[39m[90m┼─────────────[39m[90m┼──────────────[39m[90m┼──────────────[39m[90m┼──────────────────[39m[90m┼───────────────────┤[39m
+[90m│[39m [1mTotal:[22m     [90m│[39m 229            [90m│[39m 20597       [90m│[39m 168189       [90m│[39m 49           [90m│[39m 993 (4.82%)      [90m│[39m 8354 (4.97%)      [90m│[39m
+[90m└────────────[39m[90m┴────────────────[39m[90m┴─────────────[39m[90m┴──────────────[39m[90m┴──────────────[39m[90m┴──────────────────[39m[90m┴───────────────────┘[39m
+[90mFound 49 clones.[39m
+[3m[90mDetection time:[39m[23m: 1.769s

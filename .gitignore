@@ -4,3 +4,13 @@ server/src/config/*.json
 server/dist/
 admin/dist/
 client/dist/
+
+# Node modules
+node_modules/
+**/node_modules/
+
+# Cache
+.cache/
+
+# Env
+.env

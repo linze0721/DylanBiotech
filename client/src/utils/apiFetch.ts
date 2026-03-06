@@ -29,7 +29,7 @@ export const apiFetch = async (
   url: string,
   options: RequestInit = {}
 ): Promise<Response> => {
-  const baseUrl = `${import.meta.env.VITE_API_URL || ""}/api`;
+  const baseUrl = `${import.meta.env.VITE_API_URL || ""}/api/v1`;
 
   const sendRequest = async (tokenOverride?: string | null): Promise<Response> => {
 

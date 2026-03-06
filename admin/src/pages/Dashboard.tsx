@@ -258,7 +258,7 @@ export default function Dashboard() {
               Revenue Trend (Last 12 Months)
             </h2>
             <div className="h-[300px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer width="100%" height={300}>
                 <AreaChart data={financialStats.marginAnalysis}>
                   <defs>
                     <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
@@ -269,7 +269,7 @@ export default function Dashboard() {
                   <CartesianGrid strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="_id" />
                   <YAxis tickFormatter={(value) => `₹${value / 1000}k`} />
-                  <Tooltip formatter={(value: number) => [`₹${value.toLocaleString()}`, 'Revenue']} />
+                  <Tooltip formatter={(value: any) => [`₹${(value || 0).toLocaleString()}`, 'Revenue']} />
                   <Area type="monotone" dataKey="revenue" stroke="#8884d8" fillOpacity={1} fill="url(#colorRevenue)" />
                 </AreaChart>
               </ResponsiveContainer>

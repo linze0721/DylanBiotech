@@ -41,13 +41,14 @@ export async function listTagCategories(options?: ListTagCategoriesOptions): Pro
   const queryString = queryParams.toString();
   const endpoint = `/tag-categories${queryString ? `?${queryString}` : ''}`;
 
-  const response = await apiFetch<ApiResponse<TagCategory>>(endpoint);
+  const response = await apiFetch<any>(endpoint);
 
-  if (!response.success || !response.tags) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to fetch tag categories');
   }
 
-  return response.tags;
+  // listTags returns { tags } in data
+  return response.data.tags || [];
 }
 
 /**
@@ -61,13 +62,14 @@ export async function getActiveTagCategories(): Promise<TagCategory[]> {
  * Get tag category by slug
  */
 export async function getTagCategoryBySlug(slug: string): Promise<TagCategory> {
-  const response = await apiFetch<ApiResponse<TagCategory>>(`/tag-categories/${slug}`);
+  const response = await apiFetch<any>(`/tag-categories/${slug}`);
 
-  if (!response.success || !response.tag) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to fetch tag category');
   }
 
-  return response.tag;
+  // getTag returns { tag } in data
+  return response.data.tag;
 }
 
 /**
@@ -92,32 +94,34 @@ export interface CreateTagCategoryData {
 }
 
 export async function createTagCategoryWithFile(formData: FormData): Promise<TagCategory> {
-  const response = await apiFetch<ApiResponse<TagCategory>>('/tag-categories', {
+  const response = await apiFetch<any>('/tag-categories', {
     method: 'POST',
     body: formData,
   });
 
-  if (!response.success || !response.tag) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to create tag category');
   }
 
-  return response.tag;
+  // createTag returns { tag } in data
+  return response.data.tag;
 }
 
 /**
  * Create a new tag category (URL only)
  */
 export async function createTagCategory(data: CreateTagCategoryData): Promise<TagCategory> {
-  const response = await apiFetch<ApiResponse<TagCategory>>('/tag-categories', {
+  const response = await apiFetch<any>('/tag-categories', {
     method: 'POST',
     body: JSON.stringify(data),
   });
 
-  if (!response.success || !response.tag) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to create tag category');
   }
 
-  return response.tag;
+  // createTag returns { tag } in data
+  return response.data.tag;
 }
 
 /**
@@ -133,32 +137,34 @@ export interface UpdateTagCategoryData {
 }
 
 export async function updateTagCategoryWithFile(id: string, formData: FormData): Promise<TagCategory> {
-  const response = await apiFetch<ApiResponse<TagCategory>>(`/tag-categories/${id}`, {
+  const response = await apiFetch<any>(`/tag-categories/${id}`, {
     method: 'PUT',
     body: formData,
   });
 
-  if (!response.success || !response.tag) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to update tag category');
   }
 
-  return response.tag;
+  // updateTag returns { tag } in data
+  return response.data.tag;
 }
 
 /**
  * Update a tag category (URL only)
  */
 export async function updateTagCategory(id: string, data: UpdateTagCategoryData): Promise<TagCategory> {
-  const response = await apiFetch<ApiResponse<TagCategory>>(`/tag-categories/${id}`, {
+  const response = await apiFetch<any>(`/tag-categories/${id}`, {
     method: 'PUT',
     body: JSON.stringify(data),
   });
 
-  if (!response.success || !response.tag) {
+  if (!response.success || !response.data) {
     throw new Error(response.message || 'Failed to update tag category');
   }
 
-  return response.tag;
+  // updateTag returns { tag } in data
+  return response.data.tag;
 }
 
 /**

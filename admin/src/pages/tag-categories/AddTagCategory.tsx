@@ -7,7 +7,6 @@ import {
   FiUpload,
   FiAlertCircle,
   FiCheckCircle,
-  FiRefreshCw,
   FiImage,
 } from 'react-icons/fi';
 import {
@@ -19,6 +18,7 @@ import {
   type CreateTagCategoryData,
   type UpdateTagCategoryData,
 } from '../../services/tagCategoryApi';
+import { Button } from '@dylan/ui';
 import AdminPageHeader from '../../components/common/AdminPageHeader';
 import { isValidImageUrl, validateImageFile, getImagePreview as getImagePreviewUtil } from '../../utils/imageValidation';
 
@@ -307,13 +307,14 @@ export default function AddTagCategory() {
         title={tagId ? 'Edit Tag Category' : 'Add Tag Category'}
         description={tagId ? 'Update tag category information' : 'Create a new product tag (e.g., Best Seller, New Arrival)'}
         action={
-          <button
+          <Button
+            variant="ghost"
             onClick={() => navigate('/admin/tag-categories')}
-            className="flex items-center gap-2 px-4 py-2 text-text-secondary bg-surface-highlight rounded-lg hover:bg-border-subtle transition-colors"
+            className="text-text-secondary bg-surface-highlight hover:bg-border-subtle"
+            leftIcon={<FiX className="text-lg" />}
           >
-            <FiX className="text-lg" />
             Cancel
-          </button>
+          </Button>
         }
       />
 
@@ -403,11 +404,12 @@ export default function AddTagCategory() {
             <label className="block text-sm font-medium text-text-secondary mb-2">Quick Select</label>
             <div className="flex flex-wrap gap-2">
               {PRESET_COLORS.map((preset) => (
-                <button
+                <Button
                   key={preset.value}
+                  variant="ghost"
                   type="button"
                   onClick={() => handleColorPreset(preset.value)}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-lg border-2 transition-all ${formData.color === preset.value
+                  className={`border-2 min-h-0 h-auto px-3 py-2 ${formData.color === preset.value
                     ? 'border-primary bg-secondary/20'
                     : 'border-border-subtle hover:border-text-secondary/50'
                     }`}
@@ -417,7 +419,7 @@ export default function AddTagCategory() {
                     style={{ backgroundColor: preset.value }}
                   ></div>
                   <span className="text-sm text-slate-700">{preset.name}</span>
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -466,16 +468,17 @@ export default function AddTagCategory() {
                 alt="Icon preview"
                 className="w-full h-full object-cover"
               />
-              <button
+              <Button
+                variant="ghost"
                 type="button"
                 onClick={() => {
                   setIconFile(null);
                   setFormData((prev) => ({ ...prev, icon: '' }));
                 }}
-                className="absolute top-2 right-2 p-1.5 bg-red-600 text-white rounded-full hover:bg-red-700 transition-colors"
+                className="absolute top-2 right-2 p-1.5 bg-red-600 text-white rounded-full hover:bg-red-700 min-h-0 h-auto w-auto"
               >
                 <FiX className="text-sm" />
-              </button>
+              </Button>
             </div>
           )}
 
@@ -549,30 +552,22 @@ export default function AddTagCategory() {
 
         {/* Form Actions */}
         <div className="flex items-center justify-end gap-3 pt-4 border-t border-border-subtle">
-          <button
+          <Button
             type="button"
+            variant="ghost"
             onClick={() => navigate('/admin/tag-categories')}
-            className="px-6 py-2 text-text-secondary bg-surface-highlight rounded-lg hover:bg-border-subtle transition-colors"
+            className="text-text-secondary bg-surface-highlight hover:bg-border-subtle"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
             disabled={loading}
-            className="flex items-center gap-2 px-6 py-2 bg-primary text-white rounded-lg hover:bg-accent transition-colors disabled:opacity-50"
+            isLoading={loading}
+            leftIcon={!loading ? <FiSave /> : undefined}
           >
-            {loading ? (
-              <>
-                <FiRefreshCw className="animate-spin" />
-                Saving...
-              </>
-            ) : (
-              <>
-                <FiSave />
-                {tagId ? 'Update Tag Category' : 'Create Tag Category'}
-              </>
-            )}
-          </button>
+            {tagId ? 'Update Tag Category' : 'Create Tag Category'}
+          </Button>
         </div>
       </form>
     </div>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-
-import { FiEye, FiFilter, FiShoppingCart } from 'react-icons/fi';
+import { FiFilter, FiShoppingCart } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
+import { DataTable, Button, ActionButton, type DataTableColumn } from '@dylan/ui';
 import { getAllOrders, OrderStatus, type IOrder } from '../../services/orderApi';
 
 import AdminPageHeader from '../../components/common/AdminPageHeader';
@@ -56,19 +56,85 @@ export default function Orders() {
         setPage(1);
     };
 
+    const columns: DataTableColumn<IOrder>[] = [
+        {
+            key: 'orderNumber',
+            label: 'Order ID',
+            render: (order) => (
+                <span className="font-medium text-text-primary font-mono">
+                    {order.orderNumber}
+                </span>
+            ),
+        },
+        {
+            key: 'customer',
+            label: 'Customer',
+            render: (order) => (
+                <div>
+                    <div className="text-text-primary font-medium">
+                        {order.userId?.name || 'Unknown User'}
+                    </div>
+                    <div className="text-xs text-text-secondary">
+                        {order.userId?.email}
+                    </div>
+                </div>
+            ),
+        },
+        {
+            key: 'date',
+            label: 'Date',
+            render: (order) => (
+                <span className="text-text-secondary">
+                    {new Date(order.createdAt).toLocaleDateString()}
+                </span>
+            ),
+        },
+        {
+            key: 'total',
+            label: 'Total',
+            render: (order) => (
+                <span className="font-medium text-text-primary">
+                    ₹{order.total.toFixed(2)}
+                </span>
+            ),
+        },
+        {
+            key: 'status',
+            label: 'Status',
+            render: (order) => (
+                <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${ORDER_STATUS_STYLES[order.status]}`}>
+                    {order.status}
+                </span>
+            ),
+        },
+        {
+            key: 'actions',
+            label: 'Actions',
+            align: 'right',
+            render: (order) => (
+                <ActionButton
+                    action="view"
+                    onClick={() => navigate(order._id)}
+                    title="View Details"
+                />
+            ),
+        },
+    ];
+
     return (
         <div className="space-y-6">
             <AdminPageHeader
                 title="Orders Management"
                 description="Manage and track customer orders"
                 action={
-                    <button
+                    <Button
+                        variant="secondary"
                         onClick={handleFilterReset}
-                        className="flex items-center gap-2 px-4 py-2 border border-border-subtle rounded-lg hover:bg-surface-highlight transition-colors text-text-secondary"
+                        className="text-text-secondary border-border-subtle"
+                        leftIcon={<FiFilter className="text-lg" />}
                     >
-                        <FiFilter className="text-lg" />
                         Reset Filters
-                    </button>
+                    </Button>
                 }
             />
 
@@ -77,16 +143,15 @@ export default function Orders() {
                     <div className="flex items-center gap-3">
                         <div className="text-red-600 font-bold">Error</div>
                         <p className="text-red-700 text-sm">{error}</p>
-                        <button onClick={() => setError(null)} className="ml-auto text-red-600 hover:text-red-800">
+                        <Button variant="ghost" onClick={() => setError(null)} className="ml-auto text-red-600 hover:text-red-800 p-1">
                             ×
-                        </button>
+                        </Button>
                     </div>
                 </div>
             )}
 
             <div className="bg-surface rounded-xl border border-border-subtle shadow-sm p-4">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    {/* Filters */}
                     <div className="w-full md:w-64">
                         <AdminFilterSelect
                             value={statusFilter}
@@ -100,7 +165,6 @@ export default function Orders() {
                         />
                     </div>
 
-                    {/* Stats */}
                     <div className="flex items-center gap-2 px-4 py-2 bg-primary/5 rounded-lg border border-primary/10">
                         <FiShoppingCart className="text-primary" />
                         <span className="font-medium text-primary">Total Orders: {total}</span>
@@ -108,103 +172,24 @@ export default function Orders() {
                 </div>
             </div>
 
-            <div className="card-base overflow-hidden">
-                {loading ? (
-                    <div className="flex items-center justify-center py-12">
-                        <div className="text-center">
-                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-                            <p className="text-text-secondary">Loading orders...</p>
-                        </div>
-                    </div>
-                ) : orders.length === 0 ? (
-                    <div className="text-center py-12">
-                        <FiShoppingCart className="mx-auto text-4xl text-text-secondary mb-4 opacity-50" />
-                        <h3 className="text-lg font-semibold text-text-primary mb-2">No orders found</h3>
-                        <p className="text-text-secondary">Try adjusting your filters</p>
-                    </div>
-                ) : (
-                    <>
-                        <div className="overflow-x-auto">
-                            <table className="w-full">
-                                <thead className="bg-surface-highlight border-b border-border-subtle">
-                                    <tr>
-                                        <th className="table-header">Order ID</th>
-                                        <th className="table-header">Customer</th>
-                                        <th className="table-header">Date</th>
-                                        <th className="table-header">Total</th>
-                                        <th className="table-header">Status</th>
-                                        <th className="table-header text-right">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="bg-surface divide-y divide-border-subtle">
-                                    {orders.map((order) => (
-                                        <tr key={order._id} className="hover:bg-surface-highlight transition-colors">
-                                            <td className="table-cell">
-                                                <span className="font-medium text-text-primary font-mono">
-                                                    {order.orderNumber}
-                                                </span>
-                                            </td>
-                                            <td className="table-cell">
-                                                <div>
-                                                    <div className="text-text-primary font-medium">
-                                                        {order.userId?.name || 'Unknown User'}
-                                                    </div>
-                                                    <div className="text-xs text-text-secondary">
-                                                        {order.userId?.email}
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td className="table-cell">
-                                                <span className="text-text-secondary">
-                                                    {new Date(order.createdAt).toLocaleDateString()}
-                                                </span>
-                                            </td>
-                                            <td className="table-cell">
-                                                <span className="font-medium text-text-primary">
-                                                    ₹{order.total.toFixed(2)}
-                                                </span>
-                                            </td>
-                                            <td className="table-cell">
-                                                <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${ORDER_STATUS_STYLES[order.status]}`}>
-                                                    {order.status}
-                                                </span>
-                                            </td>
-                                            <td className="table-cell text-right">
-                                                <button
-                                                    onClick={() => navigate(order._id)}
-                                                    className="p-2 text-primary hover:text-accent hover:bg-secondary rounded-lg transition-colors"
-                                                    title="View Details"
-                                                >
-                                                    <FiEye className="text-lg" />
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-
-                        {totalPages > 1 && (
-                            <div className="px-6 py-4 border-t border-border-subtle flex items-center justify-center">
-                                <div className="flex items-center gap-2">
-                                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
-                                        <button
-                                            key={pageNum}
-                                            onClick={() => setPage(pageNum)}
-                                            className={`px-3 py-1 text-sm rounded-lg transition-colors ${page === pageNum
-                                                ? 'bg-primary text-white'
-                                                : 'text-text-secondary hover:bg-surface-highlight'
-                                                }`}
-                                        >
-                                            {pageNum}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-                    </>
-                )}
-            </div>
+            <DataTable<IOrder>
+                columns={columns}
+                data={orders}
+                rowKey={(order) => order._id}
+                loading={loading}
+                loadingMessage="Loading orders..."
+                emptyIcon={<FiShoppingCart />}
+                emptyTitle="No orders found"
+                emptyMessage="Try adjusting your filters"
+                pagination={totalPages > 1 ? {
+                    page,
+                    totalPages,
+                    total,
+                    limit: 10,
+                    onPageChange: setPage,
+                    itemLabel: 'orders',
+                } : undefined}
+            />
         </div>
     );
 }

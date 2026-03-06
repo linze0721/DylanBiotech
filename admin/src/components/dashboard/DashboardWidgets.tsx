@@ -12,6 +12,7 @@ import {
     FiExternalLink,
     FiRefreshCw,
 } from 'react-icons/fi';
+import { Button } from '@dylan/ui';
 import { getLowStockProducts, type Product } from '../../services/productApi';
 
 // ===== LOW STOCK WIDGET =====
@@ -62,13 +63,14 @@ export const LowStockWidget: React.FC<LowStockWidgetProps> = ({ maxItems = 5 }) 
                     <FiAlertTriangle className="text-amber-500" />
                     Low Stock Alert
                 </h3>
-                <button
+                <Button
+                    variant="ghost"
                     onClick={fetchLowStock}
-                    className="p-1.5 rounded hover:bg-slate-100 text-slate-500"
+                    className="p-1.5 hover:bg-slate-100 text-slate-500 min-h-0 h-auto"
                     title="Refresh"
                 >
                     <FiRefreshCw size={16} />
-                </button>
+                </Button>
             </div>
 
             {error && (

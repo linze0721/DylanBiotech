@@ -30,21 +30,31 @@ export default function AdminFilterSelect({
         onChange(event.target.value as string);
     };
 
+    // Generate a unique ID for aria-controls
+    const labelId = `admin-filter-select-label-${label.replace(/\s+/g, '-').toLowerCase()}`;
+
     return (
         <FormControl
             size={size}
+            variant="outlined"
             fullWidth={fullWidth}
             sx={{
                 minWidth: fullWidth ? undefined : minWidth,
+                '& .MuiOutlinedInput-root': {
+                    borderRadius: '0.5rem', // Match trailing input fields 
+                    bgcolor: 'background.paper',
+                },
                 ...sx
             }}
         >
-            <InputLabel>{label}</InputLabel>
+            <InputLabel id={labelId} shrink={true} sx={{ bgcolor: 'background.paper', px: 0.5 }}>{label}</InputLabel>
             <Select
+                labelId={labelId}
                 value={value}
                 label={label}
+                notched={true}
+                displayEmpty={true}
                 onChange={handleChange}
-                sx={{ bgcolor: 'background.paper' }}
             >
                 {options.map((option) => (
                     <MenuItem key={option.value} value={option.value}>

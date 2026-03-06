@@ -1,0 +1,4597 @@
+{
+  "statistics": {
+    "detectionDate": "2026-02-17T13:37:12.892Z",
+    "formats": {
+      "tsx": {
+        "sources": {
+          "src/pages/legal/TermsAndConditions.tsx": {
+            "lines": 31,
+            "tokens": 662,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/legal/ShippingPolicy.tsx": {
+            "lines": 28,
+            "tokens": 506,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/legal/ReturnPolicy.tsx": {
+            "lines": 35,
+            "tokens": 663,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/legal/PrivacyPolicy.tsx": {
+            "lines": 31,
+            "tokens": 654,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/profile/WishlistTab.tsx": {
+            "lines": 62,
+            "tokens": 634,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/profile/SettingsTab.tsx": {
+            "lines": 397,
+            "tokens": 2740,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/profile/ReturnRequestModal.tsx": {
+            "lines": 125,
+            "tokens": 933,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/profile/ProfileTab.tsx": {
+            "lines": 9,
+            "tokens": 76,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/profile/ProfileOverview.tsx": {
+            "lines": 150,
+            "tokens": 1122,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/profile/ProfileLayout.tsx": {
+            "lines": 92,
+            "tokens": 408,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/profile/ProfileForm.tsx": {
+            "lines": 245,
+            "tokens": 1960,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/profile/OrdersTab.tsx": {
+            "lines": 126,
+            "tokens": 1239,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/profile/EmptyState.tsx": {
+            "lines": 30,
+            "tokens": 210,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/profile/AddressTab.tsx": {
+            "lines": 440,
+            "tokens": 3740,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 28,
+            "duplicatedTokens": 206,
+            "percentage": 6.36,
+            "percentageTokens": 5.51,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/VariantSelector.tsx": {
+            "lines": 205,
+            "tokens": 1832,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/TrendingNow.tsx": {
+            "lines": 26,
+            "tokens": 202,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/SizeGuideModal.tsx": {
+            "lines": 45,
+            "tokens": 521,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/ReviewList.tsx": {
+            "lines": 82,
+            "tokens": 830,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/ReviewForm.tsx": {
+            "lines": 103,
+            "tokens": 838,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/ProductSpecifications.tsx": {
+            "lines": 141,
+            "tokens": 1369,
+            "sources": 1,
+            "clones": 3,
+            "duplicatedLines": 54,
+            "duplicatedTokens": 544,
+            "percentage": 38.3,
+            "percentageTokens": 39.74,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/ProductSection.tsx": {
+            "lines": 148,
+            "tokens": 1167,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/ProductReviews.tsx": {
+            "lines": 59,
+            "tokens": 515,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 38,
+            "duplicatedTokens": 363,
+            "percentage": 64.41,
+            "percentageTokens": 70.49,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/ProductInfo.tsx": {
+            "lines": 193,
+            "tokens": 1497,
+            "sources": 1,
+            "clones": 3,
+            "duplicatedLines": 98,
+            "duplicatedTokens": 832,
+            "percentage": 50.78,
+            "percentageTokens": 55.58,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/ProductImageGallery.tsx": {
+            "lines": 91,
+            "tokens": 650,
+            "sources": 1,
+            "clones": 5,
+            "duplicatedLines": 69,
+            "duplicatedTokens": 475,
+            "percentage": 75.82,
+            "percentageTokens": 73.08,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/ProductGridSkeleton.tsx": {
+            "lines": 20,
+            "tokens": 196,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/ProductGrid.tsx": {
+            "lines": 57,
+            "tokens": 448,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 11,
+            "duplicatedTokens": 96,
+            "percentage": 19.3,
+            "percentageTokens": 21.43,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/ProductCarousel.tsx": {
+            "lines": 117,
+            "tokens": 1012,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 11,
+            "duplicatedTokens": 96,
+            "percentage": 9.4,
+            "percentageTokens": 9.49,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/NewArrivals.tsx": {
+            "lines": 26,
+            "tokens": 202,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/FeaturedProducts.tsx": {
+            "lines": 17,
+            "tokens": 137,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/BestSellers.tsx": {
+            "lines": 20,
+            "tokens": 129,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/layout/ProfileDrawer.tsx": {
+            "lines": 274,
+            "tokens": 1780,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 53,
+            "duplicatedTokens": 349,
+            "percentage": 19.34,
+            "percentageTokens": 19.61,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/layout/Navigation.tsx": {
+            "lines": 584,
+            "tokens": 4013,
+            "sources": 1,
+            "clones": 4,
+            "duplicatedLines": 72,
+            "duplicatedTokens": 510,
+            "percentage": 12.33,
+            "percentageTokens": 12.71,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/layout/MobileNav.tsx": {
+            "lines": 50,
+            "tokens": 296,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/layout/LegalPageLayout.tsx": {
+            "lines": 31,
+            "tokens": 278,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/layout/Layout.tsx": {
+            "lines": 100,
+            "tokens": 681,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/layout/Footer.tsx": {
+            "lines": 179,
+            "tokens": 1379,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/layout/DesktopNav.tsx": {
+            "lines": 123,
+            "tokens": 816,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 19,
+            "duplicatedTokens": 161,
+            "percentage": 15.45,
+            "percentageTokens": 19.73,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/home/TestimonialsSection.tsx": {
+            "lines": 187,
+            "tokens": 1375,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/home/PromoStrip.tsx": {
+            "lines": 27,
+            "tokens": 289,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/home/NewsletterSection.tsx": {
+            "lines": 93,
+            "tokens": 748,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/home/LifestyleBanner.tsx": {
+            "lines": 121,
+            "tokens": 922,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/home/InstagramFeed.tsx": {
+            "lines": 71,
+            "tokens": 641,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/home/CollectionShowcase.tsx": {
+            "lines": 129,
+            "tokens": 932,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/home/BrandValues.tsx": {
+            "lines": 119,
+            "tokens": 912,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/filters/ProductFilters.tsx": {
+            "lines": 393,
+            "tokens": 3424,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/deals/FlashDrops.tsx": {
+            "lines": 82,
+            "tokens": 670,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/common/StyledInput.tsx": {
+            "lines": 28,
+            "tokens": 198,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/common/SearchBar.tsx": {
+            "lines": 112,
+            "tokens": 691,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/common/ProductCard.tsx": {
+            "lines": 191,
+            "tokens": 1539,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/common/GradientButton.tsx": {
+            "lines": 50,
+            "tokens": 402,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/common/GlobalErrorBoundary.tsx": {
+            "lines": 109,
+            "tokens": 883,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/common/Button.tsx": {
+            "lines": 70,
+            "tokens": 599,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/common/Breadcrumbs.tsx": {
+            "lines": 61,
+            "tokens": 477,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/checkout/PaymentMethodSelector.tsx": {
+            "lines": 65,
+            "tokens": 539,
+            "sources": 1,
+            "clones": 3,
+            "duplicatedLines": 36,
+            "duplicatedTokens": 281,
+            "percentage": 55.38,
+            "percentageTokens": 52.13,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/checkout/OrderSummary.tsx": {
+            "lines": 180,
+            "tokens": 1389,
+            "sources": 1,
+            "clones": 6,
+            "duplicatedLines": 105,
+            "duplicatedTokens": 950,
+            "percentage": 58.33,
+            "percentageTokens": 68.39,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/checkout/AddressSelector.tsx": {
+            "lines": 89,
+            "tokens": 736,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 35,
+            "duplicatedTokens": 326,
+            "percentage": 39.33,
+            "percentageTokens": 44.29,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/categories/ShopByCategory.tsx": {
+            "lines": 147,
+            "tokens": 1124,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/categories/CategorySkeleton.tsx": {
+            "lines": 35,
+            "tokens": 228,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/categories/CategoryItem.tsx": {
+            "lines": 113,
+            "tokens": 896,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/categories/CategoryDropdown.tsx": {
+            "lines": 291,
+            "tokens": 2338,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 62,
+            "duplicatedTokens": 508,
+            "percentage": 21.31,
+            "percentageTokens": 21.73,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/categories/CategoryBar.tsx": {
+            "lines": 135,
+            "tokens": 1133,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/carousel/AnimatedCarousel.tsx": {
+            "lines": 282,
+            "tokens": 2293,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/RequireAuth.tsx": {
+            "lines": 27,
+            "tokens": 50,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/RegisterForm.tsx": {
+            "lines": 424,
+            "tokens": 3364,
+            "sources": 1,
+            "clones": 3,
+            "duplicatedLines": 36,
+            "duplicatedTokens": 317,
+            "percentage": 8.49,
+            "percentageTokens": 9.42,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/PasswordField.tsx": {
+            "lines": 122,
+            "tokens": 908,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 30,
+            "duplicatedTokens": 222,
+            "percentage": 24.59,
+            "percentageTokens": 24.45,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/OtpForm.tsx": {
+            "lines": 167,
+            "tokens": 1403,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/MobileLogin.tsx": {
+            "lines": 215,
+            "tokens": 1736,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/LogoutButton.tsx": {
+            "lines": 20,
+            "tokens": 127,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/LoginForm.tsx": {
+            "lines": 392,
+            "tokens": 3056,
+            "sources": 1,
+            "clones": 3,
+            "duplicatedLines": 36,
+            "duplicatedTokens": 317,
+            "percentage": 9.18,
+            "percentageTokens": 10.37,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/GoogleButton.tsx": {
+            "lines": 40,
+            "tokens": 284,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/ForgotPasswordForm.tsx": {
+            "lines": 286,
+            "tokens": 2059,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/AuthRedirectLink.tsx": {
+            "lines": 33,
+            "tokens": 229,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/AuthMethodDivider.tsx": {
+            "lines": 13,
+            "tokens": 104,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/AuthErrorAlert.tsx": {
+            "lines": 20,
+            "tokens": 200,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/AuthCardLayout.tsx": {
+            "lines": 164,
+            "tokens": 1056,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/routes/AppRoutes.tsx": {
+            "lines": 107,
+            "tokens": 1060,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/Wishlist.tsx": {
+            "lines": 118,
+            "tokens": 977,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/Register.tsx": {
+            "lines": 11,
+            "tokens": 70,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/ProfilePage.tsx": {
+            "lines": 265,
+            "tokens": 2264,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/Products.tsx": {
+            "lines": 266,
+            "tokens": 2075,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/ProductDetail.tsx": {
+            "lines": 519,
+            "tokens": 4739,
+            "sources": 1,
+            "clones": 12,
+            "duplicatedLines": 259,
+            "duplicatedTokens": 2222,
+            "percentage": 49.9,
+            "percentageTokens": 46.89,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/OrderConfirmation.tsx": {
+            "lines": 245,
+            "tokens": 2307,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/MobileAuth.tsx": {
+            "lines": 18,
+            "tokens": 107,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/Login.tsx": {
+            "lines": 6,
+            "tokens": 50,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/Home.tsx": {
+            "lines": 85,
+            "tokens": 544,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/Checkout.tsx": {
+            "lines": 329,
+            "tokens": 2499,
+            "sources": 1,
+            "clones": 9,
+            "duplicatedLines": 164,
+            "duplicatedTokens": 1417,
+            "percentage": 49.85,
+            "percentageTokens": 56.7,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/Cart.tsx": {
+            "lines": 238,
+            "tokens": 2096,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 12,
+            "duplicatedTokens": 140,
+            "percentage": 5.04,
+            "percentageTokens": 6.68,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/main.tsx": {
+            "lines": 40,
+            "tokens": 322,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/App.tsx": {
+            "lines": 19,
+            "tokens": 143,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          }
+        },
+        "total": {
+          "lines": 11861,
+          "tokens": 95542,
+          "sources": 89,
+          "clones": 34,
+          "duplicatedLines": 614,
+          "duplicatedTokens": 5166,
+          "percentage": 5.18,
+          "percentageTokens": 5.41,
+          "newDuplicatedLines": 0,
+          "newClones": 0
+        }
+      },
+      "typescript": {
+        "sources": {
+          "src/hooks/ui/useReducedMotion.ts": {
+            "lines": 15,
+            "tokens": 161,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 15,
+            "duplicatedTokens": 161,
+            "percentage": 100,
+            "percentageTokens": 100,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/hooks/product/useProducts.ts": {
+            "lines": 45,
+            "tokens": 401,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/hooks/product/useProductDetail.ts": {
+            "lines": 115,
+            "tokens": 1103,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/hooks/product/useProduct.ts": {
+            "lines": 32,
+            "tokens": 327,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/hooks/product/useCategories.ts": {
+            "lines": 17,
+            "tokens": 157,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/hooks/product/index.ts": {
+            "lines": 3,
+            "tokens": 34,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/hooks/layout/useNavigation.ts": {
+            "lines": 136,
+            "tokens": 1150,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/hooks/checkout/useRazorpay.ts": {
+            "lines": 36,
+            "tokens": 294,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/hooks/checkout/useCheckout.ts": {
+            "lines": 261,
+            "tokens": 2324,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/hooks/carousel/useReducedMotion.ts": {
+            "lines": 15,
+            "tokens": 161,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 15,
+            "duplicatedTokens": 161,
+            "percentage": 100,
+            "percentageTokens": 100,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/hooks/auth/useOtpFlow.ts": {
+            "lines": 36,
+            "tokens": 340,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/hooks/auth/useGoogleAuthHandler.ts": {
+            "lines": 22,
+            "tokens": 189,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/hooks/auth/useGoogleAuth.ts": {
+            "lines": 59,
+            "tokens": 504,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/hooks/auth/useFirebasePhoneAuth.ts": {
+            "lines": 116,
+            "tokens": 910,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/hooks/auth/useFirebaseAuthRedirect.ts": {
+            "lines": 65,
+            "tokens": 584,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/hooks/auth/useEmailValidation.ts": {
+            "lines": 36,
+            "tokens": 331,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/hooks/auth/useAuthForm.ts": {
+            "lines": 23,
+            "tokens": 218,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/hooks/auth/index.ts": {
+            "lines": 6,
+            "tokens": 61,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/profile/index.ts": {
+            "lines": 9,
+            "tokens": 117,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/index.ts": {
+            "lines": 10,
+            "tokens": 118,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/home/index.ts": {
+            "lines": 6,
+            "tokens": 89,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/categories/index.ts": {
+            "lines": 5,
+            "tokens": 65,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/index.ts": {
+            "lines": 12,
+            "tokens": 132,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/utils/style.ts": {
+            "lines": 5,
+            "tokens": 97,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 5,
+            "duplicatedTokens": 97,
+            "percentage": 100,
+            "percentageTokens": 100,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/utils/countryStates.ts": {
+            "lines": 73,
+            "tokens": 515,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 73,
+            "duplicatedTokens": 515,
+            "percentage": 100,
+            "percentageTokens": 100,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/utils/apiFetch.ts": {
+            "lines": 103,
+            "tokens": 882,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/types/wishlist.ts": {
+            "lines": 10,
+            "tokens": 65,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/types/window.d.ts": {
+            "lines": 7,
+            "tokens": 40,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/types/user.ts": {
+            "lines": 22,
+            "tokens": 162,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/types/tagCategory.ts": {
+            "lines": 11,
+            "tokens": 76,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/types/settings.ts": {
+            "lines": 13,
+            "tokens": 72,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/types/product.ts": {
+            "lines": 66,
+            "tokens": 513,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/types/order.ts": {
+            "lines": 118,
+            "tokens": 695,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/types/index.ts": {
+            "lines": 9,
+            "tokens": 88,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/types/category.ts": {
+            "lines": 53,
+            "tokens": 360,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/types/cart.ts": {
+            "lines": 21,
+            "tokens": 222,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 5,
+            "duplicatedTokens": 97,
+            "percentage": 23.81,
+            "percentageTokens": 43.69,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/types/carousel.ts": {
+            "lines": 10,
+            "tokens": 111,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/types/api.ts": {
+            "lines": 5,
+            "tokens": 40,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/store/useWishlistStore.ts": {
+            "lines": 71,
+            "tokens": 818,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/store/useCartStore.ts": {
+            "lines": 184,
+            "tokens": 1794,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 5,
+            "duplicatedTokens": 97,
+            "percentage": 2.72,
+            "percentageTokens": 5.41,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/store/useAuthStore.ts": {
+            "lines": 235,
+            "tokens": 2381,
+            "sources": 1,
+            "clones": 4,
+            "duplicatedLines": 62,
+            "duplicatedTokens": 540,
+            "percentage": 26.38,
+            "percentageTokens": 22.68,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/lib/utils.ts": {
+            "lines": 5,
+            "tokens": 97,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 5,
+            "duplicatedTokens": 97,
+            "percentage": 100,
+            "percentageTokens": 100,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/lib/firebaseClient.ts": {
+            "lines": 86,
+            "tokens": 755,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 80,
+            "duplicatedTokens": 675,
+            "percentage": 93.02,
+            "percentageTokens": 89.4,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/integrations/firebaseClient.ts": {
+            "lines": 82,
+            "tokens": 705,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 80,
+            "duplicatedTokens": 675,
+            "percentage": 97.56,
+            "percentageTokens": 95.74,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/hooks/index.ts": {
+            "lines": 9,
+            "tokens": 88,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/constants/countryStates.ts": {
+            "lines": 73,
+            "tokens": 515,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 73,
+            "duplicatedTokens": 515,
+            "percentage": 100,
+            "percentageTokens": 100,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/constants/api.ts": {
+            "lines": 58,
+            "tokens": 507,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/api/userAPI.ts": {
+            "lines": 65,
+            "tokens": 789,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/api/tagCategoryAPI.ts": {
+            "lines": 20,
+            "tokens": 195,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/api/settingsAPI.ts": {
+            "lines": 8,
+            "tokens": 92,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/api/reviewAPI.ts": {
+            "lines": 15,
+            "tokens": 197,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/api/productAPI.ts": {
+            "lines": 91,
+            "tokens": 954,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/api/paymentAPI.ts": {
+            "lines": 19,
+            "tokens": 205,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/api/orderAPI.ts": {
+            "lines": 29,
+            "tokens": 358,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/api/index.ts": {
+            "lines": 11,
+            "tokens": 147,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/api/couponAPI.ts": {
+            "lines": 8,
+            "tokens": 112,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/api/categoryAPI.ts": {
+            "lines": 120,
+            "tokens": 1494,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/api/axiosClient.ts": {
+            "lines": 98,
+            "tokens": 819,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/api/authAPI.ts": {
+            "lines": 27,
+            "tokens": 424,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/theme.ts": {
+            "lines": 77,
+            "tokens": 520,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          }
+        },
+        "total": {
+          "lines": 2997,
+          "tokens": 27674,
+          "sources": 60,
+          "clones": 8,
+          "duplicatedLines": 209,
+          "duplicatedTokens": 1815,
+          "percentage": 6.97,
+          "percentageTokens": 6.56,
+          "newDuplicatedLines": 0,
+          "newClones": 0
+        }
+      },
+      "javascript": {
+        "sources": {
+          "src/components/profile/WishlistTab.tsx": {
+            "lines": 36,
+            "tokens": 402,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/profile/SettingsTab.tsx": {
+            "lines": 224,
+            "tokens": 1464,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/profile/ReturnRequestModal.tsx": {
+            "lines": 43,
+            "tokens": 372,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/profile/ProfileTab.tsx": {
+            "lines": 0,
+            "tokens": 3,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/profile/ProfileOverview.tsx": {
+            "lines": 94,
+            "tokens": 745,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/profile/ProfileLayout.tsx": {
+            "lines": 24,
+            "tokens": 178,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/profile/ProfileForm.tsx": {
+            "lines": 123,
+            "tokens": 926,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/profile/OrdersTab.tsx": {
+            "lines": 75,
+            "tokens": 757,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/profile/EmptyState.tsx": {
+            "lines": 9,
+            "tokens": 45,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/profile/AddressTab.tsx": {
+            "lines": 212,
+            "tokens": 1972,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/VariantSelector.tsx": {
+            "lines": 96,
+            "tokens": 805,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/TrendingNow.tsx": {
+            "lines": 5,
+            "tokens": 33,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/SizeGuideModal.tsx": {
+            "lines": 11,
+            "tokens": 130,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/ReviewList.tsx": {
+            "lines": 50,
+            "tokens": 601,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/ReviewForm.tsx": {
+            "lines": 33,
+            "tokens": 295,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/ProductSpecifications.tsx": {
+            "lines": 23,
+            "tokens": 229,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/ProductSection.tsx": {
+            "lines": 34,
+            "tokens": 210,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/ProductReviews.tsx": {
+            "lines": 5,
+            "tokens": 43,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/ProductInfo.tsx": {
+            "lines": 59,
+            "tokens": 399,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/ProductImageGallery.tsx": {
+            "lines": 56,
+            "tokens": 392,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/ProductGridSkeleton.tsx": {
+            "lines": 0,
+            "tokens": 3,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/ProductGrid.tsx": {
+            "lines": 21,
+            "tokens": 172,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/ProductCarousel.tsx": {
+            "lines": 33,
+            "tokens": 233,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/NewArrivals.tsx": {
+            "lines": 5,
+            "tokens": 33,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/FeaturedProducts.tsx": {
+            "lines": 2,
+            "tokens": 15,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/products/BestSellers.tsx": {
+            "lines": 5,
+            "tokens": 39,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/layout/ProfileDrawer.tsx": {
+            "lines": 196,
+            "tokens": 1226,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 33,
+            "duplicatedTokens": 217,
+            "percentage": 16.84,
+            "percentageTokens": 17.7,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/layout/Navigation.tsx": {
+            "lines": 355,
+            "tokens": 2294,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 33,
+            "duplicatedTokens": 217,
+            "percentage": 9.3,
+            "percentageTokens": 9.46,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/layout/MobileNav.tsx": {
+            "lines": 6,
+            "tokens": 35,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/layout/Layout.tsx": {
+            "lines": 31,
+            "tokens": 181,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/layout/DesktopNav.tsx": {
+            "lines": 71,
+            "tokens": 417,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/home/TestimonialsSection.tsx": {
+            "lines": 58,
+            "tokens": 419,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/home/PromoStrip.tsx": {
+            "lines": 0,
+            "tokens": 3,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/home/NewsletterSection.tsx": {
+            "lines": 48,
+            "tokens": 405,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/home/LifestyleBanner.tsx": {
+            "lines": 101,
+            "tokens": 784,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 76,
+            "duplicatedTokens": 508,
+            "percentage": 75.25,
+            "percentageTokens": 64.8,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/home/InstagramFeed.tsx": {
+            "lines": 41,
+            "tokens": 372,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/home/CollectionShowcase.tsx": {
+            "lines": 25,
+            "tokens": 190,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/home/BrandValues.tsx": {
+            "lines": 8,
+            "tokens": 66,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/filters/ProductFilters.tsx": {
+            "lines": 260,
+            "tokens": 2138,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/deals/FlashDrops.tsx": {
+            "lines": 40,
+            "tokens": 318,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/common/SearchBar.tsx": {
+            "lines": 65,
+            "tokens": 314,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/common/ProductCard.tsx": {
+            "lines": 152,
+            "tokens": 1197,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/common/GradientButton.tsx": {
+            "lines": 0,
+            "tokens": 21,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/common/GlobalErrorBoundary.tsx": {
+            "lines": 53,
+            "tokens": 447,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/common/Button.tsx": {
+            "lines": 16,
+            "tokens": 161,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/common/Breadcrumbs.tsx": {
+            "lines": 19,
+            "tokens": 173,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/checkout/PaymentMethodSelector.tsx": {
+            "lines": 20,
+            "tokens": 196,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/checkout/OrderSummary.tsx": {
+            "lines": 95,
+            "tokens": 819,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 52,
+            "duplicatedTokens": 518,
+            "percentage": 54.74,
+            "percentageTokens": 63.25,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/checkout/AddressSelector.tsx": {
+            "lines": 50,
+            "tokens": 416,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/categories/ShopByCategory.tsx": {
+            "lines": 56,
+            "tokens": 421,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/categories/CategorySkeleton.tsx": {
+            "lines": 19,
+            "tokens": 143,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/categories/CategoryItem.tsx": {
+            "lines": 53,
+            "tokens": 431,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/categories/CategoryDropdown.tsx": {
+            "lines": 209,
+            "tokens": 1773,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/categories/CategoryBar.tsx": {
+            "lines": 79,
+            "tokens": 641,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/carousel/AnimatedCarousel.tsx": {
+            "lines": 183,
+            "tokens": 1552,
+            "sources": 1,
+            "clones": 6,
+            "duplicatedLines": 60,
+            "duplicatedTokens": 566,
+            "percentage": 32.79,
+            "percentageTokens": 36.47,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/RegisterForm.tsx": {
+            "lines": 156,
+            "tokens": 1056,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/PasswordField.tsx": {
+            "lines": 37,
+            "tokens": 285,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/OtpForm.tsx": {
+            "lines": 77,
+            "tokens": 633,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/MobileLogin.tsx": {
+            "lines": 39,
+            "tokens": 283,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/LogoutButton.tsx": {
+            "lines": 0,
+            "tokens": 3,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/LoginForm.tsx": {
+            "lines": 119,
+            "tokens": 872,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/GoogleButton.tsx": {
+            "lines": 0,
+            "tokens": 15,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/ForgotPasswordForm.tsx": {
+            "lines": 113,
+            "tokens": 717,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/AuthRedirectLink.tsx": {
+            "lines": 0,
+            "tokens": 14,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/AuthMethodDivider.tsx": {
+            "lines": 0,
+            "tokens": 9,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/AuthErrorAlert.tsx": {
+            "lines": 4,
+            "tokens": 72,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/components/auth/AuthCardLayout.tsx": {
+            "lines": 92,
+            "tokens": 586,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/routes/AppRoutes.tsx": {
+            "lines": 48,
+            "tokens": 430,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/Wishlist.tsx": {
+            "lines": 79,
+            "tokens": 661,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/ProfilePage.tsx": {
+            "lines": 152,
+            "tokens": 1188,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/Products.tsx": {
+            "lines": 115,
+            "tokens": 831,
+            "sources": 1,
+            "clones": 2,
+            "duplicatedLines": 34,
+            "duplicatedTokens": 202,
+            "percentage": 29.57,
+            "percentageTokens": 24.31,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/ProductDetail.tsx": {
+            "lines": 390,
+            "tokens": 3416,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/OrderConfirmation.tsx": {
+            "lines": 180,
+            "tokens": 1665,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/MobileAuth.tsx": {
+            "lines": 0,
+            "tokens": 6,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/Home.tsx": {
+            "lines": 11,
+            "tokens": 83,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/Checkout.tsx": {
+            "lines": 242,
+            "tokens": 2044,
+            "sources": 1,
+            "clones": 1,
+            "duplicatedLines": 52,
+            "duplicatedTokens": 518,
+            "percentage": 21.49,
+            "percentageTokens": 25.34,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/pages/Cart.tsx": {
+            "lines": 161,
+            "tokens": 1412,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/main.tsx": {
+            "lines": 9,
+            "tokens": 66,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          }
+        },
+        "total": {
+          "lines": 5611,
+          "tokens": 44396,
+          "sources": 78,
+          "clones": 7,
+          "duplicatedLines": 170,
+          "duplicatedTokens": 1373,
+          "percentage": 3.03,
+          "percentageTokens": 3.09,
+          "newDuplicatedLines": 0,
+          "newClones": 0
+        }
+      },
+      "css": {
+        "sources": {
+          "src/index.css": {
+            "lines": 115,
+            "tokens": 532,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          },
+          "src/App.css": {
+            "lines": 13,
+            "tokens": 45,
+            "sources": 1,
+            "clones": 0,
+            "duplicatedLines": 0,
+            "duplicatedTokens": 0,
+            "percentage": 0,
+            "percentageTokens": 0,
+            "newDuplicatedLines": 0,
+            "newClones": 0
+          }
+        },
+        "total": {
+          "lines": 128,
+          "tokens": 577,
+          "sources": 2,
+          "clones": 0,
+          "duplicatedLines": 0,
+          "duplicatedTokens": 0,
+          "percentage": 0,
+          "percentageTokens": 0,
+          "newDuplicatedLines": 0,
+          "newClones": 0
+        }
+      }
+    },
+    "total": {
+      "lines": 20597,
+      "tokens": 168189,
+      "sources": 229,
+      "clones": 49,
+      "duplicatedLines": 993,
+      "duplicatedTokens": 8354,
+      "percentage": 4.82,
+      "percentageTokens": 4.97,
+      "newDuplicatedLines": 0,
+      "newClones": 0
+    }
+  },
+  "duplicates": [
+    {
+      "format": "typescript",
+      "lines": 16,
+      "fragment": "import { useState, useEffect } from 'react';\n\nexport const useReducedMotion = (): boolean => {\n  const [reducedMotion, setReducedMotion] = useState(false);\n\n  useEffect(() => {\n    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');\n    setReducedMotion(mediaQuery.matches);\n\n    const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches);\n    mediaQuery.addEventListener('change', handler);\n    return () => mediaQuery.removeEventListener('change', handler);\n  }, []);\n\n  return reducedMotion;\n};",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/hooks/carousel/useReducedMotion.ts",
+        "start": 1,
+        "end": 16,
+        "startLoc": {
+          "line": 1,
+          "column": 1,
+          "position": 0
+        },
+        "endLoc": {
+          "line": 16,
+          "column": 2,
+          "position": 161
+        }
+      },
+      "secondFile": {
+        "name": "src/hooks/ui/useReducedMotion.ts",
+        "start": 1,
+        "end": 16,
+        "startLoc": {
+          "line": 1,
+          "column": 1,
+          "position": 0
+        },
+        "endLoc": {
+          "line": 16,
+          "column": 2,
+          "position": 161
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 15,
+      "fragment": ");\n            }\n\n            const data = await res.json();\n            if (user) {\n                setUser({ ...user, addresses: data.addresses });\n            }\n        } catch (err: any) {\n            setError(err.message);\n        } finally {\n            setLoading(false);\n        }\n    };\n\n    const getIcon",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/components/profile/AddressTab.tsx",
+        "start": 199,
+        "end": 213,
+        "startLoc": {
+          "line": 199,
+          "column": 32,
+          "position": 1544
+        },
+        "endLoc": {
+          "line": 213,
+          "column": 8,
+          "position": 1647
+        }
+      },
+      "secondFile": {
+        "name": "src/components/profile/AddressTab.tsx",
+        "start": 177,
+        "end": 191,
+        "startLoc": {
+          "line": 177,
+          "column": 27,
+          "position": 1360
+        },
+        "endLoc": {
+          "line": 191,
+          "column": 17,
+          "position": 1463
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 16,
+      "fragment": "\">\n                    {activeImage && (\n                        <img\n                            src={activeImage}\n                            alt={productName}\n                            className=\"w-full h-full object-contain\"\n                        />\n                    )}\n                    {isFeatured && (\n                        <div className=\"absolute top-4 right-4 bg-yellow-400 text-white p-2 rounded-full shadow-sm\">\n                            <FiStar className=\"text-xl fill-current\" />\n                        </div>\n                    )}\n                </div>\n\n                {",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/components/products/ProductImageGallery.tsx",
+        "start": 60,
+        "end": 75,
+        "startLoc": {
+          "line": 60,
+          "column": 74,
+          "position": 420
+        },
+        "endLoc": {
+          "line": 75,
+          "column": 2,
+          "position": 506
+        }
+      },
+      "secondFile": {
+        "name": "src/components/products/ProductImageGallery.tsx",
+        "start": 42,
+        "end": 56,
+        "startLoc": {
+          "line": 42,
+          "column": 76,
+          "position": 306
+        },
+        "endLoc": {
+          "line": 56,
+          "column": 3,
+          "position": 391
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 14,
+      "fragment": "\">\n                        {images.map((img, idx) => (\n                            <button\n                                key={idx}\n                                onClick={() => onImageSelect(img)}\n                                className={`aspect-square rounded-lg border-2 overflow-hidden ${activeImage === img ? 'border-indigo-600' : 'border-transparent'\n                                    }`}\n                            >\n                                <img src={img} alt=\"\" className=\"w-full h-full object-cover\" />\n                            </button>\n                        ))}\n                    </div>\n                )}\n            </",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/components/products/ProductImageGallery.tsx",
+        "start": 76,
+        "end": 89,
+        "startLoc": {
+          "line": 76,
+          "column": 23,
+          "position": 527
+        },
+        "endLoc": {
+          "line": 89,
+          "column": 3,
+          "position": 636
+        }
+      },
+      "secondFile": {
+        "name": "src/components/products/ProductImageGallery.tsx",
+        "start": 25,
+        "end": 41,
+        "startLoc": {
+          "line": 25,
+          "column": 25,
+          "position": 184
+        },
+        "endLoc": {
+          "line": 41,
+          "column": 2,
+          "position": 294
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 12,
+      "fragment": "if (products.length === 0) {\n        return (\n            <div className=\"text-center py-16\">\n                <div className=\"text-gray-400 text-lg mb-2\">No products found</div>\n                <p className=\"text-gray-500 text-sm\">Check back later for new arrivals!</p>\n            </div>\n        );\n    }\n\n    return (\n        <div\n            ",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/components/products/ProductCarousel.tsx",
+        "start": 64,
+        "end": 75,
+        "startLoc": {
+          "line": 64,
+          "column": 5,
+          "position": 628
+        },
+        "endLoc": {
+          "line": 75,
+          "column": 13,
+          "position": 724
+        }
+      },
+      "secondFile": {
+        "name": "src/components/products/ProductGrid.tsx",
+        "start": 38,
+        "end": 48,
+        "startLoc": {
+          "line": 38,
+          "column": 5,
+          "position": 289
+        },
+        "endLoc": {
+          "line": 48,
+          "column": 2,
+          "position": 385
+        }
+      }
+    },
+    {
+      "format": "javascript",
+      "lines": 34,
+      "fragment": "}}\n            >\n              <Box\n                sx={{ display: \"flex\", alignItems: \"center\", gap: 2, mb: 2 }}\n              >\n                <Avatar\n                  src={`https://ui-avatars.com/api/?name=${encodeURIComponent(\n                    user.name\n                  )}&background=8b5cf6&color=ffffff&bold=true`}\n                  sx={{\n                    width: 80,\n                    height: 80,\n                    border: \"3px solid #4F46E5\",\n                    boxShadow: \"0 4px 12px rgba(79, 70, 229, 0.2)\",\n                    transition: \"transform 0.3s ease\",\n                    \"&:hover\": {\n                      transform: \"scale(1.05)\",\n                    },\n                  }}\n                />\n                <Box sx={{ flex: 1 }}>\n                  <Typography\n                    variant=\"h5\"\n                    fontWeight=\"bold\"\n                    sx={{ color: \"#0F172A\", mb: 0.5, lineHeight: 1.2 }}\n                  >\n                    {user.name}\n                  </Typography>\n                </Box>\n              </Box>\n              <Typography\n                variant=\"body2\"\n                sx={{\n                  color",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/components/layout/Navigation.tsx",
+        "start": 229,
+        "end": 262,
+        "startLoc": {
+          "line": 229,
+          "column": 15,
+          "position": 1779
+        },
+        "endLoc": {
+          "line": 262,
+          "column": 24,
+          "position": 1996
+        }
+      },
+      "secondFile": {
+        "name": "src/components/layout/ProfileDrawer.tsx",
+        "start": 106,
+        "end": 139,
+        "startLoc": {
+          "line": 106,
+          "column": 29,
+          "position": 717
+        },
+        "endLoc": {
+          "line": 139,
+          "column": 42,
+          "position": 934
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 34,
+      "fragment": "(item.path)}\n                      sx={{\n                        px: 2.5,\n                        py: 1.75,\n                        mb: 1.5,\n                        borderRadius: \"12px\",\n                        backgroundColor: isCurrentPath\n                          ? \"#EEF2FF\"\n                          : \"transparent\",\n                        color: isCurrentPath ? \"#4F46E5\" : \"#334155\",\n                        border: isCurrentPath\n                          ? \"1px solid #C7D2FE\"\n                          : \"1px solid transparent\",\n                        transition: \"all 0.2s ease\",\n                        \"&:hover\": {\n                          backgroundColor: \"#F8FAFC\",\n                          color: \"#4F46E5\",\n                          transform: \"translateX(4px)\",\n                        },\n                      }}\n                    >\n                      <ListItemIcon\n                        sx={{\n                          color: isCurrentPath ? \"#4F46E5\" : \"#64748b\",\n                          minWidth: 40,\n                          \"& .MuiSvgIcon-root\": {\n                            fontSize: \"1.4rem\",\n                          },\n                        }}\n                      >\n                        {item.icon}\n                      </ListItemIcon>\n                      <ListItemText\n                        ",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/components/layout/Navigation.tsx",
+        "start": 303,
+        "end": 336,
+        "startLoc": {
+          "line": 303,
+          "column": 15,
+          "position": 2271
+        },
+        "endLoc": {
+          "line": 336,
+          "column": 25,
+          "position": 2477
+        }
+      },
+      "secondFile": {
+        "name": "src/components/layout/ProfileDrawer.tsx",
+        "start": 180,
+        "end": 213,
+        "startLoc": {
+          "line": 180,
+          "column": 11,
+          "position": 1209
+        },
+        "endLoc": {
+          "line": 213,
+          "column": 49,
+          "position": 1415
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 21,
+      "fragment": "}\n                sx={{\n                  px: 3,\n                  py: 2,\n                  borderRadius: \"12px\",\n                  backgroundColor: \"#FEF2F2\",\n                  color: \"#EF4444\",\n                  border: \"1px solid #FECACA\",\n                  transition: \"all 0.2s ease\",\n                  \"&:hover\": {\n                    backgroundColor: \"#FEE2E2\",\n                    transform: \"translateY(-2px)\",\n                    boxShadow: \"0 4px 12px rgba(239, 68, 68, 0.1)\",\n                  },\n                }}\n              >\n                <ListItemIcon sx={{ color: \"#EF4444\", minWidth: 40 }}>\n                  <LogoutIcon sx={{ fontSize: \"1.4rem\" }} />\n                </ListItemIcon>\n                <ListItemText\n                  ",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/components/layout/Navigation.tsx",
+        "start": 365,
+        "end": 385,
+        "startLoc": {
+          "line": 365,
+          "column": 13,
+          "position": 2638
+        },
+        "endLoc": {
+          "line": 385,
+          "column": 19,
+          "position": 2781
+        }
+      },
+      "secondFile": {
+        "name": "src/components/layout/ProfileDrawer.tsx",
+        "start": 242,
+        "end": 262,
+        "startLoc": {
+          "line": 242,
+          "column": 9,
+          "position": 1576
+        },
+        "endLoc": {
+          "line": 262,
+          "column": 37,
+          "position": 1719
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 9,
+      "fragment": ">\n                    {wishlistCount > 0 ? <Favorite className=\"text-pink-500\" /> : <FavoriteBorder />}\n                    {wishlistCount > 0 && (\n                        <span className=\"absolute -top-1 -right-1 bg-rose-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md\">\n                            {wishlistCount > 99 ? '99+' : wishlistCount}\n                        </span>\n                    )}\n                    <span\n                        ",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/components/layout/DesktopNav.tsx",
+        "start": 84,
+        "end": 92,
+        "startLoc": {
+          "line": 84,
+          "column": 17,
+          "position": 564
+        },
+        "endLoc": {
+          "line": 92,
+          "column": 25,
+          "position": 647
+        }
+      },
+      "secondFile": {
+        "name": "src/components/layout/Navigation.tsx",
+        "start": 497,
+        "end": 505,
+        "startLoc": {
+          "line": 497,
+          "column": 23,
+          "position": 3535
+        },
+        "endLoc": {
+          "line": 505,
+          "column": 27,
+          "position": 3618
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 12,
+      "fragment": "></span>\n                </button>\n            </div>\n        ) : (\n            <div className=\"flex items-center gap-3 ml-4\">\n                <Button href=\"/login\" variant=\"primary\" size=\"md\">\n                    Login\n                </Button>\n            </div>\n        )}\n    </div>\n)",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/components/layout/DesktopNav.tsx",
+        "start": 113,
+        "end": 124,
+        "startLoc": {
+          "line": 113,
+          "column": 21,
+          "position": 737
+        },
+        "endLoc": {
+          "line": 124,
+          "column": 2,
+          "position": 815
+        }
+      },
+      "secondFile": {
+        "name": "src/components/layout/Navigation.tsx",
+        "start": 526,
+        "end": 538,
+        "startLoc": {
+          "line": 526,
+          "column": 25,
+          "position": 3716
+        },
+        "endLoc": {
+          "line": 538,
+          "column": 2,
+          "position": 3796
+        }
+      }
+    },
+    {
+      "format": "javascript",
+      "lines": 39,
+      "fragment": "}}\n                                />\n                            </div>\n                            <div className=\"rounded-2xl overflow-hidden aspect-square bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-white/10\">\n                                <img\n                                    src=\"/lifestyle/look-2.jpg\"\n                                    alt=\"Casual wear\"\n                                    className=\"w-full h-full object-cover\"\n                                    loading=\"lazy\"\n                                    onError={(e) => {\n                                        const el = e.target as HTMLImageElement;\n                                        el.style.display = 'none';\n                                    }}\n                                />\n                            </div>\n                        </div>\n                        <div className=\"space-y-4 pt-8\">\n                            <div className=\"rounded-2xl overflow-hidden aspect-square bg-gradient-to-br from-emerald-500/20 to-teal-500/20 border border-white/10\">\n                                <img\n                                    src=\"/lifestyle/look-3.jpg\"\n                                    alt=\"Premium collection\"\n                                    className=\"w-full h-full object-cover\"\n                                    loading=\"lazy\"\n                                    onError={(e) => {\n                                        const el = e.target as HTMLImageElement;\n                                        el.style.display = 'none';\n                                    }}\n                                />\n                            </div>\n                            <div className=\"rounded-2xl overflow-hidden aspect-[3/4] bg-gradient-to-br from-rose-500/20 to-pink-500/20 border border-white/10\">\n                                <img\n                                    src=\"/lifestyle/look-4.jpg\"\n                                    alt=\"Activewear style\"\n                                    className=\"w-full h-full object-cover\"\n                                    loading=\"lazy\"\n                                    onError={(e) => {\n                                        const el = e.target as HTMLImageElement;\n                                        el.style.display = 'none';\n                                    }}",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/components/home/LifestyleBanner.tsx",
+        "start": 75,
+        "end": 113,
+        "startLoc": {
+          "line": 75,
+          "column": 37,
+          "position": 629
+        },
+        "endLoc": {
+          "line": 113,
+          "column": 2,
+          "position": 883
+        }
+      },
+      "secondFile": {
+        "name": "src/components/home/LifestyleBanner.tsx",
+        "start": 62,
+        "end": 87,
+        "startLoc": {
+          "line": 62,
+          "column": 2,
+          "position": 538
+        },
+        "endLoc": {
+          "line": 87,
+          "column": 2,
+          "position": 709
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 32,
+      "fragment": "._id}`}\n                                                onClick={onClose}\n                                                sx={{\n                                                    color: '#1e1e1e',\n                                                    fontWeight: 800,\n                                                    mb: 1.25,\n                                                    display: 'flex',\n                                                    alignItems: 'center',\n                                                    gap: 0.5,\n                                                    textDecoration: 'none',\n                                                    fontSize: { xs: '0.8rem', md: '0.85rem' },\n                                                    textTransform: 'uppercase',\n                                                    letterSpacing: '0.08em',\n                                                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',\n                                                    position: 'relative',\n                                                    pb: 1,\n                                                    borderBottom: '2px solid #f0f0f0',\n                                                    '&::after': {\n                                                        content: '\"\"',\n                                                        position: 'absolute',\n                                                        bottom: -2,\n                                                        left: 0,\n                                                        width: 0,\n                                                        height: '2px',\n                                                        background: `linear-gradient(90deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,\n                                                        transition: 'width 0.3s ease',\n                                                    },\n                                                    '&:hover': {\n                                                        color: theme.palette.primary.main,\n                                                        transform: 'translateX(4px)',\n                                                        '&::after': {\n                                                            width: '100%',",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/components/categories/CategoryDropdown.tsx",
+        "start": 243,
+        "end": 274,
+        "startLoc": {
+          "line": 243,
+          "column": 4,
+          "position": 1983
+        },
+        "endLoc": {
+          "line": 274,
+          "column": 2,
+          "position": 2237
+        }
+      },
+      "secondFile": {
+        "name": "src/components/categories/CategoryDropdown.tsx",
+        "start": 157,
+        "end": 187,
+        "startLoc": {
+          "line": 157,
+          "column": 8,
+          "position": 1219
+        },
+        "endLoc": {
+          "line": 187,
+          "column": 2,
+          "position": 1473
+        }
+      }
+    },
+    {
+      "format": "javascript",
+      "lines": 12,
+      "fragment": " }}\n                  >\n                    {item.title}\n                  </motion.h2>\n                )}\n\n                {item.text && (\n                  <motion.p\n                    className=\"text-lg md:text-2xl text-gray-100 font-medium leading-relaxed max-w-2xl mx-auto drop-shadow-md\"\n                    initial={{ opacity: 0, y: 30 }}\n                    animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 30 }}\n                    transition={{ delay: 0.4",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/components/carousel/AnimatedCarousel.tsx",
+        "start": 84,
+        "end": 95,
+        "startLoc": {
+          "line": 84,
+          "column": 4,
+          "position": 794
+        },
+        "endLoc": {
+          "line": 95,
+          "column": 4,
+          "position": 890
+        }
+      },
+      "secondFile": {
+        "name": "src/components/carousel/AnimatedCarousel.tsx",
+        "start": 73,
+        "end": 84,
+        "startLoc": {
+          "line": 73,
+          "column": 4,
+          "position": 692
+        },
+        "endLoc": {
+          "line": 84,
+          "column": 4,
+          "position": 788
+        }
+      }
+    },
+    {
+      "format": "javascript",
+      "lines": 11,
+      "fragment": ", duration: 0.6 }}\n                  >\n                    {item.text}\n                  </motion.p>\n                )}\n\n                {item.ctaText && item.ctaLink && (\n                  <motion.div\n                    initial={{ opacity: 0, y: 30 }}\n                    animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 30 }}\n                    transition={{ delay: 0.5",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/components/carousel/AnimatedCarousel.tsx",
+        "start": 95,
+        "end": 105,
+        "startLoc": {
+          "line": 95,
+          "column": 4,
+          "position": 891
+        },
+        "endLoc": {
+          "line": 105,
+          "column": 4,
+          "position": 992
+        }
+      },
+      "secondFile": {
+        "name": "src/components/carousel/AnimatedCarousel.tsx",
+        "start": 84,
+        "end": 84,
+        "startLoc": {
+          "line": 84,
+          "column": 4,
+          "position": 789
+        },
+        "endLoc": {
+          "line": 84,
+          "column": 4,
+          "position": 788
+        }
+      }
+    },
+    {
+      "format": "javascript",
+      "lines": 10,
+      "fragment": "}\n          >\n            {item.title}\n          </motion.h3>\n        )}\n        <motion.p\n          className=\"text-lg md:text-xl max-w-2xl\"\n          initial={reducedMotion ? false : { y: 20, opacity: 0 }}\n          animate={reducedMotion ? {} : { y: 0, opacity: 1 }}\n          transition={{ delay: 0.3",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/components/carousel/AnimatedCarousel.tsx",
+        "start": 184,
+        "end": 193,
+        "startLoc": {
+          "line": 184,
+          "column": 2,
+          "position": 1588
+        },
+        "endLoc": {
+          "line": 193,
+          "column": 4,
+          "position": 1674
+        }
+      },
+      "secondFile": {
+        "name": "src/components/carousel/AnimatedCarousel.tsx",
+        "start": 138,
+        "end": 184,
+        "startLoc": {
+          "line": 138,
+          "column": 2,
+          "position": 1224
+        },
+        "endLoc": {
+          "line": 184,
+          "column": 4,
+          "position": 1580
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 16,
+      "fragment": "}\n        autoComplete={props.autoComplete ?? \"current-password\"}\n        error={props.error}\n        helperText={props.helperText}\n        sx={combinedSx}\n        slotProps={{\n          input: {\n            startAdornment: (\n              <InputAdornment position=\"start\">\n                <LockOutlined color=\"action\" />\n              </InputAdornment>\n            ),\n            endAdornment: (\n              <InputAdornment position=\"end\">\n                <IconButton\n                  ",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/components/auth/PasswordField.tsx",
+        "start": 95,
+        "end": 110,
+        "startLoc": {
+          "line": 95,
+          "column": 2,
+          "position": 714
+        },
+        "endLoc": {
+          "line": 110,
+          "column": 19,
+          "position": 825
+        }
+      },
+      "secondFile": {
+        "name": "src/components/auth/PasswordField.tsx",
+        "start": 58,
+        "end": 73,
+        "startLoc": {
+          "line": 58,
+          "column": 11,
+          "position": 441
+        },
+        "endLoc": {
+          "line": 73,
+          "column": 23,
+          "position": 552
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 14,
+      "fragment": ";\nimport { useAuthForm } from \"@/hooks/auth/useAuthForm\";\nimport { useFirebasePhoneAuth } from \"@/hooks/auth/useFirebasePhoneAuth\"; // ✅ New Hook\nimport { authAPI } from \"@/api/authAPI\";\n\n// ✅ Reusable Components\nimport { AuthCardLayout } from \"./AuthCardLayout\";\nimport { OtpForm } from \"./OtpForm\";\nimport { GoogleButton } from \"./GoogleButton\";\nimport { AuthErrorAlert } from \"./AuthErrorAlert\";\nimport { PasswordField } from \"./PasswordField\";\nimport { AuthMethodDivider } from \"./AuthMethodDivider\";\nimport { AuthRedirectLink } from \"./AuthRedirectLink\";\nimport { ForgotPasswordForm",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/components/auth/LoginForm.tsx",
+        "start": 15,
+        "end": 28,
+        "startLoc": {
+          "line": 15,
+          "column": 26,
+          "position": 144
+        },
+        "endLoc": {
+          "line": 28,
+          "column": 19,
+          "position": 285
+        }
+      },
+      "secondFile": {
+        "name": "src/components/auth/RegisterForm.tsx",
+        "start": 12,
+        "end": 25,
+        "startLoc": {
+          "line": 12,
+          "column": 23,
+          "position": 129
+        },
+        "endLoc": {
+          "line": 25,
+          "column": 15,
+          "position": 270
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 10,
+      "fragment": ",\n            role: userObj.role,\n            addresses: userObj.addresses\n          });\n          setToken(userObj.token);\n          localStorage.setItem(\"token\", userObj.token);\n          localStorage.setItem(\"user\", JSON.stringify(userObj));\n          navigate(\"/\");\n\n        } catch",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/components/auth/LoginForm.tsx",
+        "start": 211,
+        "end": 220,
+        "startLoc": {
+          "line": 211,
+          "column": 5,
+          "position": 1774
+        },
+        "endLoc": {
+          "line": 220,
+          "column": 6,
+          "position": 1849
+        }
+      },
+      "secondFile": {
+        "name": "src/components/auth/RegisterForm.tsx",
+        "start": 224,
+        "end": 232,
+        "startLoc": {
+          "line": 224,
+          "column": 6,
+          "position": 2000
+        },
+        "endLoc": {
+          "line": 232,
+          "column": 2,
+          "position": 2073
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 15,
+      "fragment": "?.message}\n                slotProps={{\n                  input: {\n                    startAdornment: (\n                      <InputAdornment position=\"start\">\n                        {inputType === \"email\" ? <Email color=\"action\" /> : <PhoneAndroid color=\"action\" />}\n                      </InputAdornment>\n                    ),\n                  },\n                }}\n              />\n            )}\n          />\n\n          {/* Password Field - Only show if input looks like email */",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/components/auth/LoginForm.tsx",
+        "start": 296,
+        "end": 310,
+        "startLoc": {
+          "line": 296,
+          "column": 6,
+          "position": 2435
+        },
+        "endLoc": {
+          "line": 310,
+          "column": 59,
+          "position": 2536
+        }
+      },
+      "secondFile": {
+        "name": "src/components/auth/RegisterForm.tsx",
+        "start": 340,
+        "end": 354,
+        "startLoc": {
+          "line": 340,
+          "column": 11,
+          "position": 2825
+        },
+        "endLoc": {
+          "line": 354,
+          "column": 38,
+          "position": 2926
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 6,
+      "fragment": "{\n    addToCart: (product: Product, variant?: ProductVariant, quantity?: number) => void;\n    removeFromCart: (productId: string, variantId?: string) => void;\n    updateQuantity: (productId: string, quantity: number, variantId?: string) => void;\n    clearCart: () => void;\n    validateCart",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/store/useCartStore.ts",
+        "start": 6,
+        "end": 11,
+        "startLoc": {
+          "line": 6,
+          "column": 2,
+          "position": 70
+        },
+        "endLoc": {
+          "line": 11,
+          "column": 13,
+          "position": 167
+        }
+      },
+      "secondFile": {
+        "name": "src/types/cart.ts",
+        "start": 16,
+        "end": 21,
+        "startLoc": {
+          "line": 16,
+          "column": 2,
+          "position": 103
+        },
+        "endLoc": {
+          "line": 21,
+          "column": 9,
+          "position": 200
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 11,
+      "fragment": ");\n        }\n\n        const responseData = await response.json();\n        const data = responseData.data;\n        const userData = {\n            _id: data._id,\n            name: data.name,\n            email: data.email,\n            role: data.role,\n            addresses: [",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/store/useAuthStore.ts",
+        "start": 142,
+        "end": 152,
+        "startLoc": {
+          "line": 142,
+          "column": 22,
+          "position": 1486
+        },
+        "endLoc": {
+          "line": 152,
+          "column": 2,
+          "position": 1570
+        }
+      },
+      "secondFile": {
+        "name": "src/store/useAuthStore.ts",
+        "start": 102,
+        "end": 112,
+        "startLoc": {
+          "line": 102,
+          "column": 15,
+          "position": 1067
+        },
+        "endLoc": {
+          "line": 112,
+          "column": 5,
+          "position": 1151
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 22,
+      "fragment": ");\n        }\n\n        const responseData = await response.json();\n        const data = responseData.data;\n        const userData = {\n            _id: data.user._id,\n            name: data.user.name,\n            email: data.user.email,\n            role: data.user.role,\n            addresses: data.user.addresses,\n        };\n\n        set({ user: userData, token: data.user.token });\n\n        localStorage.setItem(\"token\", data.user.token);\n        localStorage.setItem(\"user\", JSON.stringify(userData));\n        sessionStorage.removeItem(\"token\");\n        sessionStorage.removeItem(\"user\");\n    },\n\n    logout",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/store/useAuthStore.ts",
+        "start": 202,
+        "end": 223,
+        "startLoc": {
+          "line": 202,
+          "column": 26,
+          "position": 2073
+        },
+        "endLoc": {
+          "line": 223,
+          "column": 7,
+          "position": 2259
+        }
+      },
+      "secondFile": {
+        "name": "src/store/useAuthStore.ts",
+        "start": 171,
+        "end": 192,
+        "startLoc": {
+          "line": 171,
+          "column": 22,
+          "position": 1760
+        },
+        "endLoc": {
+          "line": 192,
+          "column": 13,
+          "position": 1946
+        }
+      }
+    },
+    {
+      "format": "javascript",
+      "lines": 18,
+      "fragment": "}\n                                />\n                                <div className=\"relative ml-auto w-full max-w-sm bg-white h-full overflow-y-auto p-6\">\n                                    <ProductFilters\n                                        selectedTagCategories={selectedTagCategories}\n                                        selectedMainCategory={selectedMainCategory}\n                                        selectedSubCategory={selectedSubCategory}\n                                        selectedSize={selectedSize}\n                                        selectedColor={selectedColor}\n                                        onTagCategoryChange={setSelectedTagCategories}\n                                        onMainCategoryChange={setSelectedMainCategory}\n                                        onSubCategoryChange={setSelectedSubCategory}\n                                        onSizeChange={setSelectedSize}\n                                        onColorChange={setSelectedColor}\n                                        onClearFilters={handleClearFilters}\n                                    />\n                                    <button\n                                        onClick={() => setMobileFiltersOpen(false",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/Products.tsx",
+        "start": 210,
+        "end": 227,
+        "startLoc": {
+          "line": 210,
+          "column": 2,
+          "position": 1725
+        },
+        "endLoc": {
+          "line": 227,
+          "column": 6,
+          "position": 1826
+        }
+      },
+      "secondFile": {
+        "name": "src/pages/Products.tsx",
+        "start": 162,
+        "end": 199,
+        "startLoc": {
+          "line": 162,
+          "column": 6,
+          "position": 1379
+        },
+        "endLoc": {
+          "line": 199,
+          "column": 5,
+          "position": 1649
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 14,
+      "fragment": "&& (\n                                            <div className=\"absolute top-4 right-4 bg-yellow-400 text-white p-2 rounded-full shadow-sm\">\n                                                <FiStar className=\"text-xl fill-current\" />\n                                            </div>\n                                        )}\n                                    </div>\n                                </div>\n\n                                {/* Mobile/Tablet: Stacked layout */}\n                                <div className=\"lg:hidden\">\n                                    <div className=\"aspect-square bg-white rounded-xl overflow-hidden shadow-sm mb-4 relative\">\n                                        {activeImage && (\n                                            <img\n                                                ",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/ProductDetail.tsx",
+        "start": 168,
+        "end": 181,
+        "startLoc": {
+          "line": 168,
+          "column": 2,
+          "position": 1621
+        },
+        "endLoc": {
+          "line": 181,
+          "column": 49,
+          "position": 1706
+        }
+      },
+      "secondFile": {
+        "name": "src/components/products/ProductImageGallery.tsx",
+        "start": 50,
+        "end": 63,
+        "startLoc": {
+          "line": 50,
+          "column": 2,
+          "position": 349
+        },
+        "endLoc": {
+          "line": 63,
+          "column": 29,
+          "position": 434
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 16,
+      "fragment": "\">\n                                        {activeImage && (\n                                            <img\n                                                src={activeImage}\n                                                alt={product.name}\n                                                className=\"w-full h-full object-contain\"\n                                            />\n                                        )}\n                                        {product.featured && (\n                                            <div className=\"absolute top-4 right-4 bg-yellow-400 text-white p-2 rounded-full shadow-sm\">\n                                                <FiStar className=\"text-xl fill-current\" />\n                                            </div>\n                                        )}\n                                    </div>\n\n                                    {",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/ProductDetail.tsx",
+        "start": 178,
+        "end": 193,
+        "startLoc": {
+          "line": 178,
+          "column": 74,
+          "position": 1692
+        },
+        "endLoc": {
+          "line": 193,
+          "column": 2,
+          "position": 1782
+        }
+      },
+      "secondFile": {
+        "name": "src/pages/ProductDetail.tsx",
+        "start": 160,
+        "end": 174,
+        "startLoc": {
+          "line": 160,
+          "column": 76,
+          "position": 1574
+        },
+        "endLoc": {
+          "line": 174,
+          "column": 3,
+          "position": 1663
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 14,
+      "fragment": "\">\n                                            {allImages.map((img, idx) => (\n                                                <button\n                                                    key={idx}\n                                                    onClick={() => setActiveImage(img)}\n                                                    className={`aspect-square rounded-lg border-2 overflow-hidden ${activeImage === img ? 'border-indigo-600' : 'border-transparent'\n                                                        }`}\n                                                >\n                                                    <img src={img} alt=\"\" className=\"w-full h-full object-cover\" />\n                                                </button>\n                                            ))}\n                                        </div>\n                                    )}\n                                </",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/ProductDetail.tsx",
+        "start": 194,
+        "end": 207,
+        "startLoc": {
+          "line": 194,
+          "column": 23,
+          "position": 1803
+        },
+        "endLoc": {
+          "line": 207,
+          "column": 3,
+          "position": 1912
+        }
+      },
+      "secondFile": {
+        "name": "src/pages/ProductDetail.tsx",
+        "start": 143,
+        "end": 159,
+        "startLoc": {
+          "line": 143,
+          "column": 25,
+          "position": 1452
+        },
+        "endLoc": {
+          "line": 159,
+          "column": 2,
+          "position": 1562
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 61,
+      "fragment": "<div className=\"p-8 lg:p-12 flex flex-col\">\n                                <div className=\"mb-auto\">\n                                    <div className=\"text-sm text-indigo-600 font-bold tracking-wide uppercase mb-2\">\n                                        {product.brand}\n                                    </div>\n                                    <h1 className=\"text-4xl font-black text-rich-gradient mb-4 tracking-tight\">{product.name}</h1>\n\n                                    <div className=\"flex items-start gap-4 mb-6\">\n                                        <div className=\"flex flex-col flex-1\">\n                                            {/* Discount Badge and Savings */}\n                                            {currentDiscountPercentage && currentDiscountPercentage > 0 && (\n                                                <div className=\"flex items-center gap-2 mb-2\">\n                                                    <span className=\"inline-block bg-red-500 text-white text-sm font-bold px-3 py-1 rounded-full\">\n                                                        {currentDiscountPercentage}% OFF\n                                                    </span>\n                                                    {currentOriginalPrice && (\n                                                        <span className=\"text-green-600 font-semibold text-sm\">\n                                                            You save ₹{(currentOriginalPrice - currentPrice).toFixed(2)}\n                                                        </span>\n                                                    )}\n                                                </div>\n                                            )}\n\n                                            {/* Price Display */}\n                                            <div className=\"flex items-baseline gap-3\">\n                                                <div className=\"text-4xl font-black text-indigo-700\">\n                                                    ₹{currentPrice.toFixed(2)}\n                                                </div>\n                                                {currentOriginalPrice && currentDiscountPercentage && currentDiscountPercentage > 0 && (\n                                                    <div className=\"text-xl text-gray-400 line-through\">\n                                                        ₹{currentOriginalPrice.toFixed(2)}\n                                                    </div>\n                                                )}\n                                            </div>\n\n                                            {/* Price per unit or additional info */}\n                                            <div className=\"text-xs text-gray-500 mt-1\">\n                                                (Inclusive of all taxes)\n                                            </div>\n                                        </div>\n                                        {currentStock > 0 ? (\n                                            <div className=\"flex items-center text-green-600 text-sm font-medium bg-green-50 px-3 py-1 rounded-full h-fit\">\n                                                <FiCheck className=\"mr-1\" /> In Stock\n                                            </div>\n                                        ) : (\n                                            <div className=\"text-red-600 text-sm font-medium bg-red-50 px-3 py-1 rounded-full h-fit\">\n                                                Out of Stock\n                                            </div>\n                                        )}\n                                    </div>\n\n                                    <div className=\"prose prose-sm text-gray-600 mb-8\">\n                                        <p>{product.description}</p>\n                                    </div>\n\n                                    {variants.length > 0 && (\n                                        <div className=\"mb-6\">\n                                            <div className=\"flex justify-between items-end mb-2\">\n                                                <h3 className=\"text-sm font-medium text-gray-900\">Select Variant</h3>\n                                                <button\n                                                    ",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/ProductDetail.tsx",
+        "start": 211,
+        "end": 271,
+        "startLoc": {
+          "line": 211,
+          "column": 29,
+          "position": 1928
+        },
+        "endLoc": {
+          "line": 271,
+          "column": 53,
+          "position": 2436
+        }
+      },
+      "secondFile": {
+        "name": "src/components/products/ProductInfo.tsx",
+        "start": 47,
+        "end": 107,
+        "startLoc": {
+          "line": 47,
+          "column": 9,
+          "position": 355
+        },
+        "endLoc": {
+          "line": 107,
+          "column": 33,
+          "position": 863
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 11,
+      "fragment": "/>\n                                        </div>\n                                    )}\n\n                                    {/* Add to Cart */}\n                                    <div className=\"flex items-center gap-4 mb-8\">\n                                        <div className=\"w-32\">\n                                            <label className=\"sr-only\">Quantity</label>\n                                            <div className=\"flex items-center border border-gray-300 rounded-lg\">\n                                                <button\n                                                    ",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/ProductDetail.tsx",
+        "start": 282,
+        "end": 292,
+        "startLoc": {
+          "line": 282,
+          "column": 45,
+          "position": 2504
+        },
+        "endLoc": {
+          "line": 292,
+          "column": 53,
+          "position": 2572
+        }
+      },
+      "secondFile": {
+        "name": "src/components/products/ProductInfo.tsx",
+        "start": 118,
+        "end": 128,
+        "startLoc": {
+          "line": 118,
+          "column": 25,
+          "position": 923
+        },
+        "endLoc": {
+          "line": 128,
+          "column": 33,
+          "position": 991
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 29,
+      "fragment": ">\n                                            <FiHeart className={`text-xl ${isInWishlist(product._id) ? 'fill-current' : ''}`} />\n                                        </button>\n                                    </div>\n\n                                    {/* Features */}\n                                    <div className=\"grid grid-cols-2 gap-4 pt-8 border-t border-gray-200\">\n                                        <div className=\"flex items-start gap-3\">\n                                            <div className=\"p-2 bg-indigo-50 rounded-lg text-indigo-600\">\n                                                <FiTruck className=\"text-xl\" />\n                                            </div>\n                                            <div>\n                                                <h4 className=\"font-medium text-gray-900\">Fast Delivery</h4>\n                                                <p className=\"text-xs text-gray-500 mt-1\">Ships within 24 hours</p>\n                                            </div>\n                                        </div>\n                                        <div className=\"flex items-start gap-3\">\n                                            <div className=\"p-2 bg-indigo-50 rounded-lg text-indigo-600\">\n                                                <FiShield className=\"text-xl\" />\n                                            </div>\n                                            <div>\n                                                <h4 className=\"font-medium text-gray-900\">Quality Guarantee</h4>\n                                                <p className=\"text-xs text-gray-500 mt-1\">Verified authentic products</p>\n                                            </div>\n                                        </div>\n                                    </div>\n                                </div>\n                            </div>\n                        </",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/ProductDetail.tsx",
+        "start": 329,
+        "end": 357,
+        "startLoc": {
+          "line": 329,
+          "column": 41,
+          "position": 2818
+        },
+        "endLoc": {
+          "line": 357,
+          "column": 3,
+          "position": 3074
+        }
+      },
+      "secondFile": {
+        "name": "src/components/products/ProductInfo.tsx",
+        "start": 165,
+        "end": 193,
+        "startLoc": {
+          "line": 165,
+          "column": 21,
+          "position": 1237
+        },
+        "endLoc": {
+          "line": 193,
+          "column": 2,
+          "position": 1493
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 35,
+      "fragment": "<div className=\"mt-8 space-y-6\">\n                        {/* Product Details (Dynamic Specifications) */}\n                        {selectedVariant?.specifications && Object.keys(selectedVariant.specifications).length > 0 && (\n                            <div className=\"bg-white rounded-2xl shadow-sm overflow-hidden\">\n                                <div className=\"px-8 py-6 bg-gradient-to-r from-indigo-50 to-purple-50 border-b border-gray-200\">\n                                    <h2 className=\"text-2xl font-bold text-gray-900\">Product Details</h2>\n                                </div>\n                                <div className=\"p-8\">\n                                    <table className=\"w-full\">\n                                        <tbody className=\"divide-y divide-gray-200\">\n                                            {Object.entries(selectedVariant.specifications).map(([key, value]) => (\n                                                value && (\n                                                    <tr key={key} className=\"hover:bg-gray-50 transition-colors\">\n                                                        <td className=\"py-4 px-4 text-sm font-semibold text-gray-700 w-1/3 capitalize\">\n                                                            {key.replace(/([A-Z])/g, ' $1').trim()}\n                                                        </td>\n                                                        <td className=\"py-4 px-4 text-sm text-gray-600\">{value}</td>\n                                                    </tr>\n                                                )\n                                            ))}\n                                        </tbody>\n                                    </table>\n                                </div>\n                            </div>\n                        )}\n\n                        {/* About This Item / Key Features */}\n                        {product.specifications?.keyFeatures && product.specifications.keyFeatures.length > 0 && (\n                            <div className=\"bg-white rounded-2xl shadow-sm overflow-hidden\">\n                                <div className=\"px-8 py-6 bg-gradient-to-r from-indigo-50 to-purple-50 border-b border-gray-200\">\n                                    <h2 className=\"text-2xl font-bold text-gray-900\">About This Item</h2>\n                                </div>\n                                <div className=\"p-8\">\n                                    <ul className=\"space-y-3\">\n                                        {product.specifications.keyFeatures.map((feature:",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/ProductDetail.tsx",
+        "start": 361,
+        "end": 395,
+        "startLoc": {
+          "line": 361,
+          "column": 21,
+          "position": 3090
+        },
+        "endLoc": {
+          "line": 395,
+          "column": 2,
+          "position": 3460
+        }
+      },
+      "secondFile": {
+        "name": "src/components/products/ProductSpecifications.tsx",
+        "start": 33,
+        "end": 67,
+        "startLoc": {
+          "line": 33,
+          "column": 9,
+          "position": 250
+        },
+        "endLoc": {
+          "line": 67,
+          "column": 2,
+          "position": 620
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 13,
+      "fragment": ") => (\n                                            <li key={index} className=\"flex items-start gap-3 text-gray-700\">\n                                                <span className=\"flex-shrink-0 w-1.5 h-1.5 rounded-full bg-indigo-600 mt-2\"></span>\n                                                <span className=\"text-sm leading-relaxed\">{feature}</span>\n                                            </li>\n                                        ))}\n                                    </ul>\n                                </div>\n                            </div>\n                        )}\n\n                        {/* Additional Information */}\n                        {product",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/ProductDetail.tsx",
+        "start": 395,
+        "end": 407,
+        "startLoc": {
+          "line": 395,
+          "column": 7,
+          "position": 3469
+        },
+        "endLoc": {
+          "line": 407,
+          "column": 8,
+          "position": 3560
+        }
+      },
+      "secondFile": {
+        "name": "src/components/products/ProductSpecifications.tsx",
+        "start": 67,
+        "end": 79,
+        "startLoc": {
+          "line": 67,
+          "column": 6,
+          "position": 623
+        },
+        "endLoc": {
+          "line": 79,
+          "column": 18,
+          "position": 714
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 9,
+      "fragment": "&& (\n                            <div className=\"bg-white rounded-2xl shadow-sm overflow-hidden\">\n                                <div className=\"px-8 py-6 bg-gradient-to-r from-indigo-50 to-purple-50 border-b border-gray-200\">\n                                    <h2 className=\"text-2xl font-bold text-gray-900\">Additional Information</h2>\n                                </div>\n                                <div className=\"p-8\">\n                                    <table className=\"w-full\">\n                                        <tbody className=\"divide-y divide-gray-200\">\n                                            {product",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/ProductDetail.tsx",
+        "start": 407,
+        "end": 415,
+        "startLoc": {
+          "line": 407,
+          "column": 2,
+          "position": 3611
+        },
+        "endLoc": {
+          "line": 415,
+          "column": 8,
+          "position": 3694
+        }
+      },
+      "secondFile": {
+        "name": "src/components/products/ProductSpecifications.tsx",
+        "start": 79,
+        "end": 87,
+        "startLoc": {
+          "line": 79,
+          "column": 2,
+          "position": 716
+        },
+        "endLoc": {
+          "line": 87,
+          "column": 15,
+          "position": 799
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 39,
+      "fragment": "<div className=\"bg-white rounded-2xl shadow-sm overflow-hidden\" id=\"reviews\">\n                            <div className=\"px-8 py-6 bg-gradient-to-r from-indigo-50 to-purple-50 border-b border-gray-200\">\n                                <h2 className=\"text-2xl font-bold text-gray-900\">Customer Reviews</h2>\n                            </div>\n                            <div className=\"p-8\">\n                                <div className=\"grid grid-cols-1 md:grid-cols-2 gap-8\">\n                                    <div>\n                                        <h3 className=\"text-lg font-semibold mb-4\">Reviews ({reviews.length})</h3>\n                                        {reviewsLoading ? (\n                                            <div className=\"animate-pulse flex space-x-4\">\n                                                <div className=\"flex-1 space-y-4 py-1\">\n                                                    <div className=\"h-4 bg-gray-200 rounded w-3/4\"></div>\n                                                    <div className=\"space-y-2\">\n                                                        <div className=\"h-4 bg-gray-200 rounded\"></div>\n                                                        <div className=\"h-4 bg-gray-200 rounded w-5/6\"></div>\n                                                    </div>\n                                                </div>\n                                            </div>\n                                        ) : (\n                                            <ReviewList reviews={reviews} />\n                                        )}\n                                    </div>\n                                    <div>\n                                        {user ? (\n                                            <ReviewForm productId={id as string} onReviewSubmitted={fetchReviews} />\n                                        ) : (\n                                            <div className=\"bg-gray-50 p-6 rounded-lg text-center\">\n                                                <p className=\"mb-4 text-gray-600\">Please log in to write a review.</p>\n                                                <Link to=\"/login\" className=\"text-indigo-600 font-semibold hover:underline\">\n                                                    Log In\n                                                </Link>\n                                            </div>\n                                        )}\n                                    </div>\n                                </div>\n                            </div>\n                        </div>\n\n                    </",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/ProductDetail.tsx",
+        "start": 470,
+        "end": 508,
+        "startLoc": {
+          "line": 470,
+          "column": 25,
+          "position": 4309
+        },
+        "endLoc": {
+          "line": 508,
+          "column": 3,
+          "position": 4672
+        }
+      },
+      "secondFile": {
+        "name": "src/components/products/ProductReviews.tsx",
+        "start": 22,
+        "end": 59,
+        "startLoc": {
+          "line": 22,
+          "column": 9,
+          "position": 152
+        },
+        "endLoc": {
+          "line": 59,
+          "column": 2,
+          "position": 511
+        }
+      }
+    },
+    {
+      "format": "javascript",
+      "lines": 53,
+      "fragment": "={`${item.product._id}-${item.variant?._id}`} className=\"flex gap-3\">\n                                            <img\n                                                src={item.variant?.image || item.product.image}\n                                                alt={item.product.name}\n                                                className=\"w-16 h-16 object-cover rounded-lg\"\n                                            />\n                                            <div className=\"flex-1 min-w-0\">\n                                                <p className=\"text-sm font-medium text-gray-900 truncate\">\n                                                    {item.product.name}\n                                                </p>\n                                                {item.variant && (\n                                                    <p className=\"text-xs text-gray-600\">{item.variant.name}</p>\n                                                )}\n                                                <p className=\"text-sm text-gray-600\">Qty: {item.quantity}</p>\n                                            </div>\n                                        </div>\n                                    ))}\n                                </div>\n\n                                <div className=\"space-y-3 mb-6 pb-6 border-b\">\n                                    <div className=\"flex justify-between text-gray-600\">\n                                        <span>Subtotal</span>\n                                        <span className=\"font-medium\">₹{subtotal.toFixed(2)}</span>\n                                    </div>\n                                    <div className=\"flex justify-between text-gray-600\">\n                                        <span>Tax ({taxSettings.label} {taxSettings.rate}%)</span>\n                                        <span className=\"font-medium\">₹{tax.toFixed(2)}</span>\n                                    </div>\n                                    <div className=\"flex justify-between text-gray-600\">\n                                        <span>Shipping</span>\n                                        <span className=\"font-medium\">\n                                            {shippingCost === 0 ? (\n                                                <span className=\"text-green-600\">FREE</span>\n                                            ) : (\n                                                `₹${shippingCost.toFixed(2)}`\n                                            )}\n                                        </span>\n                                    </div>\n                                    {discount > 0 && (\n                                        <div className=\"flex justify-between text-green-600\">\n                                            <span>Discount</span>\n                                            <span className=\"font-medium\">-₹{discount.toFixed(2)}</span>\n                                        </div>\n                                    )}\n                                </div>\n\n                                {/* Coupon Code */}\n                                <div className=\"mb-6 pb-6 border-b\">\n                                    <div className=\"flex gap-2\">\n                                        <input\n                                            type=\"text\"\n                                            value={couponCode}\n                                            onChange={(e) => setCouponCode",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/Checkout.tsx",
+        "start": 211,
+        "end": 263,
+        "startLoc": {
+          "line": 211,
+          "column": 4,
+          "position": 1540
+        },
+        "endLoc": {
+          "line": 263,
+          "column": 14,
+          "position": 2058
+        }
+      },
+      "secondFile": {
+        "name": "src/components/checkout/OrderSummary.tsx",
+        "start": 68,
+        "end": 120,
+        "startLoc": {
+          "line": 68,
+          "column": 4,
+          "position": 458
+        },
+        "endLoc": {
+          "line": 120,
+          "column": 19,
+          "position": 976
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 11,
+      "fragment": "<div className=\"bg-white rounded-xl shadow-sm p-6\">\n                                <div className=\"flex items-center gap-3 mb-4\">\n                                    <FiMapPin className=\"text-indigo-600 text-xl\" />\n                                    <h2 className=\"text-xl font-bold text-gray-900\">Delivery Address</h2>\n                                </div>\n\n                                {addresses.length === 0 ? (\n                                    <div className=\"text-center py-8\">\n                                        <p className=\"text-gray-600 mb-4\">No saved addresses</p>\n                                        <button\n                                            ",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/Checkout.tsx",
+        "start": 73,
+        "end": 83,
+        "startLoc": {
+          "line": 73,
+          "column": 29,
+          "position": 392
+        },
+        "endLoc": {
+          "line": 83,
+          "column": 45,
+          "position": 495
+        }
+      },
+      "secondFile": {
+        "name": "src/components/checkout/AddressSelector.tsx",
+        "start": 20,
+        "end": 30,
+        "startLoc": {
+          "line": 20,
+          "column": 9,
+          "position": 150
+        },
+        "endLoc": {
+          "line": 30,
+          "column": 25,
+          "position": 253
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 26,
+      "fragment": "/>\n                                                        <div className=\"flex-1 min-w-0\">\n                                                            <div className=\"flex items-center gap-2 mb-1\">\n                                                                <span className=\"font-semibold text-gray-900 truncate\">{address.name}</span>\n                                                                {address.isDefault && (\n                                                                    <span className=\"px-2 py-0.5 bg-green-100 text-green-800 text-xs rounded flex-shrink-0\">\n                                                                        Default\n                                                                    </span>\n                                                                )}\n                                                            </div>\n                                                            <p className=\"text-sm text-gray-600\">{address.phone}</p>\n                                                            <p className=\"text-sm text-gray-600 mt-1 line-clamp-2\">\n                                                                {address.street}\n                                                                {address.landmark && `, ${address.landmark}`}\n                                                            </p>\n                                                            <p className=\"text-sm text-gray-600 truncate\">\n                                                                {address.city}, {address.state} {address.zipCode}\n                                                            </p>\n                                                            <p className=\"text-sm text-gray-600 truncate\">{address.country}</p>\n                                                        </div>\n                                                    </div>\n                                                </label>\n                                            ))}\n                                        </div>\n                                        <button\n                                            ",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/Checkout.tsx",
+        "start": 108,
+        "end": 133,
+        "startLoc": {
+          "line": 108,
+          "column": 57,
+          "position": 677
+        },
+        "endLoc": {
+          "line": 133,
+          "column": 45,
+          "position": 900
+        }
+      },
+      "secondFile": {
+        "name": "src/components/checkout/AddressSelector.tsx",
+        "start": 55,
+        "end": 80,
+        "startLoc": {
+          "line": 55,
+          "column": 37,
+          "position": 435
+        },
+        "endLoc": {
+          "line": 80,
+          "column": 25,
+          "position": 658
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 11,
+      "fragment": "<div className=\"bg-white rounded-xl shadow-sm p-6\">\n                                <div className=\"flex items-center gap-3 mb-4\">\n                                    <FiCreditCard className=\"text-indigo-600 text-xl\" />\n                                    <h2 className=\"text-xl font-bold text-gray-900\">Payment Method</h2>\n                                </div>\n\n                                <div className=\"space-y-3\">\n                                    <label className=\"block p-4 border-2 rounded-lg cursor-pointer hover:border-indigo-300 transition-all\">\n                                        <div className=\"flex items-center gap-3\">\n                                            <input\n                                                ",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/Checkout.tsx",
+        "start": 144,
+        "end": 154,
+        "startLoc": {
+          "line": 144,
+          "column": 29,
+          "position": 980
+        },
+        "endLoc": {
+          "line": 154,
+          "column": 49,
+          "position": 1072
+        }
+      },
+      "secondFile": {
+        "name": "src/components/checkout/PaymentMethodSelector.tsx",
+        "start": 19,
+        "end": 29,
+        "startLoc": {
+          "line": 19,
+          "column": 9,
+          "position": 147
+        },
+        "endLoc": {
+          "line": 29,
+          "column": 29,
+          "position": 239
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 13,
+      "fragment": "/>\n                                            <div>\n                                                <p className=\"font-semibold text-gray-900\">Cash on Delivery</p>\n                                                <p className=\"text-sm text-gray-600\">Pay when you receive</p>\n                                            </div>\n                                        </div>\n                                    </label>\n\n                                    <label className={`block p-4 border-2 rounded-lg cursor-pointer transition-all ${!paymentConfig?.enabled ? 'opacity-60 cursor-not-allowed' : 'hover:border-indigo-300'\n                                        }`}>\n                                        <div className=\"flex items-center gap-3\">\n                                            <input\n                                                ",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/Checkout.tsx",
+        "start": 159,
+        "end": 171,
+        "startLoc": {
+          "line": 159,
+          "column": 45,
+          "position": 1119
+        },
+        "endLoc": {
+          "line": 171,
+          "column": 49,
+          "position": 1223
+        }
+      },
+      "secondFile": {
+        "name": "src/components/checkout/PaymentMethodSelector.tsx",
+        "start": 34,
+        "end": 46,
+        "startLoc": {
+          "line": 34,
+          "column": 25,
+          "position": 286
+        },
+        "endLoc": {
+          "line": 46,
+          "column": 29,
+          "position": 390
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 15,
+      "fragment": "/>\n                                            <div>\n                                                <p className=\"font-semibold text-gray-900\">Online Payment</p>\n                                                <p className=\"text-sm text-gray-600\">\n                                                    {paymentConfig?.enabled\n                                                        ? 'Pay securely with Razorpay'\n                                                        : 'Currently unavailable'}\n                                                </p>\n                                            </div>\n                                        </div>\n                                    </label>\n                                </div>\n                            </div>\n\n                            {",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/Checkout.tsx",
+        "start": 177,
+        "end": 191,
+        "startLoc": {
+          "line": 177,
+          "column": 45,
+          "position": 1284
+        },
+        "endLoc": {
+          "line": 191,
+          "column": 2,
+          "position": 1369
+        }
+      },
+      "secondFile": {
+        "name": "src/components/checkout/PaymentMethodSelector.tsx",
+        "start": 52,
+        "end": 65,
+        "startLoc": {
+          "line": 52,
+          "column": 25,
+          "position": 451
+        },
+        "endLoc": {
+          "line": 65,
+          "column": 2,
+          "position": 535
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 9,
+      "fragment": "<div className=\"lg:col-span-1\">\n                            <div className=\"bg-white rounded-xl shadow-sm p-6 sticky top-24\">\n                                <h2 className=\"text-xl font-bold text-gray-900 mb-6\">Order Summary</h2>\n\n                                <div className=\"space-y-3 mb-6\">\n                                    {items.map((item) => (\n                                        <div key={`${item.product._id}-${item.variant?._id}`} className=\"flex gap-3\">\n                                            <img\n                                                ",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/Checkout.tsx",
+        "start": 205,
+        "end": 213,
+        "startLoc": {
+          "line": 205,
+          "column": 25,
+          "position": 1471
+        },
+        "endLoc": {
+          "line": 213,
+          "column": 49,
+          "position": 1572
+        }
+      },
+      "secondFile": {
+        "name": "src/components/checkout/OrderSummary.tsx",
+        "start": 62,
+        "end": 70,
+        "startLoc": {
+          "line": 62,
+          "column": 9,
+          "position": 389
+        },
+        "endLoc": {
+          "line": 70,
+          "column": 33,
+          "position": 490
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 46,
+      "fragment": "/>\n                                            <div className=\"flex-1 min-w-0\">\n                                                <p className=\"text-sm font-medium text-gray-900 truncate\">\n                                                    {item.product.name}\n                                                </p>\n                                                {item.variant && (\n                                                    <p className=\"text-xs text-gray-600\">{item.variant.name}</p>\n                                                )}\n                                                <p className=\"text-sm text-gray-600\">Qty: {item.quantity}</p>\n                                            </div>\n                                        </div>\n                                    ))}\n                                </div>\n\n                                <div className=\"space-y-3 mb-6 pb-6 border-b\">\n                                    <div className=\"flex justify-between text-gray-600\">\n                                        <span>Subtotal</span>\n                                        <span className=\"font-medium\">₹{subtotal.toFixed(2)}</span>\n                                    </div>\n                                    <div className=\"flex justify-between text-gray-600\">\n                                        <span>Tax ({taxSettings.label} {taxSettings.rate}%)</span>\n                                        <span className=\"font-medium\">₹{tax.toFixed(2)}</span>\n                                    </div>\n                                    <div className=\"flex justify-between text-gray-600\">\n                                        <span>Shipping</span>\n                                        <span className=\"font-medium\">\n                                            {shippingCost === 0 ? (\n                                                <span className=\"text-green-600\">FREE</span>\n                                            ) : (\n                                                `₹${shippingCost.toFixed(2)}`\n                                            )}\n                                        </span>\n                                    </div>\n                                    {discount > 0 && (\n                                        <div className=\"flex justify-between text-green-600\">\n                                            <span>Discount</span>\n                                            <span className=\"font-medium\">-₹{discount.toFixed(2)}</span>\n                                        </div>\n                                    )}\n                                </div>\n\n                                {/* Coupon Code */}\n                                <div className=\"mb-6 pb-6 border-b\">\n                                    <div className=\"flex gap-2\">\n                                        <input\n                                            ",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/Checkout.tsx",
+        "start": 216,
+        "end": 261,
+        "startLoc": {
+          "line": 216,
+          "column": 45,
+          "position": 1606
+        },
+        "endLoc": {
+          "line": 261,
+          "column": 45,
+          "position": 2036
+        }
+      },
+      "secondFile": {
+        "name": "src/components/checkout/OrderSummary.tsx",
+        "start": 73,
+        "end": 118,
+        "startLoc": {
+          "line": 73,
+          "column": 29,
+          "position": 524
+        },
+        "endLoc": {
+          "line": 118,
+          "column": 29,
+          "position": 954
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 26,
+      "fragment": ">\n                                                {validatingCoupon ? '...' : 'Apply'}\n                                            </button>\n                                        )}\n                                    </div>\n                                    {couponError && (\n                                        <p className=\"text-red-500 text-xs mt-1\">{couponError}</p>\n                                    )}\n                                    {couponSuccess && (\n                                        <p className=\"text-green-500 text-xs mt-1\">{couponSuccess}</p>\n                                    )}\n                                </div>\n\n                                <div className=\"flex justify-between text-lg font-bold text-gray-900 mb-6\">\n                                    <span>Total</span>\n                                    <span>₹{(total - discount).toFixed(2)}</span>\n                                </div>\n\n                                {error && (\n                                    <div className=\"mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm\">\n                                        {error}\n                                    </div>\n                                )}\n\n                                <button\n                                    ",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/Checkout.tsx",
+        "start": 280,
+        "end": 305,
+        "startLoc": {
+          "line": 280,
+          "column": 45,
+          "position": 2165
+        },
+        "endLoc": {
+          "line": 305,
+          "column": 37,
+          "position": 2344
+        }
+      },
+      "secondFile": {
+        "name": "src/components/checkout/OrderSummary.tsx",
+        "start": 137,
+        "end": 162,
+        "startLoc": {
+          "line": 137,
+          "column": 29,
+          "position": 1083
+        },
+        "endLoc": {
+          "line": 162,
+          "column": 21,
+          "position": 1262
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 16,
+      "fragment": ">\n                                    {loading ? (\n                                        'Placing Order...'\n                                    ) : (\n                                        <>\n                                            <FiCheck /> Place Order\n                                        </>\n                                    )}\n                                </button>\n\n                                <p className=\"text-xs text-gray-500 text-center mt-4\">\n                                    By placing your order, you agree to our terms and conditions\n                                </p>\n                            </div>\n                        </div>\n                    </",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/Checkout.tsx",
+        "start": 308,
+        "end": 323,
+        "startLoc": {
+          "line": 308,
+          "column": 33,
+          "position": 2367
+        },
+        "endLoc": {
+          "line": 323,
+          "column": 3,
+          "position": 2467
+        }
+      },
+      "secondFile": {
+        "name": "src/components/checkout/OrderSummary.tsx",
+        "start": 165,
+        "end": 180,
+        "startLoc": {
+          "line": 165,
+          "column": 17,
+          "position": 1285
+        },
+        "endLoc": {
+          "line": 180,
+          "column": 2,
+          "position": 1385
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 7,
+      "fragment": "\">\n                                    <div className=\"flex justify-between text-gray-600\">\n                                        <span>Subtotal</span>\n                                        <span className=\"font-medium\">₹{subtotal.toFixed(2)}</span>\n                                    </div>\n                                    <div className=\"flex justify-between text-gray-600\">\n                                        <span>Tax ({settings",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/Cart.tsx",
+        "start": 184,
+        "end": 190,
+        "startLoc": {
+          "line": 184,
+          "column": 15,
+          "position": 1631
+        },
+        "endLoc": {
+          "line": 190,
+          "column": 9,
+          "position": 1701
+        }
+      },
+      "secondFile": {
+        "name": "src/components/checkout/OrderSummary.tsx",
+        "start": 87,
+        "end": 93,
+        "startLoc": {
+          "line": 87,
+          "column": 29,
+          "position": 648
+        },
+        "endLoc": {
+          "line": 93,
+          "column": 12,
+          "position": 718
+        }
+      }
+    },
+    {
+      "format": "tsx",
+      "lines": 7,
+      "fragment": ".rate}%)</span>\n                                        <span className=\"font-medium\">₹{tax.toFixed(2)}</span>\n                                    </div>\n                                    <div className=\"flex justify-between text-gray-600\">\n                                        <span>Shipping</span>\n                                        <span className=\"font-medium\">\n                                            {SHIPPING_COST",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/pages/Cart.tsx",
+        "start": 190,
+        "end": 196,
+        "startLoc": {
+          "line": 190,
+          "column": 4,
+          "position": 1712
+        },
+        "endLoc": {
+          "line": 196,
+          "column": 14,
+          "position": 1782
+        }
+      },
+      "secondFile": {
+        "name": "src/components/checkout/OrderSummary.tsx",
+        "start": 93,
+        "end": 99,
+        "startLoc": {
+          "line": 93,
+          "column": 12,
+          "position": 725
+        },
+        "endLoc": {
+          "line": 99,
+          "column": 13,
+          "position": 795
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 6,
+      "fragment": "// Generate consistent gradient per slide ID\nexport const getGradientColor = (id: string | number): string => {\n  const hues = [260, 280, 300, 320]; // Purple/magenta range (biotech aesthetic)\n  const hue = hues[Number(id) % hues.length];\n  return `hsl(${hue}, 70%, 50%), hsl(${(hue + 40) % 360}, 80%, 60%)`;\n};",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/lib/utils.ts",
+        "start": 1,
+        "end": 6,
+        "startLoc": {
+          "line": 1,
+          "column": 1,
+          "position": 0
+        },
+        "endLoc": {
+          "line": 6,
+          "column": 2,
+          "position": 97
+        }
+      },
+      "secondFile": {
+        "name": "src/utils/style.ts",
+        "start": 1,
+        "end": 6,
+        "startLoc": {
+          "line": 1,
+          "column": 1,
+          "position": 0
+        },
+        "endLoc": {
+          "line": 6,
+          "column": 2,
+          "position": 97
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 65,
+      "fragment": "// src/lib/firebaseClient.ts\nimport { initializeApp, getApps, getApp } from \"firebase/app\"\nimport { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult } from \"firebase/auth\"\n\nconst firebaseConfig = {\n  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,\n  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,\n  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,\n  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,\n  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,\n  appId: import.meta.env.VITE_FIREBASE_APP_ID,\n  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,\n}\n\nconst validateFirebaseConfig = () => {\n  const requiredKeys = [\n    \"VITE_FIREBASE_API_KEY\",\n    \"VITE_FIREBASE_AUTH_DOMAIN\",\n    \"VITE_FIREBASE_PROJECT_ID\",\n    \"VITE_FIREBASE_APP_ID\",\n  ]\n\n  const missingKeys = requiredKeys.filter((key) => !import.meta.env[key])\n\n  if (missingKeys.length > 0) {\n    throw new Error(`Missing Firebase environment variables: ${missingKeys.join(\", \")}`)\n  }\n\n  if (!firebaseConfig.apiKey || firebaseConfig.apiKey.includes(\"your_\") || firebaseConfig.apiKey.includes(\"XXXXX\")) {\n    throw new Error(\"Please replace VITE_FIREBASE_API_KEY with your actual Firebase API key\")\n  }\n\n  if (!firebaseConfig.appId || firebaseConfig.appId.includes(\"your_\") || firebaseConfig.appId.includes(\"123456\")) {\n    throw new Error(\"Please replace VITE_FIREBASE_APP_ID with your actual Firebase App ID\")\n  }\n\n  if (!firebaseConfig.authDomain?.includes(\".firebaseapp.com\")) {\n    throw new Error(\"Invalid Firebase auth domain format\")\n  }\n}\n\n// ✅ Initialize Firebase with enhanced error handling and validation\nlet app\nlet authInstance\nlet googleProvider: GoogleAuthProvider\ntry {\n  validateFirebaseConfig()\n\n  // Initialize Firebase\n  app = !getApps().length ? initializeApp(firebaseConfig) : getApp()\n  authInstance = getAuth(app)\n\n  googleProvider = new GoogleAuthProvider()\n  googleProvider.addScope(\"email\")\n  googleProvider.addScope(\"profile\")\n  googleProvider.setCustomParameters({\n    prompt: \"select_account\",\n  })\n\n  // Validate initialization\n  if (!authInstance) {\n    throw new Error(\"Firebase Auth failed to initialize\")\n  }\n\n}",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/integrations/firebaseClient.ts",
+        "start": 1,
+        "end": 65,
+        "startLoc": {
+          "line": 1,
+          "column": 1,
+          "position": 0
+        },
+        "endLoc": {
+          "line": 65,
+          "column": 2,
+          "position": 525
+        }
+      },
+      "secondFile": {
+        "name": "src/lib/firebaseClient.ts",
+        "start": 1,
+        "end": 65,
+        "startLoc": {
+          "line": 1,
+          "column": 1,
+          "position": 0
+        },
+        "endLoc": {
+          "line": 65,
+          "column": 8,
+          "position": 526
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 17,
+      "fragment": "} catch (error) {\n  console.error(\"❌ Firebase initialization failed:\", error)\n\n  if (error instanceof Error) {\n    if (error.message.includes(\"Missing Firebase environment variables\")) {\n      console.error(\"🔧 Please check your .env file and ensure all Firebase environment variables are set\")\n    } else if (error.message.includes(\"Invalid Firebase\")) {\n      console.error(\"🔧 Please verify your Firebase configuration values\")\n    } else if (error.message.includes(\"Please replace\")) {\n      console.error(\"🔧 Please replace the placeholder values in your Firebase configuration with actual values\")\n    }\n  }\n\n  throw new Error(`Firebase initialization failed: ${error instanceof Error ? error.message : \"Unknown error\"}`)\n}\n\nexport",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/integrations/firebaseClient.ts",
+        "start": 65,
+        "end": 81,
+        "startLoc": {
+          "line": 65,
+          "column": 1,
+          "position": 525
+        },
+        "endLoc": {
+          "line": 81,
+          "column": 7,
+          "position": 675
+        }
+      },
+      "secondFile": {
+        "name": "src/lib/firebaseClient.ts",
+        "start": 66,
+        "end": 81,
+        "startLoc": {
+          "line": 66,
+          "column": 1,
+          "position": 533
+        },
+        "endLoc": {
+          "line": 81,
+          "column": 8,
+          "position": 682
+        }
+      }
+    },
+    {
+      "format": "typescript",
+      "lines": 74,
+      "fragment": "// src/utils/countryStates.ts\n\nexport const COUNTRIES_WITH_STATES: Record<string, string[]> = {\n    'India': [\n        'Andhra Pradesh',\n        'Arunachal Pradesh',\n        'Assam',\n        'Bihar',\n        'Chhattisgarh',\n        'Goa',\n        'Gujarat',\n        'Haryana',\n        'Himachal Pradesh',\n        'Jharkhand',\n        'Karnataka',\n        'Kerala',\n        'Madhya Pradesh',\n        'Maharashtra',\n        'Manipur',\n        'Meghalaya',\n        'Mizoram',\n        'Nagaland',\n        'Odisha',\n        'Punjab',\n        'Rajasthan',\n        'Sikkim',\n        'Tamil Nadu',\n        'Telangana',\n        'Tripura',\n        'Uttar Pradesh',\n        'Uttarakhand',\n        'West Bengal',\n        'Andaman and Nicobar Islands',\n        'Chandigarh',\n        'Dadra and Nagar Haveli and Daman and Diu',\n        'Delhi',\n        'Jammu and Kashmir',\n        'Ladakh',\n        'Lakshadweep',\n        'Puducherry'\n    ],\n    'United States': [\n        'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado',\n        'Connecticut', 'Delaware', 'Florida', 'Georgia', 'Hawaii', 'Idaho',\n        'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana',\n        'Maine', 'Maryland', 'Massachusetts', 'Michigan', 'Minnesota',\n        'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada',\n        'New Hampshire', 'New Jersey', 'New Mexico', 'New York',\n        'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma', 'Oregon',\n        'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota',\n        'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington',\n        'West Virginia', 'Wisconsin', 'Wyoming'\n    ],\n    'United Kingdom': [\n        'England', 'Scotland', 'Wales', 'Northern Ireland'\n    ],\n    'Canada': [\n        'Alberta', 'British Columbia', 'Manitoba', 'New Brunswick',\n        'Newfoundland and Labrador', 'Nova Scotia', 'Ontario',\n        'Prince Edward Island', 'Quebec', 'Saskatchewan',\n        'Northwest Territories', 'Nunavut', 'Yukon'\n    ],\n    'Australia': [\n        'New South Wales', 'Queensland', 'South Australia', 'Tasmania',\n        'Victoria', 'Western Australia', 'Australian Capital Territory',\n        'Northern Territory'\n    ]\n};\n\nexport const COUNTRIES = Object.keys(COUNTRIES_WITH_STATES);\n\nexport const getStatesForCountry = (country: string): string[] => {\n    return COUNTRIES_WITH_STATES[country] || [];\n};",
+      "tokens": 0,
+      "firstFile": {
+        "name": "src/constants/countryStates.ts",
+        "start": 1,
+        "end": 74,
+        "startLoc": {
+          "line": 1,
+          "column": 1,
+          "position": 0
+        },
+        "endLoc": {
+          "line": 74,
+          "column": 2,
+          "position": 515
+        }
+      },
+      "secondFile": {
+        "name": "src/utils/countryStates.ts",
+        "start": 1,
+        "end": 74,
+        "startLoc": {
+          "line": 1,
+          "column": 1,
+          "position": 0
+        },
+        "endLoc": {
+          "line": 74,
+          "column": 2,
+          "position": 515
+        }
+      }
+    }
+  ]
+}

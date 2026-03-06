@@ -12,21 +12,32 @@ import {
   FiStar
 } from 'react-icons/fi';
 import { useState } from 'react';
+import { DataTable, Button, type DataTableColumn } from '@dylan/ui';
 
 import AdminPageHeader from '../../components/common/AdminPageHeader';
 import ProductStockHistory from '../../components/products/ProductStockHistory';
 import { useProducts } from '../../hooks/useProducts';
 
+interface ProductRow {
+  _id: string;
+  name: string;
+  description: string;
+  brand: string;
+  price: number;
+  stock: number;
+  lowStockThreshold?: number;
+  isActive: boolean;
+  featured: boolean;
+  image?: string;
+}
+
 export default function LowStock() {
   const navigate = useNavigate();
 
-  // Initialize useProducts with lowStock: true
   const {
     products,
     loading,
     error,
-    // Pagination (less critical here but good to have)
-    // Bulk Actions
     selectedIds,
     handleSelectProduct,
     handleSelectAll,
@@ -44,19 +55,177 @@ export default function LowStock() {
     setHistoryModalOpen(true);
   };
 
+  const columns: DataTableColumn<ProductRow>[] = [
+    {
+      key: 'select',
+      label: (
+        <Button
+          variant="ghost"
+          onClick={(e) => { e.stopPropagation(); handleSelectAll(selectedIds.length !== products.length || products.length === 0); }}
+          className="text-text-secondary hover:text-primary min-h-0 h-auto p-1 border-none"
+          title="Select All on page"
+        >
+          {products.length > 0 && selectedIds.length === products.length ? (
+            <FiCheckSquare className="text-xl text-primary" />
+          ) : (
+            <FiSquare className="text-xl" />
+          )}
+        </Button>
+      ),
+      align: 'center',
+      headerClassName: 'w-12',
+      render: (product) => (
+        <Button
+          variant="ghost"
+          onClick={(e) => { e.stopPropagation(); handleSelectProduct(product._id, !selectedIds.includes(product._id)); }}
+          className="text-text-secondary hover:text-primary min-h-0 h-auto p-0 border-none"
+        >
+          {selectedIds.includes(product._id) ? (
+            <FiCheckSquare className="text-xl text-primary" />
+          ) : (
+            <FiSquare className="text-xl" />
+          )}
+        </Button>
+      ),
+    },
+    {
+      key: 'product',
+      label: 'Product',
+      render: (product) => {
+        const isCritical = product.stock <= 5;
+        return (
+          <div className="flex items-center gap-3">
+            <div className="w-16 h-16 rounded-lg border border-border-subtle overflow-hidden bg-surface-highlight flex-shrink-0 relative">
+              {product.image ? (
+                <img
+                  src={product.image}
+                  alt={product.name}
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="64" height="64"%3E%3Crect width="64" height="64" fill="%23e2e8f0"/%3E%3Ctext x="50%25" y="50%25" text-anchor="middle" dy=".3em" fill="%2394a3b8" font-size="10"%3ENo Image%3C/text%3E%3C/svg%3E';
+                  }}
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-text-secondary text-xs opacity-50">
+                  No Image
+                </div>
+              )}
+              <div className={`absolute top-0 right-0 ${isCritical ? 'bg-red-600' : 'bg-orange-500'} text-white text-[10px] px-1.5 py-0.5 rounded-bl-lg font-bold`}>
+                {isCritical ? 'CRITICAL' : 'LOW'}
+              </div>
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <p className="text-main truncate">{product.name}</p>
+                {product.featured && (
+                  <FiStar className="text-yellow-500 flex-shrink-0" title="Featured" />
+                )}
+              </div>
+              <p className="text-xs text-text-secondary truncate mt-1">
+                {product.description.substring(0, 50)}
+                {product.description.length > 50 ? '...' : ''}
+              </p>
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      key: 'brand',
+      label: 'Brand',
+      render: (product) => <span className="text-main">{product.brand}</span>,
+    },
+    {
+      key: 'price',
+      label: 'Price',
+      render: (product) => <span className="text-main">₹{product.price.toFixed(2)}</span>,
+    },
+    {
+      key: 'stock',
+      label: 'Stock',
+      render: (product) => {
+        const isCritical = product.stock <= 5;
+        return (
+          <div className="flex items-center gap-2">
+            <span className={`text-sm font-bold ${isCritical ? 'text-red-600' : 'text-orange-500'}`}>
+              {product.stock}
+            </span>
+            {isCritical && <FiAlertCircle className="text-red-600 text-sm animate-pulse" title="Critical Stock" />}
+          </div>
+        );
+      },
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      render: (product) => (
+        <span className={`badge ${product.isActive ? 'badge-success' : 'badge-error'}`}>
+          {product.isActive ? 'Active' : 'Inactive'}
+        </span>
+      ),
+    },
+    {
+      key: 'actions',
+      label: 'Actions',
+      align: 'right',
+      render: (product) => (
+        <div className="flex items-center justify-end gap-2">
+          <Button
+            variant="ghost"
+            onClick={() => handleOpenHistory(product._id, product.name)}
+            title="Stock History"
+            className="p-2"
+          >
+            <FiClock className="text-lg" />
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => navigate(`/admin/products/${product._id}`)}
+            title="View"
+            className="p-2 text-primary hover:bg-secondary"
+          >
+            <FiEye className="text-lg" />
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => navigate(`/admin/products/${product._id}/edit`)}
+            title="Edit"
+            className="p-2"
+          >
+            <FiEdit className="text-lg" />
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => handleDeleteProduct(product._id, product.name)}
+            disabled={deletingId === product._id}
+            title="Delete"
+            className="p-2 text-red-500 hover:text-red-600 hover:bg-red-50"
+          >
+            {deletingId === product._id ? (
+              <div className="w-5 h-5 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
+            ) : (
+              <FiTrash2 className="text-lg" />
+            )}
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <AdminPageHeader
         title="Low Stock Products"
         description="Monitor and restock products running low"
         action={
-          <button
+          <Button
+            variant="ghost"
             onClick={() => navigate('/admin/products')}
-            className="flex items-center gap-2 px-4 py-2 text-text-secondary hover:text-text-primary hover:bg-surface-highlight rounded-lg transition-colors font-medium"
+            className="text-text-secondary hover:text-text-primary hover:bg-surface-highlight border-none"
+            leftIcon={<FiArrowLeft className="text-lg" />}
           >
-            <FiArrowLeft className="text-lg" />
             <span className="hidden sm:inline">Back to Products</span>
-          </button>
+          </Button>
         }
       />
 
@@ -65,28 +234,31 @@ export default function LowStock() {
         <div className="bg-primary text-white p-4 rounded-xl flex items-center justify-between shadow-lg animate-in slide-in-from-top-2">
           <div className="flex items-center gap-3">
             <span className="font-semibold">{selectedIds.length} selected</span>
-            <button
+            <Button
+              variant="ghost"
               onClick={() => handleSelectAll(false)}
-              className="text-sm underline opacity-80 hover:opacity-100"
+              className="text-sm underline opacity-80 hover:opacity-100 min-h-0 h-auto p-0 border-none hover:bg-transparent"
             >
               Clear selection
-            </button>
+            </Button>
           </div>
           <div className="flex items-center gap-3">
-            <button
+            <Button
+              variant="ghost"
               onClick={() => handleBulkAction('activate')}
               disabled={isBulkLoading}
-              className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-medium transition-colors"
+              className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white min-h-0 h-auto border-none"
             >
               Activate
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
               onClick={() => handleBulkAction('deactivate')}
               disabled={isBulkLoading}
-              className="px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-medium transition-colors"
+              className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white min-h-0 h-auto border-none"
             >
               Deactivate
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -104,170 +276,27 @@ export default function LowStock() {
         </div>
       )}
 
-      {/* Products Table */}
-      <div className="card-base overflow-hidden">
-        {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-              <p className="text-text-secondary">Loading low stock products...</p>
-            </div>
-          </div>
-        ) : products.length === 0 ? (
-          <div className="text-center py-12">
-            <FiPackage className="mx-auto text-4xl text-text-secondary mb-4 opacity-50" />
-            <h3 className="text-lg font-semibold text-text-primary mb-2">No low stock products</h3>
-            <p className="text-text-secondary mb-4">
-              Great job! All your products are well stocked.
-            </p>
-            <button
-              onClick={() => navigate('/admin/products')}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-accent transition-colors"
-            >
-              View All Products
-            </button>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-surface-highlight border-b border-border-subtle">
-                <tr>
-                  <th className="table-header w-12 text-center">
-                    <button
-                      onClick={() => handleSelectAll(selectedIds.length !== products.length)}
-                      className="text-text-secondary hover:text-primary transition-colors"
-                    >
-                      {selectedIds.length === products.length && products.length > 0 ? (
-                        <FiCheckSquare className="text-xl text-primary" />
-                      ) : (
-                        <FiSquare className="text-xl" />
-                      )}
-                    </button>
-                  </th>
-                  <th className="table-header">Product</th>
-                  <th className="table-header">Brand</th>
-                  <th className="table-header">Price</th>
-                  <th className="table-header">Stock</th>
-                  <th className="table-header">Status</th>
-                  <th className="table-header text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="bg-surface divide-y divide-border-subtle">
-                {products.map((product) => {
-                  const isCritical = product.stock <= 5;
-                  return (
-                    <tr key={product._id} className={`transition-colors ${selectedIds.includes(product._id) ? 'bg-primary/5' : 'hover:bg-surface-highlight'}`}>
-                      <td className="table-cell text-center">
-                        <button
-                          onClick={() => handleSelectProduct(product._id, !selectedIds.includes(product._id))}
-                          className="text-text-secondary hover:text-primary transition-colors"
-                        >
-                          {selectedIds.includes(product._id) ? (
-                            <FiCheckSquare className="text-xl text-primary" />
-                          ) : (
-                            <FiSquare className="text-xl" />
-                          )}
-                        </button>
-                      </td>
-                      <td className="table-cell">
-                        <div className="flex items-center gap-3">
-                          <div className="w-16 h-16 rounded-lg border border-border-subtle overflow-hidden bg-surface-highlight flex-shrink-0 relative">
-                            {product.image ? (
-                              <img
-                                src={product.image}
-                                alt={product.name}
-                                className="w-full h-full object-cover"
-                                onError={(e) => {
-                                  (e.target as HTMLImageElement).src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="64" height="64"%3E%3Crect width="64" height="64" fill="%23e2e8f0"/%3E%3Ctext x="50%25" y="50%25" text-anchor="middle" dy=".3em" fill="%2394a3b8" font-size="10"%3ENo Image%3C/text%3E%3C/svg%3E';
-                                }}
-                              />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center text-text-secondary text-xs opacity-50">
-                                No Image
-                              </div>
-                            )}
-                            <div className={`absolute top-0 right-0 ${isCritical ? 'bg-red-600' : 'bg-orange-500'} text-white text-[10px] px-1.5 py-0.5 rounded-bl-lg font-bold`}>
-                              {isCritical ? 'CRITICAL' : 'LOW'}
-                            </div>
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <p className="text-main truncate">{product.name}</p>
-                              {product.featured && (
-                                <FiStar className="text-yellow-500 flex-shrink-0" title="Featured" />
-                              )}
-                            </div>
-                            <p className="text-xs text-text-secondary truncate mt-1">
-                              {product.description.substring(0, 50)}
-                              {product.description.length > 50 ? '...' : ''}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="table-cell">
-                        <span className="text-main">{product.brand}</span>
-                      </td>
-                      <td className="table-cell">
-                        <span className="text-main">₹{product.price.toFixed(2)}</span>
-                      </td>
-                      <td className="table-cell">
-                        <div className="flex items-center gap-2">
-                          <span className={`text-sm font-bold ${isCritical ? 'text-red-600' : 'text-orange-500'}`}>
-                            {product.stock}
-                          </span>
-                          {isCritical && <FiAlertCircle className="text-red-600 text-sm animate-pulse" title="Critical Stock" />}
-                        </div>
-                      </td>
-                      <td className="table-cell">
-                        <span className={`badge ${product.isActive ? 'badge-success' : 'badge-error'}`}>
-                          {product.isActive ? 'Active' : 'Inactive'}
-                        </span>
-                      </td>
-                      <td className="table-cell text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          <button
-                            onClick={() => handleOpenHistory(product._id, product.name)}
-                            className="p-2 text-text-secondary hover:text-primary hover:bg-surface-highlight rounded-lg transition-colors"
-                            title="Stock History"
-                          >
-                            <FiClock className="text-lg" />
-                          </button>
-                          <button
-                            onClick={() => navigate(`/admin/products/${product._id}`)}
-                            className="p-2 text-primary hover:text-accent hover:bg-secondary rounded-lg transition-colors"
-                            title="View"
-                          >
-                            <FiEye className="text-lg" />
-                          </button>
-                          <button
-                            onClick={() => navigate(`/admin/products/${product._id}/edit`)}
-                            className="btn-icon-ghost"
-                            title="Edit"
-                          >
-                            <FiEdit className="text-lg" />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteProduct(product._id, product.name)}
-                            disabled={deletingId === product._id}
-                            className="p-2 text-red-500 hover:text-red-400 hover:bg-red-50/10 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                            title="Delete"
-                          >
-                            {deletingId === product._id ? (
-                              <div className="w-5 h-5 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
-                            ) : (
-                              <FiTrash2 className="text-lg" />
-                            )}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      <DataTable<ProductRow>
+        columns={columns}
+        data={products as unknown as ProductRow[]}
+        rowKey={(product) => product._id}
+        loading={loading}
+        loadingMessage="Loading low stock products..."
+        emptyIcon={<FiPackage />}
+        emptyTitle="No low stock products"
+        emptyMessage="Great job! All your products are well stocked."
+        emptyAction={
+          <Button
+            onClick={() => navigate('/admin/products')}
+            className="px-4 py-2"
+          >
+            View All Products
+          </Button>
+        }
+        rowClassName={(product) =>
+          selectedIds.includes(product._id) ? 'bg-primary/5' : 'hover:bg-surface-highlight'
+        }
+      />
 
       {/* History Modal */}
       {historyModalOpen && historyProduct && (

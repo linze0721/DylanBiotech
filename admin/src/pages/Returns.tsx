@@ -1,42 +1,36 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { FiCornerUpLeft } from 'react-icons/fi';
+import { DataTable, ActionButton, type DataTableColumn } from '@dylan/ui';
 import {
-    Box,
-    Card,
-    CardContent,
-    Typography,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    Paper,
-    Chip,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions,
     Button,
-    IconButton,
-    CircularProgress,
-    Alert,
     FormControl,
     Select,
     MenuItem,
     TextField,
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions
+    Typography,
 } from '@mui/material';
-import { Visibility, Edit } from '@mui/icons-material';
 import { getAllOrders, type IOrder } from '../services/orderApi';
 import { updateOrderReturnStatus } from '../services/adminApi';
+import AdminPageHeader from '../components/common/AdminPageHeader';
+
+const STATUS_COLORS: Record<string, string> = {
+    Approved: 'badge-success',
+    Rejected: 'badge-error',
+    Completed: 'bg-blue-100 text-blue-800 border border-blue-200',
+    Requested: 'bg-yellow-100 text-yellow-800 border border-yellow-200',
+};
 
 export default function Returns() {
     const navigate = useNavigate();
     const [orders, setOrders] = useState<IOrder[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [page, setPage] = useState(1);
-    const [totalPages, setTotalPages] = useState(1);
+    const [page] = useState(1);
 
     // Dialog State
     const [selectedOrder, setSelectedOrder] = useState<IOrder | null>(null);
@@ -53,12 +47,9 @@ export default function Returns() {
         try {
             setLoading(true);
             setError(null);
-            // Fetch all orders for now and filter client side as API doesnt support return filter yet
-            // In a real app with many orders, we should add backend filtering
             const response = await getAllOrders({ page, limit: 50 });
             const ordersWithReturns = response.orders.filter((order: any) => order.returnInfo);
             setOrders(ordersWithReturns);
-            setTotalPages(response.pagination.pages);
         } catch (err: any) {
             setError(err.message || 'Failed to load return requests');
         } finally {
@@ -84,7 +75,6 @@ export default function Returns() {
             setProcessing(true);
             await updateOrderReturnStatus(selectedOrder._id, returnStatus, adminNote);
 
-            // Update local state
             setOrders(orders.map(o =>
                 o._id === selectedOrder._id
                     ? { ...o, returnInfo: { ...(o as any).returnInfo, status: returnStatus, adminNote } } as any
@@ -99,94 +89,102 @@ export default function Returns() {
         }
     };
 
-    const getStatusColor = (status: string) => {
-        switch (status) {
-            case 'Approved': return 'success';
-            case 'Rejected': return 'error';
-            case 'Completed': return 'info';
-            case 'Requested': return 'warning';
-            default: return 'default';
-        }
-    };
-
-    if (loading) return <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}><CircularProgress /></Box>;
+    const columns: DataTableColumn<IOrder>[] = [
+        {
+            key: 'orderNumber',
+            label: 'Order ID',
+            render: (order) => (
+                <span className="font-medium text-text-primary font-mono">{(order as any).orderNumber}</span>
+            ),
+        },
+        {
+            key: 'customer',
+            label: 'Customer',
+            render: (order) => (
+                <div>
+                    <div className="font-medium text-text-primary">{(order as any).userId?.name || 'Guest'}</div>
+                    <div className="text-xs text-text-secondary">{(order as any).userId?.email}</div>
+                </div>
+            ),
+        },
+        {
+            key: 'dateRequested',
+            label: 'Date Requested',
+            render: (order) => (
+                <span className="text-text-secondary">
+                    {(order as any).returnInfo?.processedAt
+                        ? new Date((order as any).returnInfo.processedAt).toLocaleDateString()
+                        : 'N/A'}
+                </span>
+            ),
+        },
+        {
+            key: 'status',
+            label: 'Status',
+            render: (order) => {
+                const status = (order as any).returnInfo?.status || 'Unknown';
+                return (
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[status] || 'bg-gray-100 text-gray-800'}`}>
+                        {status}
+                    </span>
+                );
+            },
+        },
+        {
+            key: 'notes',
+            label: 'Notes',
+            render: (order) => (
+                <span className="text-text-secondary text-sm truncate max-w-[200px] block">
+                    {(order as any).returnInfo?.adminNote || '-'}
+                </span>
+            ),
+        },
+        {
+            key: 'actions',
+            label: 'Actions',
+            align: 'right',
+            render: (order) => (
+                <div className="flex items-center justify-end gap-2">
+                    <ActionButton
+                        action="view"
+                        onClick={() => navigate(`/admin/orders/${order._id}`)}
+                        title="View Order"
+                    />
+                    <ActionButton
+                        action="edit"
+                        onClick={() => handleOpenDialog(order)}
+                        title="Update Status"
+                    />
+                </div>
+            ),
+        },
+    ];
 
     return (
-        <Box>
-            <Typography variant="h4" component="h1" fontWeight="bold" sx={{ mb: 3 }}>
-                Return Requests
-            </Typography>
+        <div className="space-y-6">
+            <AdminPageHeader
+                title="Return Requests"
+                description="Manage customer return requests and refunds"
+            />
 
-            {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
+            {error && (
+                <div className="rounded-lg bg-red-50 border border-red-200 p-4">
+                    <span className="text-red-700">{error}</span>
+                </div>
+            )}
 
-            <Card>
-                <CardContent>
-                    <TableContainer component={Paper} elevation={0}>
-                        <Table>
-                            <TableHead>
-                                <TableRow>
-                                    <TableCell>Order ID</TableCell>
-                                    <TableCell>Customer</TableCell>
-                                    <TableCell>Date Requested</TableCell>
-                                    <TableCell>Status</TableCell>
-                                    <TableCell>Notes</TableCell>
-                                    <TableCell align="right">Actions</TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {orders.length === 0 ? (
-                                    <TableRow>
-                                        <TableCell colSpan={6} align="center">No return requests found</TableCell>
-                                    </TableRow>
-                                ) : (
-                                    orders.map((order: any) => (
-                                        <TableRow key={order._id}>
-                                            <TableCell>{order.orderNumber}</TableCell>
-                                            <TableCell>
-                                                <Typography variant="body2" fontWeight="bold">{order.userId?.name || 'Guest'}</Typography>
-                                                <Typography variant="caption" color="text.secondary">{order.userId?.email}</Typography>
-                                            </TableCell>
-                                            <TableCell>
-                                                {order.returnInfo?.processedAt
-                                                    ? new Date(order.returnInfo.processedAt).toLocaleDateString()
-                                                    : 'N/A'}
-                                            </TableCell>
-                                            <TableCell>
-                                                <Chip
-                                                    label={order.returnInfo?.status}
-                                                    color={getStatusColor(order.returnInfo?.status)}
-                                                    size="small"
-                                                />
-                                            </TableCell>
-                                            <TableCell sx={{ maxWidth: 200 }} className="truncate">
-                                                {order.returnInfo?.adminNote || '-'}
-                                            </TableCell>
-                                            <TableCell align="right">
-                                                <IconButton
-                                                    color="primary"
-                                                    onClick={() => navigate(`/admin/orders/${order._id}`)}
-                                                    title="View Order"
-                                                >
-                                                    <Visibility />
-                                                </IconButton>
-                                                <IconButton
-                                                    color="secondary"
-                                                    onClick={() => handleOpenDialog(order)}
-                                                    title="Update Status"
-                                                >
-                                                    <Edit />
-                                                </IconButton>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))
-                                )}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
-                </CardContent>
-            </Card>
+            <DataTable<IOrder>
+                columns={columns}
+                data={orders}
+                rowKey={(order) => order._id}
+                loading={loading}
+                loadingMessage="Loading return requests..."
+                emptyIcon={<FiCornerUpLeft />}
+                emptyTitle="No return requests found"
+                emptyMessage="No customers have requested returns yet."
+            />
 
-            {/* Update Dialog */}
+            {/* Update Dialog — keeping MUI Dialog for now (complex form) */}
             <Dialog open={dialogOpen} onClose={handleCloseDialog}>
                 <DialogTitle>Update Return Status</DialogTitle>
                 <DialogContent sx={{ minWidth: 400, pt: 2 }}>
@@ -225,6 +223,6 @@ export default function Returns() {
                     </Button>
                 </DialogActions>
             </Dialog>
-        </Box>
+        </div>
     );
 }

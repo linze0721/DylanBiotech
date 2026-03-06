@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
-import ProductModel from '../models/ProductModel';
-import ProductVariantModel from '../models/ProductVariant';
+import ProductModel from '../modules/products/models/product.model';
+import ProductVariantModel from '../modules/products/models/product-variant.model';
 
 dotenv.config();
 

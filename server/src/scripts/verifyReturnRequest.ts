@@ -1,8 +1,8 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import path from 'path';
-import Order, { OrderStatus, ReturnStatus } from '../models/OrderModel';
-import ProductModel from '../models/ProductModel';
+import Order, { OrderStatus, ReturnStatus } from '../modules/orders/models/order.model';
+import ProductModel from '../modules/products/models/product.model';
 
 // Load env vars
 dotenv.config({ path: path.join(__dirname, '../../.env') });

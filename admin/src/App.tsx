@@ -19,7 +19,6 @@ import AddCategory from './pages/categories/AddCategory';
 import TagCategories from './pages/tag-categories/TagCategories';
 import AddTagCategory from './pages/tag-categories/AddTagCategory';
 import Users from './pages/users/Users';
-import AdminManagement from './pages/users/AdminManagement';
 import Analytics from './pages/Analytics';
 import Settings from './pages/Settings';
 import Profile from './pages/Profile';
@@ -29,6 +28,10 @@ import Coupons from './pages/coupons/Coupons';
 import AddCoupon from './pages/coupons/AddCoupon';
 import Returns from './pages/Returns';
 import Reviews from './pages/Reviews';
+import HomepageBuilder from './pages/content/HomepageBuilder';
+import RolesList from './pages/roles/RolesList';
+import AddRole from './pages/roles/AddRole';
+import AuditLogs from './pages/audit/AuditLogs';
 
 function AppContent() {
   const { mode } = useThemeContext();
@@ -69,10 +72,14 @@ function AppContent() {
                   <Route path="orders/:id" element={<OrderDetails />} />
                   {/* Other Routes */}
                   <Route path="users" element={<Users />} />
-                  <Route path="admins" element={<AdminManagement />} />
+                  <Route path="roles" element={<RolesList />} />
+                  <Route path="roles/new" element={<AddRole />} />
+                  <Route path="roles/:id" element={<AddRole />} />
+                  <Route path="audit-logs" element={<AuditLogs />} />
                   <Route path="analytics" element={<Analytics />} />
                   <Route path="returns" element={<Returns />} />
                   <Route path="reviews" element={<Reviews />} />
+                  <Route path="content/homepage" element={<HomepageBuilder />} />
                   <Route path="settings" element={<Settings />} />
                   <Route path="profile" element={<Profile />} />
                 </Routes>
