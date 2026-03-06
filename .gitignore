@@ -14,3 +14,5 @@ node_modules/
 
 # Env
 .env
+
+server/src/modules/core/config/*.json
