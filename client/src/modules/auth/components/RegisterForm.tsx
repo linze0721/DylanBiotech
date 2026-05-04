@@ -11,7 +11,7 @@ import { useGoogleAuthHandler } from '@/modules/auth/hooks/useGoogleAuthHandler'
 import { useOtpFlow } from '@/modules/auth/hooks/useOtpFlow';
 import { useAuth } from '@/modules/auth/store/useAuthStore';
 import { useAuthForm } from '@/modules/auth/hooks/useAuthForm';
-import { useFirebasePhoneAuth } from '@/modules/auth/hooks/useFirebasePhoneAuth'; // ✅ New Hook
+import { useFirebasePhoneAuth } from '@/modules/auth/hooks/useFirebasePhoneAuth';
 import { authAPI } from "@/api/authAPI";
 
 // ✅ Reusable Components
@@ -24,14 +24,8 @@ import { AuthMethodDivider } from "./AuthMethodDivider";
 import { AuthRedirectLink } from "./AuthRedirectLink";
 import { GradientButton } from '@dylan/ui';
 import { StyledInput } from '@dylan/ui';
-// ✅ MUI
-import {
-  Box,
-  Typography,
-  InputAdornment,
-  LinearProgress,
-  Fade,
-} from "@mui/material";
+
+// ✅ Icons only
 import { Person, Email, PersonAdd, PhoneAndroid } from "@mui/icons-material";
 
 // ✅ Zod Schema
@@ -43,7 +37,6 @@ const registerSchema = z
     confirmPassword: z.string().optional(),
   })
   .refine((data) => {
-    // If password is provided, confirm password must match
     if (data.password) {
       return data.password === data.confirmPassword;
     }
@@ -53,7 +46,6 @@ const registerSchema = z
     path: ["confirmPassword"],
   })
   .refine((data) => {
-    // If identifier is email, password is required
     const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.identifier);
     if (isEmail && !data.password) {
       return false;
@@ -81,7 +73,6 @@ const RegisterForm: React.FC = () => {
   const { user, token, setUser, setToken } = useAuth();
   const { handleGoogleAuth, isPending: isGooglePending } = useGoogleAuthHandler();
 
-  // Email OTP Flow
   const {
     sendOtp: sendEmailOtp,
     isSendingOtp: isSendingEmailOtp,
@@ -91,7 +82,6 @@ const RegisterForm: React.FC = () => {
     verifyOtpError: verifyEmailOtpError,
   } = useOtpFlow();
 
-  // Phone Auth Flow
   const {
     sendPhoneOtp,
     verifyPhoneOtp,
@@ -121,13 +111,11 @@ const RegisterForm: React.FC = () => {
   const identifierValue = watch("identifier");
   const password = watch("password") || "";
 
-  // ✅ Detect Input Type
   useEffect(() => {
     if (!identifierValue) return;
     const isPhone = /^[\d\s\+\-]+$/.test(identifierValue);
     setInputType(isPhone ? "phone" : "email");
   }, [identifierValue]);
-
 
   const getPasswordStrength = (password: string) => {
     let strength = 0;
@@ -139,13 +127,18 @@ const RegisterForm: React.FC = () => {
   };
   const passwordStrength = getPasswordStrength(password);
   const getStrengthColor = (strength: number) => {
-    if (strength < 25) return "error";
-    if (strength < 50) return "warning";
-    if (strength < 75) return "info";
-    return "success";
+    if (strength < 25) return "bg-red-500";
+    if (strength < 50) return "bg-orange-500";
+    if (strength < 75) return "bg-blue-500";
+    return "bg-green-500";
+  };
+  const getStrengthLabel = (strength: number) => {
+    if (strength < 25) return "Weak";
+    if (strength < 50) return "Fair";
+    if (strength < 75) return "Good";
+    return "Strong";
   };
 
-  // ✅ STEP 1: On "Continue" → Validate name & go to Step 2
   const handleContinue = async () => {
     const isNameValid = await trigger("name");
     if (isNameValid) {
@@ -153,17 +146,14 @@ const RegisterForm: React.FC = () => {
     }
   };
 
-  // ✅ STEP 2: On Submit → Send OTP
   const onSubmit = async (data: RegisterFormData) => {
     setSubmitError("");
     try {
       if (inputType === "email") {
-        // Email Registration
         await sendEmailOtp(data.identifier);
         setFormData(data);
         setIsOtpMode(true);
       } else {
-        // Phone Registration
         const formattedPhone = data.identifier.startsWith("+") ? data.identifier : `+91${data.identifier}`;
         const success = await sendPhoneOtp(formattedPhone);
         if (success) {
@@ -181,12 +171,11 @@ const RegisterForm: React.FC = () => {
     if (!formData) return;
 
     if (inputType === "email") {
-      // Verify Email OTP
       try {
         const userData = await verifyEmailOtpAsync({
           email: formData.identifier,
           otp,
-          password: formData.password || "", // Should be present for email
+          password: formData.password || "",
         });
         handleAuthSuccess(userData);
       } catch (error: any) {
@@ -194,18 +183,13 @@ const RegisterForm: React.FC = () => {
         setSubmitError(msg);
       }
     } else {
-      // Verify Phone OTP
       const credential = await verifyPhoneOtp(otp);
       if (credential) {
         try {
           const idToken = await credential.user.getIdToken();
           const firebasePhone = credential.user.phoneNumber;
-
-          // Call backend to register/login with phone
-          // Call backend to register/login with phone
           const userData = await authAPI.firebasePhoneLogin(idToken, firebasePhone || "", formData.name);
           handleAuthSuccess(userData);
-
         } catch (error: any) {
           setSubmitError(error.message || "Failed to create account");
         }
@@ -214,9 +198,7 @@ const RegisterForm: React.FC = () => {
   };
 
   const handleAuthSuccess = (userData: any) => {
-    // userData comes from authAPI or verifyOtpAsync which unwraps 'data', so it contains the user object directly
     const userObj = userData;
-
     setUser({
       _id: userObj._id,
       name: userObj.name,
@@ -267,9 +249,9 @@ const RegisterForm: React.FC = () => {
               helperText={errors.name?.message}
               InputProps={{
                 startAdornment: (
-                  <InputAdornment position="start">
-                    <Person color="action" />
-                  </InputAdornment>
+                  <div className="flex items-center pl-3 text-gray-400">
+                    <Person fontSize="small" />
+                  </div>
                 ),
               }}
             />
@@ -282,18 +264,18 @@ const RegisterForm: React.FC = () => {
         >
           Continue
         </GradientButton>
-        <Box sx={{ mt: 3 }}>
+        <div className="mt-6">
           <AuthRedirectLink
             text="Already have an account?"
             href="/login"
             linkText="Sign in here"
           />
-        </Box>
+        </div>
       </AuthCardLayout>
     );
   }
 
-  // ✅ Render Step 2: Email/Phone, Password, etc.
+  // ✅ Render Step 2: OTP mode
   if (isOtpMode) {
     return (
       <AuthCardLayout
@@ -338,9 +320,9 @@ const RegisterForm: React.FC = () => {
               helperText={errors.identifier?.message}
               InputProps={{
                 startAdornment: (
-                  <InputAdornment position="start">
-                    {inputType === "email" ? <Email color="action" /> : <PhoneAndroid color="action" />}
-                  </InputAdornment>
+                  <div className="flex items-center pl-3 text-gray-400">
+                    {inputType === "email" ? <Email fontSize="small" /> : <PhoneAndroid fontSize="small" />}
+                  </div>
                 ),
               }}
             />
@@ -348,8 +330,8 @@ const RegisterForm: React.FC = () => {
         />
 
         {/* Password Fields - Only if Email */}
-        <Fade in={inputType === "email"} unmountOnExit>
-          <Box>
+        {inputType === "email" && (
+          <div className="transition-all duration-300">
             <PasswordField
               name="password"
               label="Password"
@@ -359,24 +341,17 @@ const RegisterForm: React.FC = () => {
               autoComplete="new-password"
             />
             {password && (
-              <Box sx={{ mb: 2 }}>
-                <LinearProgress
-                  variant="determinate"
-                  value={passwordStrength}
-                  color={getStrengthColor(passwordStrength)}
-                  sx={{ borderRadius: 1, height: 6, mb: 1 }}
-                />
-                <Typography variant="caption" color="text.secondary">
-                  Password strength:{" "}
-                  {passwordStrength < 25
-                    ? "Weak"
-                    : passwordStrength < 50
-                      ? "Fair"
-                      : passwordStrength < 75
-                        ? "Good"
-                        : "Strong"}
-                </Typography>
-              </Box>
+              <div className="mb-4">
+                <div className="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden mb-1">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${getStrengthColor(passwordStrength)}`}
+                    style={{ width: `${passwordStrength}%` }}
+                  />
+                </div>
+                <p className="text-xs text-gray-500">
+                  Password strength: {getStrengthLabel(passwordStrength)}
+                </p>
+              </div>
             )}
             <PasswordField
               name="confirmPassword"
@@ -386,8 +361,8 @@ const RegisterForm: React.FC = () => {
               helperText={errors.confirmPassword?.message}
               autoComplete="new-password"
             />
-          </Box>
-        </Fade>
+          </div>
+        )}
 
         <AuthErrorAlert message={errorMessage} />
 

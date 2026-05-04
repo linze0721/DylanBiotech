@@ -1,5 +1,4 @@
-import React from 'react';
-import { Paper, Grow, Popper, Box, Typography, useTheme } from '@mui/material';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowForward, FiberManualRecord } from '@mui/icons-material';
 import type { MainCategory } from '@/types/category';
@@ -23,270 +22,123 @@ export const CategoryDropdown: React.FC<CategoryDropdownProps> = ({
     anchorEl,
     closeTimeoutRef,
 }) => {
-    const theme = useTheme();
+    const [visible, setVisible] = useState(false);
+    const dropdownRef = useRef<HTMLDivElement>(null);
 
-    if (mainCategories.length === 0) {
+    useEffect(() => {
+        if (isOpen) {
+            // Small delay for animation
+            requestAnimationFrame(() => setVisible(true));
+        } else {
+            setVisible(false);
+        }
+    }, [isOpen]);
+
+    if (mainCategories.length === 0 || !isOpen) {
         return null;
     }
 
-    // Separate categories with and without subcategories
     const categoriesWithSubs = mainCategories.filter(cat => cat.subcategories && cat.subcategories.length > 0);
     const categoriesWithoutSubs = mainCategories.filter(cat => !cat.subcategories || cat.subcategories.length === 0);
 
     return (
-        <Popper
-            open={isOpen}
-            anchorEl={anchorEl}
-            role={undefined}
-            placement="bottom"
-            transition
-            disablePortal={false}
-            sx={{
-                zIndex: 1300,
-                left: '0 !important',
-                right: 0,
-                width: '100vw !important',
-                transform: 'none !important',
-            }}
-            modifiers={[
-                {
-                    name: 'offset',
-                    options: {
-                        offset: [0, 16],
-                    },
-                },
-                {
-                    name: 'preventOverflow',
-                    enabled: false,
-                },
-                {
-                    name: 'flip',
-                    enabled: false,
-                },
-            ]}
+        <div
+            className="fixed left-0 right-0 flex justify-center px-2 sm:px-4 md:px-6"
+            style={{ zIndex: 1300, top: anchorEl ? anchorEl.getBoundingClientRect().bottom + 16 : 0 }}
         >
-            {({ TransitionProps }) => (
-                <Grow
-                    {...TransitionProps}
-                    timeout={400}
-                    style={{
-                        transformOrigin: 'top center',
-                    }}
+            <div
+                ref={dropdownRef}
+                onMouseEnter={() => {
+                    if (closeTimeoutRef.current) {
+                        clearTimeout(closeTimeoutRef.current);
+                        closeTimeoutRef.current = null;
+                    }
+                }}
+                onMouseLeave={() => {
+                    closeTimeoutRef.current = setTimeout(() => {
+                        onClose();
+                    }, 200);
+                }}
+                className={`w-full max-w-[1100px] rounded-xl overflow-hidden bg-white transition-all duration-300 origin-top
+                    ${visible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}
+                `}
+                style={{
+                    boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0,0,0,0.05)',
+                }}
+            >
+                {/* Header */}
+                <div
+                    className="px-4 md:px-6 py-3"
+                    style={{ background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)' }}
                 >
-                    <Box
-                        sx={{
-                            width: '100%',
-                            display: 'flex',
-                            justifyContent: 'center',
-                            px: { xs: 1, sm: 2, md: 3 },
-                        }}
-                    >
-                        <Paper
-                            onMouseEnter={() => {
-                                // Keep dropdown open when hovering over it
-                                if (closeTimeoutRef.current) {
-                                    clearTimeout(closeTimeoutRef.current);
-                                    closeTimeoutRef.current = null;
-                                }
-                            }}
-                            onMouseLeave={() => {
-                                // Close dropdown when leaving it
-                                closeTimeoutRef.current = setTimeout(() => {
-                                    onClose();
-                                }, 200);
-                            }}
-                            elevation={0}
-                            sx={{
-                                width: '100%',
-                                maxWidth: { xs: '100%', sm: '90vw', md: '1100px' },
-                                borderRadius: 3,
-                                overflow: 'hidden',
-                                background: '#ffffff',
-                                boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0,0,0,0.05)',
-                                border: 'none',
-                            }}
-                        >
-                            <Box>
-                                {/* Header */}
-                                <Box
-                                    sx={{
-                                        background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
-                                        px: { xs: 2.5, md: 3 },
-                                        py: 1.5,
-                                    }}
+                    <h6 className="text-white font-bold text-[0.85rem] md:text-[0.9rem] tracking-wide">
+                        Shop by Category
+                    </h6>
+                </div>
+
+                {/* Content */}
+                <div className="relative">
+                    <div className="px-4 sm:px-5 md:px-7 py-4 sm:py-5 md:py-7 flex md:grid md:grid-cols-4 gap-0 md:gap-6 overflow-x-auto md:overflow-visible scrollbar-none" style={{ WebkitOverflowScrolling: 'touch', scrollSnapType: 'x mandatory' }}>
+                        {/* Categories with Subcategories */}
+                        {categoriesWithSubs.map((mainCat, index) => (
+                            <div
+                                key={mainCat._id}
+                                className="min-w-[200px] sm:min-w-[220px] md:min-w-0 max-w-[200px] sm:max-w-[240px] md:max-w-none flex-shrink-0 md:flex-shrink md:mb-6 mr-4 sm:mr-5 md:mr-0 animate-fadeInUp"
+                                style={{ scrollSnapAlign: 'start', animationDelay: `${index * 50}ms` }}
+                            >
+                                <Link
+                                    to={`/products?category=${mainCat._id}`}
+                                    onClick={onClose}
+                                    className="flex items-center gap-1 text-gray-900 font-extrabold text-[0.8rem] md:text-[0.85rem] uppercase tracking-widest mb-2.5 pb-2 border-b-2 border-gray-100 no-underline transition-all duration-300 relative group hover:text-indigo-600 hover:translate-x-1"
                                 >
-                                    <Typography
-                                        variant="h6"
-                                        sx={{
-                                            color: 'white',
-                                            fontWeight: 700,
-                                            fontSize: { xs: '0.85rem', md: '0.9rem' },
-                                            letterSpacing: '0.02em',
-                                        }}
-                                    >
-                                        Shop by Category
-                                    </Typography>
-                                </Box>
+                                    {mainCat.name}
+                                    <ArrowForward style={{ fontSize: '0.75rem', opacity: 0.7 }} />
+                                    <span className="absolute bottom-[-2px] left-0 w-0 h-0.5 bg-gradient-to-r from-indigo-500 to-pink-500 transition-all duration-300 group-hover:w-full" />
+                                </Link>
 
-                                {/* Content - Masonry Layout using CSS Columns */}
-                                <Box
-                                    sx={{
-                                        px: { xs: 2.5, sm: 3, md: 3.5 },
-                                        py: { xs: 2.5, sm: 3, md: 3.5 },
-                                        columnCount: { xs: 2, sm: 3, md: 4 },
-                                        columnGap: { xs: 2.5, sm: 3, md: 3.5 },
-                                    }}
+                                {mainCat.subcategories && mainCat.subcategories.length > 0 && (
+                                    <ul className="list-none p-0 m-0">
+                                        {mainCat.subcategories.map((subCat) => (
+                                            <li key={subCat._id} className="mb-1">
+                                                <Link
+                                                    to={`/products?category=${subCat._id}`}
+                                                    onClick={onClose}
+                                                    className="flex items-center gap-2 text-gray-500 text-[0.75rem] md:text-[0.8rem] no-underline py-1 transition-all duration-200 hover:text-indigo-600 hover:pl-1 group/sub"
+                                                >
+                                                    <FiberManualRecord className="text-gray-300 transition-all duration-200 group-hover/sub:text-indigo-500 group-hover/sub:scale-125" style={{ fontSize: '0.35rem' }} />
+                                                    {subCat.name}
+                                                </Link>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </div>
+                        ))}
+
+                        {/* Categories without Subcategories */}
+                        {categoriesWithoutSubs.map((cat, index) => (
+                            <div
+                                key={cat._id}
+                                className="min-w-[200px] sm:min-w-[220px] md:min-w-0 max-w-[200px] sm:max-w-[240px] md:max-w-none flex-shrink-0 md:flex-shrink md:mb-6 mr-4 sm:mr-5 md:mr-0 animate-fadeInUp"
+                                style={{ scrollSnapAlign: 'start', animationDelay: `${(categoriesWithSubs.length + index) * 50}ms` }}
+                            >
+                                <Link
+                                    to={`/products?category=${cat._id}`}
+                                    onClick={onClose}
+                                    className="flex items-center gap-1 text-gray-900 font-extrabold text-[0.8rem] md:text-[0.85rem] uppercase tracking-widest mb-2.5 pb-2 border-b-2 border-gray-100 no-underline transition-all duration-300 relative group hover:text-indigo-600 hover:translate-x-1"
                                 >
-                                    {/* Categories with Subcategories */}
-                                    {categoriesWithSubs.map((mainCat, index) => (
-                                        <Box
-                                            key={mainCat._id}
-                                            sx={{
-                                                breakInside: 'avoid',
-                                                mb: 3,
-                                                animation: `fadeInUp 0.4s ease-out ${index * 0.05}s both`,
-                                                '@keyframes fadeInUp': {
-                                                    from: { opacity: 0, transform: 'translateY(20px)' },
-                                                    to: { opacity: 1, transform: 'translateY(0)' },
-                                                },
-                                            }}
-                                        >
-                                            <Typography
-                                                variant="subtitle2"
-                                                component={Link}
-                                                to={`/products?category=${mainCat._id}`}
-                                                onClick={onClose}
-                                                sx={{
-                                                    color: '#1e1e1e',
-                                                    fontWeight: 800,
-                                                    mb: 1.25,
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    gap: 0.5,
-                                                    textDecoration: 'none',
-                                                    fontSize: { xs: '0.8rem', md: '0.85rem' },
-                                                    textTransform: 'uppercase',
-                                                    letterSpacing: '0.08em',
-                                                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                                                    position: 'relative',
-                                                    pb: 1,
-                                                    borderBottom: '2px solid #f0f0f0',
-                                                    '&::after': {
-                                                        content: '""',
-                                                        position: 'absolute',
-                                                        bottom: -2,
-                                                        left: 0,
-                                                        width: 0,
-                                                        height: '2px',
-                                                        background: `linear-gradient(90deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
-                                                        transition: 'width 0.3s ease',
-                                                    },
-                                                    '&:hover': {
-                                                        color: theme.palette.primary.main,
-                                                        transform: 'translateX(4px)',
-                                                        '&::after': { width: '100%' },
-                                                    },
-                                                }}
-                                            >
-                                                {mainCat.name}
-                                                <ArrowForward sx={{ fontSize: '0.75rem', opacity: 0.7 }} />
-                                            </Typography>
+                                    {cat.name}
+                                    <ArrowForward style={{ fontSize: '0.75rem', opacity: 0.7 }} />
+                                    <span className="absolute bottom-[-2px] left-0 w-0 h-0.5 bg-gradient-to-r from-indigo-500 to-pink-500 transition-all duration-300 group-hover:w-full" />
+                                </Link>
+                            </div>
+                        ))}
+                    </div>
 
-                                            {mainCat.subcategories && mainCat.subcategories.length > 0 && (
-                                                <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>
-                                                    {mainCat.subcategories.map((subCat) => (
-                                                        <Box key={subCat._id} component="li" sx={{ mb: 0.5 }}>
-                                                            <Typography
-                                                                variant="body2"
-                                                                component={Link}
-                                                                to={`/products?category=${subCat._id}`}
-                                                                onClick={onClose}
-                                                                sx={{
-                                                                    color: '#666',
-                                                                    textDecoration: 'none',
-                                                                    fontSize: { xs: '0.75rem', md: '0.8rem' },
-                                                                    display: 'flex',
-                                                                    alignItems: 'center',
-                                                                    gap: 0.75,
-                                                                    py: 0.5,
-                                                                    transition: 'all 0.2s ease',
-                                                                    '&:hover': {
-                                                                        color: theme.palette.primary.main,
-                                                                        pl: 0.5,
-                                                                        '& .dot': { color: theme.palette.primary.main, transform: 'scale(1.3)' },
-                                                                    },
-                                                                }}
-                                                            >
-                                                                <FiberManualRecord className="dot" sx={{ fontSize: '0.35rem', color: '#ccc', transition: 'all 0.2s ease' }} />
-                                                                {subCat.name}
-                                                            </Typography>
-                                                        </Box>
-                                                    ))}
-                                                </Box>
-                                            )}
-                                        </Box>
-                                    ))}
-
-                                    {/* Categories without Subcategories - Integrated into flow */}
-                                    {categoriesWithoutSubs.map((cat, index) => (
-                                        <Box
-                                            key={cat._id}
-                                            sx={{
-                                                breakInside: 'avoid',
-                                                mb: 3, // Increased spacing to match main categories
-                                                animation: `fadeInUp 0.4s ease-out ${(categoriesWithSubs.length + index) * 0.05}s both`,
-                                            }}
-                                        >
-                                            <Typography
-                                                variant="subtitle2"
-                                                component={Link}
-                                                to={`/products?category=${cat._id}`}
-                                                onClick={onClose}
-                                                sx={{
-                                                    color: '#1e1e1e',
-                                                    fontWeight: 800,
-                                                    mb: 1.25,
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    gap: 0.5,
-                                                    textDecoration: 'none',
-                                                    fontSize: { xs: '0.8rem', md: '0.85rem' },
-                                                    textTransform: 'uppercase',
-                                                    letterSpacing: '0.08em',
-                                                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                                                    position: 'relative',
-                                                    pb: 1,
-                                                    borderBottom: '2px solid #f0f0f0',
-                                                    '&::after': {
-                                                        content: '""',
-                                                        position: 'absolute',
-                                                        bottom: -2,
-                                                        left: 0,
-                                                        width: 0,
-                                                        height: '2px',
-                                                        background: `linear-gradient(90deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
-                                                        transition: 'width 0.3s ease',
-                                                    },
-                                                    '&:hover': {
-                                                        color: theme.palette.primary.main,
-                                                        transform: 'translateX(4px)',
-                                                        '&::after': {
-                                                            width: '100%',
-                                                        },
-                                                    },
-                                                }}
-                                            >
-                                                {cat.name}
-                                                <ArrowForward sx={{ fontSize: '0.75rem', opacity: 0.7 }} />
-                                            </Typography>
-                                        </Box>
-                                    ))}
-                                </Box>
-                            </Box>
-                        </Paper>
-                    </Box>
-                </Grow>
-            )}
-        </Popper>
+                    {/* Mobile fade edge */}
+                    <div className="block md:hidden absolute right-0 top-0 bottom-0 w-10 bg-gradient-to-l from-white to-transparent pointer-events-none z-[1]" />
+                </div>
+            </div>
+        </div>
     );
 };

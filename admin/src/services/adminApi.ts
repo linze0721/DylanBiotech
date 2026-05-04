@@ -242,6 +242,28 @@ export const updateOrderTracking = async (orderId: string, trackingData: { carri
 };
 
 /**
+ * Admin cancel order
+ */
+export async function adminCancelOrder(orderId: string, reason: string): Promise<any> {
+  const response = await apiFetch<any>(`/orders/admin/${orderId}/cancel`, {
+    method: 'PUT',
+    body: JSON.stringify({ reason }),
+  });
+  return response;
+}
+
+/**
+ * Process refund for an order
+ */
+export async function processRefund(orderId: string, amount: number, reason: string): Promise<any> {
+  const response = await apiFetch<any>(`/orders/admin/${orderId}/refund`, {
+    method: 'POST',
+    body: JSON.stringify({ amount, reason }),
+  });
+  return response;
+}
+
+/**
  * Get inventory analytics
  */
 export async function getInventoryStats(): Promise<any> {
@@ -250,5 +272,56 @@ export async function getInventoryStats(): Promise<any> {
     throw new Error(response.message || 'Failed to fetch inventory stats');
   }
   return response.data.stats;
+}
+
+/**
+ * Adjust stock for a product
+ */
+export async function adjustStock(
+  productId: string,
+  adjustment: number,
+  reason: string,
+  variantSku?: string
+): Promise<any> {
+  const response = await apiFetch<any>(`/inventory/${productId}/adjust`, {
+    method: 'POST',
+    body: JSON.stringify({ adjustment, reason, variantSku }),
+  });
+  return response;
+}
+
+/**
+ * Bulk update stock for multiple products
+ */
+export async function bulkUpdateStock(
+  updates: Array<{
+    productId: string;
+    adjustment: number;
+    reason: string;
+    variantSku?: string;
+  }>
+): Promise<any> {
+  const response = await apiFetch<any>('/inventory/bulk-update', {
+    method: 'POST',
+    body: JSON.stringify({ updates }),
+  });
+  return response;
+}
+
+/**
+ * Get inventory report
+ */
+export async function getInventoryReport(filters?: {
+  lowStock?: boolean;
+  outOfStock?: boolean;
+  category?: string;
+}): Promise<any> {
+  const queryParams = new URLSearchParams();
+  if (filters?.lowStock) queryParams.append('lowStock', 'true');
+  if (filters?.outOfStock) queryParams.append('outOfStock', 'true');
+  if (filters?.category) queryParams.append('category', filters.category);
+
+  const response = await apiFetch<any>(`/inventory/report?${queryParams.toString()}`);
+  return response;
 }
 

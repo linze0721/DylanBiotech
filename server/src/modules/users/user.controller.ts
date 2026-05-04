@@ -34,6 +34,7 @@ export const getUserProfile = catchAsync(async (req: Request, res: Response) => 
     phone: user.phone,
     role: user.role,
     addresses: addresses,
+    hasPassword: !!user.password,
     adminLevel: user.role === UserRole.ADMIN ? user.adminLevel : undefined,
     permissions: user.role === UserRole.ADMIN ? user.permissions : undefined,
   }));

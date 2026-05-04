@@ -18,4 +18,25 @@ export class UserRepository extends BaseRepository<IUser> {
     async findAdmins(): Promise<number> {
         return await this.model.countDocuments({ role: 'admin', isDeleted: { $ne: true } });
     }
+
+    async getUserAnalytics() {
+        const totalUsers = await this.model.countDocuments({ isDeleted: { $ne: true } });
+        
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        
+        const newUsersLast30Days = await this.model.countDocuments({
+            createdAt: { $gte: thirtyDaysAgo },
+            isDeleted: { $ne: true }
+        });
+
+        const totalAdmins = await this.findAdmins();
+
+        return {
+            totalUsers,
+            newUsersLast30Days,
+            totalAdmins,
+            totalCustomers: totalUsers - totalAdmins
+        };
+    }
 }

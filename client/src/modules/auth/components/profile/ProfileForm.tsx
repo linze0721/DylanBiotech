@@ -5,23 +5,9 @@ import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth } from '@/modules/auth/store/useAuthStore';
-import { apiFetch } from "@/utils/apiFetch";
+import axiosClient from '@/api/axiosClient';
 
-// ✅ MUI
-import {
-  Avatar,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Divider,
-  FormControl,
-  FormHelperText,
-  InputAdornment,
-  Stack,
-  TextField,
-  Typography,
-} from "@mui/material";
+// ✅ Icons only
 import { Person, Email, Phone, CloudUpload } from "@mui/icons-material";
 
 // ✅ Zod Schema
@@ -93,154 +79,119 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({ initialData }) => {
     setError("");
     try {
       const payload = { ...data, avatar };
-      const res = await apiFetch("/users/profile", {
-        method: "PUT",
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message || "Failed to update profile");
-      }
-
-      const updatedUser = await res.json();
-      setUser(updatedUser);
+      const response = await axiosClient.put('/users/profile', payload);
+      setUser(response.data);
     } catch (err: any) {
-      setError(err.message || "Update failed");
+      setError(err.response?.data?.message || err.message || "Update failed");
     }
   };
 
+  const avatarUrl = avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(initialData.name)}&background=3f51b5&color=fff`;
+
   return (
-    <Card elevation={0} sx={{ borderRadius: 2 }}>
-      <CardContent>
-        <Typography variant="h6" fontWeight="bold" gutterBottom>
-          Personal Information
-        </Typography>
-        <Typography variant="body2" color="text.secondary" gutterBottom>
+    <div className="bg-white rounded-2xl">
+      <div className="p-6">
+        <h6 className="text-lg font-bold text-gray-900 mb-1">Personal Information</h6>
+        <p className="text-sm text-gray-500 mb-4">
           Update your name, email, phone number, and profile picture.
-        </Typography>
+        </p>
 
         {error && (
-          <Typography color="error" sx={{ mb: 2 }}>
+          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
             {error}
-          </Typography>
+          </div>
         )}
 
         {/* Avatar Upload */}
-        <Box sx={{ display: "flex", alignItems: "center", mb: 3 }}>
-          <Avatar
-            src={avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(initialData.name)}&background=3f51b5&color=fff`}
-            sx={{ width: 64, height: 64, mr: 2 }}
+        <div className="flex items-center gap-4 mb-6">
+          <img
+            src={avatarUrl}
+            alt="Avatar"
+            className="w-16 h-16 rounded-full object-cover border-2 border-gray-100"
           />
-          <Button
-            component="label"
-            variant="outlined"
-            size="small"
-            startIcon={<CloudUpload />}
-            disabled={uploading}
-          >
+          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-indigo-600 border border-indigo-200 rounded-lg hover:bg-indigo-50 cursor-pointer transition-colors disabled:opacity-50">
+            <CloudUpload fontSize="small" />
             {uploading ? "Uploading..." : "Change Photo"}
-            <input type="file" accept="image/*" hidden onChange={handleAvatarChange} />
-          </Button>
-        </Box>
+            <input type="file" accept="image/*" hidden onChange={handleAvatarChange} disabled={uploading} />
+          </label>
+        </div>
 
-        <Divider sx={{ my: 2 }} />
+        <hr className="border-gray-200 mb-6" />
 
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Stack spacing={2}>
-            {/* Name */}
-            <FormControl error={!!errors.name}>
-              <Controller
-                name="name"
-                control={control}
-                render={({ field }) => (
-                  <TextField
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          {/* Name */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+            <Controller
+              name="name"
+              control={control}
+              render={({ field }) => (
+                <div className="relative">
+                  <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                    <Person fontSize="small" />
+                  </div>
+                  <input
                     {...field}
-                    label="Full Name"
-                    fullWidth
-                    slotProps={{
-                      input: {
-                        startAdornment: (
-                          <InputAdornment position="start">
-                            <Person fontSize="small" />
-                          </InputAdornment>
-                        ),
-                      },
-                    }}
+                    className={`w-full pl-10 pr-4 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-500 transition-all ${errors.name ? "border-red-400" : "border-gray-300"}`}
                   />
-                )}
-              />
-              {errors.name && (
-                <FormHelperText>{errors.name.message}</FormHelperText>
+                </div>
               )}
-            </FormControl>
+            />
+            {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name.message}</p>}
+          </div>
 
-            {/* Email */}
-            <FormControl error={!!errors.email}>
-              <Controller
-                name="email"
-                control={control}
-                render={({ field }) => (
-                  <TextField
+          {/* Email */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+            <Controller
+              name="email"
+              control={control}
+              render={({ field }) => (
+                <div className="relative">
+                  <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                    <Email fontSize="small" />
+                  </div>
+                  <input
                     {...field}
-                    label="Email Address"
                     type="email"
-                    fullWidth
-                    slotProps={{
-                      input: {
-                        startAdornment: (
-                          <InputAdornment position="start">
-                            <Email fontSize="small" />
-                          </InputAdornment>
-                        ),
-                      },
-                    }}
+                    className={`w-full pl-10 pr-4 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-500 transition-all ${errors.email ? "border-red-400" : "border-gray-300"}`}
                   />
-                )}
-              />
-              {errors.email && (
-                <FormHelperText>{errors.email.message}</FormHelperText>
+                </div>
               )}
-            </FormControl>
+            />
+            {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email.message}</p>}
+          </div>
 
-            {/* Phone */}
-            <FormControl error={!!errors.phone}>
-              <Controller
-                name="phone"
-                control={control}
-                render={({ field }) => (
-                  <TextField
+          {/* Phone */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+            <Controller
+              name="phone"
+              control={control}
+              render={({ field }) => (
+                <div className="relative">
+                  <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                    <Phone fontSize="small" />
+                  </div>
+                  <input
                     {...field}
-                    label="Phone Number"
-                    fullWidth
-                    slotProps={{
-                      input: {
-                        startAdornment: (
-                          <InputAdornment position="start">
-                            <Phone fontSize="small" />
-                          </InputAdornment>
-                        ),
-                      },
-                    }}
+                    className={`w-full pl-10 pr-4 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-500 transition-all ${errors.phone ? "border-red-400" : "border-gray-300"}`}
                   />
-                )}
-              />
-              {errors.phone && (
-                <FormHelperText>{errors.phone.message}</FormHelperText>
+                </div>
               )}
-            </FormControl>
+            />
+            {errors.phone && <p className="text-xs text-red-500 mt-1">{errors.phone.message}</p>}
+          </div>
 
-            <Button
-              type="submit"
-              variant="contained"
-              disabled={isSubmitting || uploading}
-              sx={{ mt: 1, alignSelf: "flex-start" }}
-            >
-              {isSubmitting ? "Saving..." : "Save Changes"}
-            </Button>
-          </Stack>
+          <button
+            type="submit"
+            disabled={isSubmitting || uploading}
+            className="mt-2 px-5 py-2.5 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50"
+          >
+            {isSubmitting ? "Saving..." : "Save Changes"}
+          </button>
         </form>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 };

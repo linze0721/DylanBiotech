@@ -10,7 +10,9 @@ import {
     getAdminOrderById,
     updateReturnStatus,
     updateTrackingInfo,
-    requestReturn
+    requestReturn,
+    adminCancelOrder,
+    processRefund
 } from './order.controller';
 import { protect, isAdmin } from '../auth/auth.middleware';
 import { validate } from '../core/middleware/validation.middleware';
@@ -25,6 +27,8 @@ import {
     updateOrderStatusSchema,
     updateReturnStatusSchema,
     updateTrackingInfoSchema,
+    adminCancelOrderSchema,
+    processRefundSchema,
 } from './order.validation';
 
 const router = express.Router();
@@ -313,5 +317,63 @@ router.put('/:id/return', protect, isAdmin, validate(updateReturnStatusSchema), 
  *         description: Tracking info updated
  */
 router.put('/:id/tracking', protect, isAdmin, validate(updateTrackingInfoSchema), updateTrackingInfo);
+
+/**
+ * @swagger
+ * /api/orders/admin/{id}/cancel:
+ *   put:
+ *     summary: Cancel order (Admin)
+ *     tags: [Orders]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               reason:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Order cancelled
+ */
+router.put('/admin/:id/cancel', protect, isAdmin, validate(adminCancelOrderSchema), adminCancelOrder);
+
+/**
+ * @swagger
+ * /api/orders/admin/{id}/refund:
+ *   post:
+ *     summary: Process refund (Admin)
+ *     tags: [Orders]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               amount:
+ *                 type: number
+ *               reason:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Refund processed
+ */
+router.post('/admin/:id/refund', protect, isAdmin, validate(processRefundSchema), processRefund);
 
 export default router;

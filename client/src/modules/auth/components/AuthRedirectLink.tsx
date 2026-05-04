@@ -1,5 +1,4 @@
 // src/components/auth/AuthRedirectLink.tsx
-import { Box, Typography, Link as MuiLink } from "@mui/material";
 
 interface AuthRedirectLinkProps {
   text: string;
@@ -12,23 +11,15 @@ export const AuthRedirectLink: React.FC<AuthRedirectLinkProps> = ({
   href,
   linkText,
 }) => (
-  <Box sx={{ textAlign: "center", mt: 3 }}>
-    <Typography variant="body2" color="text.secondary">
+  <div className="mt-6 text-center">
+    <p className="text-sm text-gray-500">
       {text}{" "}
-      <MuiLink
+      <a
         href={href}
-        variant="body2"
-        sx={{
-          color: "primary.main",
-          textDecoration: "none",
-          fontWeight: "bold",
-          "&:hover": {
-            textDecoration: "underline",
-          },
-        }}
+        className="font-bold text-indigo-600 hover:underline transition-colors"
       >
         {linkText}
-      </MuiLink>
-    </Typography>
-  </Box>
+      </a>
+    </p>
+  </div>
 );

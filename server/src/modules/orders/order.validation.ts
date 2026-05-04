@@ -62,7 +62,7 @@ export const requestReturnSchema = {
 // --- GET /api/orders/admin/all ---
 export const getAllOrdersSchema = {
     query: paginationQuery.extend({
-        status: z.enum(['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled']).optional(),
+        status: z.enum(['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled']).optional(),
     }),
 };
 
@@ -75,7 +75,7 @@ export const getAdminOrderByIdSchema = {
 export const updateOrderStatusSchema = {
     params: z.object({ id: objectIdSchema }),
     body: z.object({
-        status: z.enum(['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'], {
+        status: z.enum(['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'], {
             message: 'Invalid order status',
         }),
         trackingNumber: z.string().optional(),
@@ -101,5 +101,22 @@ export const updateTrackingInfoSchema = {
         carrier: z.string().min(1, 'Carrier is required').max(100),
         trackingNumber: z.string().min(1, 'Tracking number is required').max(100),
         trackingUrl: z.string().url('Must be a valid URL').optional(),
+    }),
+};
+
+// --- PUT /api/orders/admin/:id/cancel ---
+export const adminCancelOrderSchema = {
+    params: z.object({ id: objectIdSchema }),
+    body: z.object({
+        reason: z.string().min(1, 'Cancellation reason is required').max(500),
+    }),
+};
+
+// --- POST /api/orders/admin/:id/refund ---
+export const processRefundSchema = {
+    params: z.object({ id: objectIdSchema }),
+    body: z.object({
+        amount: z.number().positive('Refund amount must be greater than 0'),
+        reason: z.string().min(1, 'Refund reason is required').max(500),
     }),
 };

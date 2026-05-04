@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import {
     FiUpload,
     FiDownload,
@@ -11,6 +12,8 @@ import {
 } from 'react-icons/fi';
 import { Button } from '@dylan/ui';
 import AdminPageHeader from '../../components/common/AdminPageHeader';
+import { createProduct } from '../../services/productApi';
+import { listCategories } from '../../services/categoryApi';
 
 interface CSVRow {
     name: string;
@@ -31,6 +34,7 @@ interface ParsedProduct {
     data: CSVRow;
     errors: string[];
     valid: boolean;
+    categoryMap?: string; // Resolved category ID
 }
 
 const REQUIRED_COLUMNS = ['name', 'brand', 'description', 'price', 'stock', 'category'];
@@ -44,8 +48,9 @@ export default function BulkImport() {
     const [parsedProducts, setParsedProducts] = useState<ParsedProduct[]>([]);
     const [importing, setImporting] = useState(false);
     const [importProgress, setImportProgress] = useState(0);
-    const [importResults, setImportResults] = useState<{ success: number; failed: number } | null>(null);
+    const [importResults, setImportResults] = useState<{ success: number; failed: number; errors: string[] } | null>(null);
     const [parseError, setParseError] = useState<string | null>(null);
+    const [categoryMap, setCategoryMap] = useState<Map<string, string>>(new Map());
 
     const parseCSV = (text: string): CSVRow[] => {
         const lines = text.split('\n').filter(line => line.trim());
@@ -69,6 +74,26 @@ export default function BulkImport() {
         });
     };
 
+    const loadCategories = async () => {
+        if (categoryMap.size > 0) return; // Already loaded
+        try {
+            const categories = await listCategories();
+            const map = new Map<string, string>();
+            categories.forEach((cat: any) => {
+                // Map by name (case-insensitive)
+                map.set(cat.name.toLowerCase(), cat._id);
+                // Also map by slug if available
+                if (cat.slug) {
+                    map.set(cat.slug.toLowerCase(), cat._id);
+                }
+            });
+            setCategoryMap(map);
+        } catch (error) {
+            console.error('Failed to load categories:', error);
+            toast.error('Failed to load categories. Please try again.');
+        }
+    };
+
     const validateProduct = (data: CSVRow, rowIndex: number): ParsedProduct => {
         const errors: string[] = [];
 
@@ -78,15 +103,21 @@ export default function BulkImport() {
         if (!data.stock || isNaN(parseInt(data.stock))) errors.push('Valid stock is required');
         if (!data.category?.trim()) errors.push('Category is required');
 
+        const resolvedCategoryId = categoryMap.get(data.category.toLowerCase().trim());
+        if (!resolvedCategoryId && data.category?.trim()) {
+            errors.push(`Category "${data.category}" not found`);
+        }
+
         return {
             row: rowIndex + 2, // +2 for header and 0-index
             data,
             errors,
             valid: errors.length === 0,
+            categoryMap: resolvedCategoryId,
         };
     };
 
-    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
         if (!selectedFile) return;
 
@@ -98,6 +129,9 @@ export default function BulkImport() {
         setFile(selectedFile);
         setParseError(null);
         setImportResults(null);
+
+        // Load categories first
+        await loadCategories();
 
         const reader = new FileReader();
         reader.onload = (event) => {
@@ -117,7 +151,7 @@ export default function BulkImport() {
     const handleImport = async () => {
         const validProducts = parsedProducts.filter(p => p.valid);
         if (validProducts.length === 0) {
-            alert('No valid products to import');
+            toast.error('No valid products to import');
             return;
         }
 
@@ -125,20 +159,43 @@ export default function BulkImport() {
         setImportProgress(0);
         let success = 0;
         let failed = 0;
+        const errorMessages: string[] = [];
 
         for (let i = 0; i < validProducts.length; i++) {
+            const product = validProducts[i];
             try {
-                // Simulate API call - replace with actual createProduct call
-                await new Promise(resolve => setTimeout(resolve, 100));
+                const productData = {
+                    name: product.data.name,
+                    brand: product.data.brand,
+                    description: product.data.description,
+                    price: parseFloat(product.data.price),
+                    costPrice: product.data.costPrice ? parseFloat(product.data.costPrice) : undefined,
+                    originalPrice: product.data.originalPrice ? parseFloat(product.data.originalPrice) : undefined,
+                    discountPercentage: product.data.discountPercentage ? parseFloat(product.data.discountPercentage) : undefined,
+                    mainCategory: product.categoryMap!,
+                    stock: parseInt(product.data.stock),
+                    image: product.data.image || '',
+                    isActive: product.data.isActive?.toLowerCase() === 'true',
+                };
+
+                await createProduct(productData);
                 success++;
-            } catch {
+            } catch (error: any) {
                 failed++;
+                errorMessages.push(`Row ${product.row}: ${error.message || 'Failed to create product'}`);
             }
             setImportProgress(Math.round(((i + 1) / validProducts.length) * 100));
         }
 
         setImporting(false);
-        setImportResults({ success, failed });
+        setImportResults({ success, failed, errors: errorMessages });
+        
+        if (success > 0) {
+            toast.success(`Successfully imported ${success} product(s)`);
+        }
+        if (failed > 0) {
+            toast.error(`Failed to import ${failed} product(s)`);
+        }
     };
 
     const downloadTemplate = () => {
@@ -325,6 +382,19 @@ export default function BulkImport() {
                             <p className="text-sm text-red-700">Failed to import</p>
                         </div>
                     </div>
+                    {importResults.errors.length > 0 && (
+                        <div className="mt-4 max-h-40 overflow-y-auto">
+                            <p className="text-sm font-medium text-text-secondary mb-2">Error Details:</p>
+                            <ul className="text-xs text-red-600 space-y-1">
+                                {importResults.errors.slice(0, 10).map((err, idx) => (
+                                    <li key={idx}>{err}</li>
+                                ))}
+                                {importResults.errors.length > 10 && (
+                                    <li className="text-gray-500">...and {importResults.errors.length - 10} more errors</li>
+                                )}
+                            </ul>
+                        </div>
+                    )}
                     <Button
                         onClick={() => navigate('/admin/products')}
                         className="mt-4 w-full px-4 py-2"

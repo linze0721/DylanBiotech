@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCartStore } from '@/modules/checkout/store/useCartStore';
 import { useAuth } from '@/modules/auth/store/useAuthStore';
@@ -37,17 +37,17 @@ export const useCheckout = () => {
     const [shippingSettings, setShippingSettings] = useState({ standardCost: 50, freeShippingThreshold: 500 });
 
     const TAX_RATE = taxSettings.rate / 100;
+    const discountedSubtotal = Math.max(0, subtotal - discount);
     const shippingCost = subtotal > shippingSettings.freeShippingThreshold ? 0 : shippingSettings.standardCost;
-    const tax = subtotal * TAX_RATE;
-    const total = subtotal + tax + shippingCost;
+    const tax = discountedSubtotal * TAX_RATE;
+    const total = discountedSubtotal + tax + shippingCost;
 
     // Fetch payment and settings config
     useEffect(() => {
         const fetchSettings = async () => {
             try {
-                const { data: response } = await getPublicSettings();
-                if (response.success && response.data) {
-                    const settings = response.data;
+                const settings = await getPublicSettings();
+                if (settings) {
                     setPaymentConfig(settings.payment?.razorpay);
                     if (settings.tax) {
                         setTaxSettings(settings.tax);
@@ -71,13 +71,13 @@ export const useCheckout = () => {
         setCouponSuccess('');
 
         try {
-            const { data: response } = await validateCoupon(couponCode, subtotal);
+            const response = await validateCoupon(couponCode, subtotal);
 
-            if (response.success && response.data && response.data.isValid) {
-                setDiscount(response.data.discount);
-                setCouponSuccess(`Coupon applied! You saved ₹${response.data.discount.toFixed(2)}`);
+            if (response?.isValid) {
+                setDiscount(response.discount);
+                setCouponSuccess(`Coupon applied! You saved ₹${response.discount.toFixed(2)}`);
             } else {
-                setCouponError(response.message || 'Invalid coupon code');
+                setCouponError(response?.message || 'Invalid coupon code');
             }
         } catch (err: unknown) {
             setCouponError(err instanceof Error ? err.message : 'Failed to apply coupon');
@@ -110,9 +110,12 @@ export const useCheckout = () => {
         }
     }, [user]);
 
-    // Redirect if cart is empty
+    // Track if order was placed to prevent cart-empty redirect
+    const orderPlacedRef = useRef(false);
+
+    // Redirect if cart is empty (but NOT after a successful order)
     useEffect(() => {
-        if (items.length === 0) {
+        if (items.length === 0 && !orderPlacedRef.current) {
             navigate('/cart');
         }
     }, [items, navigate]);
@@ -128,10 +131,10 @@ export const useCheckout = () => {
 
         try {
             // Create Razorpay order
-            const { data: response } = await createCheckoutOrder(total - discount);
+            const response = await createCheckoutOrder(total);
 
-            if (!response.success || !response.data) throw new Error(response.message || 'Failed to create payment order');
-            const { order } = response.data;
+            if (!response?.order) throw new Error('Failed to create payment order');
+            const { order } = response;
 
             const options = {
                 key: paymentConfig.keyId,
@@ -181,7 +184,7 @@ export const useCheckout = () => {
             quantity: item.quantity
         }));
 
-        const { data: response } = await createOrder({
+        const response = await createOrder({
             items: orderItems,
             addressId: selectedAddressId,
             paymentMethod: method,
@@ -191,12 +194,15 @@ export const useCheckout = () => {
             couponCode: discount > 0 ? couponCode : undefined
         });
 
-        if (!response.success) {
-            throw new Error(response.error || response.message || 'Failed to place order');
+        if (!response?._id) {
+            throw new Error('Failed to place order');
         }
 
+        // Mark order as placed BEFORE clearing cart to prevent
+        // the cart-empty useEffect from redirecting to /cart
+        orderPlacedRef.current = true;
+        navigate(`/order-confirmation/${response._id}`);
         clearCart();
-        navigate(`/order-confirmation/${response.data.order._id}`);
     };
 
     const handlePlaceOrder = async () => {

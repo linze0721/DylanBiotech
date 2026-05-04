@@ -47,8 +47,9 @@ export const login = catchAsync(async (req: Request, res: Response) => {
 
 // 🔐 Google OAuth
 export const googleAuth = catchAsync(async (req: Request, res: Response) => {
+  const { idToken, email, name, avatar } = req.body;
   const { user, rawRefreshToken } = await authService.loginWithGoogle(
-    req.body.idToken
+    idToken, { email, name, avatar }
   );
 
   res.cookie("refreshToken", rawRefreshToken, COOKIE_OPTIONS);

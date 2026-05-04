@@ -1,5 +1,4 @@
 import { ReactNode } from "react";
-import { Box, Typography } from "@mui/material";
 
 interface EmptyStateProps {
   icon: ReactNode;
@@ -8,24 +7,9 @@ interface EmptyStateProps {
 }
 
 export const EmptyState = ({ icon, title, description }: EmptyStateProps) => (
-  <Box
-    sx={{
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      justifyContent: "center",
-      height: "100%",
-      minHeight: 300,
-      textAlign: "center",
-      p: 25,
-    }}
-  >
+  <div className="flex flex-col items-center justify-center h-full min-h-[300px] text-center p-6">
     {icon}
-    <Typography variant="h6" color="text.secondary" gutterBottom>
-      {title}
-    </Typography>
-    <Typography variant="body2" color="text.secondary">
-      {description}
-    </Typography>
-  </Box>
+    <h6 className="text-lg font-semibold text-gray-500 mt-2 mb-1">{title}</h6>
+    <p className="text-sm text-gray-400">{description}</p>
+  </div>
 );

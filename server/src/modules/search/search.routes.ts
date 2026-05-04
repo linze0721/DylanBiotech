@@ -29,4 +29,55 @@ const router = Router();
  */
 router.get('/suggestions', cache(300), searchCtrl.getSuggestions);
 
+/**
+ * @swagger
+ * /api/v1/search:
+ *   get:
+ *     summary: Full global search with pagination and filters
+ *     tags: [Search]
+ *     parameters:
+ *       - in: query
+ *         name: q
+ *         required: false
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *       - in: query
+ *         name: category
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: minPrice
+ *         schema:
+ *           type: number
+ *       - in: query
+ *         name: maxPrice
+ *         schema:
+ *           type: number
+ *     responses:
+ *       200:
+ *         description: Search results
+ */
+// NOTE: Not cached so we can accurately track search analytics
+router.get('/', searchCtrl.searchGlobal);
+
+/**
+ * @swagger
+ * /api/v1/search/trending:
+ *   get:
+ *     summary: Get trending search terms
+ *     tags: [Search]
+ *     responses:
+ *       200:
+ *         description: Trending searches
+ */
+router.get('/trending', cache(600), searchCtrl.getTrendingSearches);
+
 export default router;

@@ -1,5 +1,3 @@
-"use client";
-
 import type React from "react";
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -8,32 +6,17 @@ import { useCartStore } from '@/modules/checkout/store/useCartStore';
 import { useWishlistStore } from '@/modules/wishlist/store/useWishlistStore';
 import { SearchBar } from '@/modules/core/components/SearchBar';
 import { PromotionalBanner } from './PromotionalBanner';
+import { ProfileDrawer } from './ProfileDrawer';
 import { Button } from '@dylan/ui';
+import { toast } from 'react-hot-toast';
 import {
   Menu as MenuIcon,
-  Person,
   ShoppingCart,
   FavoriteBorder,
   Favorite,
-  Settings,
-  Logout as LogoutIcon,
-  Close as CloseIcon,
-  ChevronRight,
   LocationOn as LocationIcon,
+  ChevronRight,
 } from "@mui/icons-material";
-import {
-  Box,
-  Drawer,
-  List,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Avatar,
-  Typography,
-  IconButton,
-  Fade,
-  Slide,
-} from "@mui/material";
 
 const Navigation: React.FC = () => {
   const { user, logout } = useAuth();
@@ -84,7 +67,6 @@ const Navigation: React.FC = () => {
         async (position) => {
           const { latitude, longitude } = position.coords;
           try {
-            // Use reverse geocoding to get city name
             const response = await fetch(
               `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
             );
@@ -114,7 +96,6 @@ const Navigation: React.FC = () => {
 
   const handleLocationClick = () => {
     if (!user) {
-      // Store redirect intent
       sessionStorage.setItem('redirectAfterLogin', '/profile?tab=addresses');
       navigate('/login');
     } else if (!user.addresses?.find(a => a.isDefault)) {
@@ -132,39 +113,40 @@ const Navigation: React.FC = () => {
   // Check if a link is active
   const isActive = (path: string) => location.pathname === path;
 
-  // Navigation items - Removed Products and Categories
+  // Navigation items
   const navItems: { name: string; path: string }[] = [];
 
-  const userItems = user
-    ? [
-      { name: "Profile", path: "/profile?tab=profile", icon: <Person /> },
-      {
-        name: "My Orders",
-        path: "/profile?tab=orders",
-        icon: <ShoppingCart />,
-      },
-      {
-        name: "Wishlist",
-        path: "/profile?tab=wishlist",
-        icon: <Favorite />,
-      },
-      { name: "Settings", path: "/profile?tab=settings", icon: <Settings /> },
-    ]
-    : [];
-
-  // Handle tab navigation with URL parameters
   const handleTabClick = (path: string) => {
     navigate(path);
     setProfileDrawerOpen(false);
   };
 
-  // Handle logout from profile drawer
   const handleLogout = () => {
     setProfileDrawerOpen(false);
-    if (window.confirm("Are you sure you want to log out?")) {
-      logout();
-      navigate("/");
-    }
+    toast((t) => (
+      <div className="flex flex-col gap-3">
+        <p className="font-medium text-gray-900">Are you sure you want to log out?</p>
+        <div className="flex gap-2 justify-end mt-2">
+          <button
+            onClick={() => toast.dismiss(t.id)}
+            className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={() => {
+              logout();
+              navigate("/");
+              toast.dismiss(t.id);
+              toast.success("Logged out successfully");
+            }}
+            className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-700 transition-colors shadow-sm"
+          >
+            Log Out
+          </button>
+        </div>
+      </div>
+    ), { duration: Infinity, id: 'logout-confirm' });
   };
 
   const handleSearch = (query: string) => {
@@ -172,230 +154,6 @@ const Navigation: React.FC = () => {
       navigate(`/search?q=${encodeURIComponent(query)}`);
     }
   };
-
-  const renderProfileDrawer = () => (
-    <Drawer
-      anchor="right"
-      open={profileDrawerOpen}
-      onClose={() => setProfileDrawerOpen(false)}
-      PaperProps={{
-        sx: {
-          width: { xs: "85%", sm: "340px" },
-          maxWidth: "400px",
-          background: "#ffffff",
-          borderLeft: "1px solid #e2e8f0",
-          boxShadow: "-10px 0 40px rgba(0, 0, 0, 0.1)",
-        },
-      }}
-      transitionDuration={400}
-    >
-      {user && (
-        <Box
-          sx={{
-            width: "100%",
-            height: "100%",
-            position: "relative",
-            display: "flex",
-            flexDirection: "column",
-          }}
-        >
-          {/* Close button */}
-          <IconButton
-            onClick={() => setProfileDrawerOpen(false)}
-            sx={{
-              position: "absolute",
-              top: 16,
-              right: 16,
-              color: "#64748b",
-              backgroundColor: "#f1f5f9",
-              "&:hover": {
-                backgroundColor: "#e2e8f0",
-                color: "#ef4444",
-                transform: "rotate(90deg)",
-              },
-              transition: "all 0.3s ease",
-              zIndex: 10,
-            }}
-          >
-            <CloseIcon />
-          </IconButton>
-
-          <Fade in={profileDrawerOpen} timeout={600}>
-            <Box
-              sx={{
-                p: 4,
-                pb: 3,
-                background: "#f8fafc",
-                borderBottom: "1px solid #e2e8f0",
-              }}
-            >
-              <Box
-                sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}
-              >
-                <Avatar
-                  src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
-                    user.name
-                  )}&background=8b5cf6&color=ffffff&bold=true`}
-                  sx={{
-                    width: 80,
-                    height: 80,
-                    border: "3px solid #4F46E5",
-                    boxShadow: "0 4px 12px rgba(79, 70, 229, 0.2)",
-                    transition: "transform 0.3s ease",
-                    "&:hover": {
-                      transform: "scale(1.05)",
-                    },
-                  }}
-                />
-                <Box sx={{ flex: 1 }}>
-                  <Typography
-                    variant="h5"
-                    fontWeight="bold"
-                    sx={{ color: "#0F172A", mb: 0.5, lineHeight: 1.2 }}
-                  >
-                    {user.name}
-                  </Typography>
-                </Box>
-              </Box>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: "#4F46E5",
-                  backgroundColor: "#EEF2FF",
-                  px: 2,
-                  py: 1,
-                  borderRadius: "8px",
-                  fontSize: "0.85rem",
-                  border: "1px solid #C7D2FE",
-                }}
-              >
-                {user.email}
-              </Typography>
-            </Box>
-          </Fade>
-
-          <Box sx={{ flex: 1, overflowY: "auto", py: 2 }}>
-            <Typography
-              variant="caption"
-              sx={{
-                px: 3,
-                py: 1,
-                color: "#64748b",
-                fontWeight: 600,
-                textTransform: "uppercase",
-                letterSpacing: "0.1em",
-                fontSize: "0.7rem",
-              }}
-            >
-              Account
-            </Typography>
-            <List sx={{ px: 2, pt: 1 }}>
-              {userItems.map((item, index) => {
-                const isCurrentPath =
-                  location.pathname + location.search === item.path;
-                return (
-                  <Slide
-                    key={item.path}
-                    direction="left"
-                    in={profileDrawerOpen}
-                    timeout={400 + index * 100}
-                  >
-                    <ListItemButton
-                      onClick={() => handleTabClick(item.path)}
-                      sx={{
-                        px: 2.5,
-                        py: 1.75,
-                        mb: 1.5,
-                        borderRadius: "12px",
-                        backgroundColor: isCurrentPath
-                          ? "#EEF2FF"
-                          : "transparent",
-                        color: isCurrentPath ? "#4F46E5" : "#334155",
-                        border: isCurrentPath
-                          ? "1px solid #C7D2FE"
-                          : "1px solid transparent",
-                        transition: "all 0.2s ease",
-                        "&:hover": {
-                          backgroundColor: "#F8FAFC",
-                          color: "#4F46E5",
-                          transform: "translateX(4px)",
-                        },
-                      }}
-                    >
-                      <ListItemIcon
-                        sx={{
-                          color: isCurrentPath ? "#4F46E5" : "#64748b",
-                          minWidth: 40,
-                          "& .MuiSvgIcon-root": {
-                            fontSize: "1.4rem",
-                          },
-                        }}
-                      >
-                        {item.icon}
-                      </ListItemIcon>
-                      <ListItemText
-                        primary={item.name}
-                        primaryTypographyProps={{
-                          fontWeight: isCurrentPath ? 700 : 500,
-                          fontSize: "0.95rem",
-                        }}
-                      />
-                      <ChevronRight
-                        sx={{
-                          opacity: isCurrentPath ? 1 : 0.5,
-                          transition: "all 0.3s ease",
-                          fontSize: "1.2rem",
-                        }}
-                      />
-                    </ListItemButton>
-                  </Slide>
-                );
-              })}
-            </List>
-          </Box>
-
-          <Box
-            sx={{
-              borderTop: "1px solid #e2e8f0",
-              background: "#f8fafc",
-              p: 2,
-            }}
-          >
-            <Slide direction="up" in={profileDrawerOpen} timeout={600}>
-              <ListItemButton
-                onClick={handleLogout}
-                sx={{
-                  px: 3,
-                  py: 2,
-                  borderRadius: "12px",
-                  backgroundColor: "#FEF2F2",
-                  color: "#EF4444",
-                  border: "1px solid #FECACA",
-                  transition: "all 0.2s ease",
-                  "&:hover": {
-                    backgroundColor: "#FEE2E2",
-                    transform: "translateY(-2px)",
-                    boxShadow: "0 4px 12px rgba(239, 68, 68, 0.1)",
-                  },
-                }}
-              >
-                <ListItemIcon sx={{ color: "#EF4444", minWidth: 40 }}>
-                  <LogoutIcon sx={{ fontSize: "1.4rem" }} />
-                </ListItemIcon>
-                <ListItemText
-                  primary="Logout"
-                  primaryTypographyProps={{
-                    fontWeight: 700,
-                    fontSize: "0.95rem",
-                  }}
-                />
-              </ListItemButton>
-            </Slide>
-          </Box>
-        </Box>
-      )}
-    </Drawer>
-  );
 
   if (isAuthPage) {
     return null;
@@ -406,8 +164,6 @@ const Navigation: React.FC = () => {
       <PromotionalBanner />
       <nav className="fixed top-8 left-0 right-0 z-[100] px-2 pt-2">
         <div className="max-w-8xl mx-auto">
-          {" "}
-          {/* Fixed: max-w-10xl → max-w-7xl (standard) */}
           <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border border-gray-200/50 dark:border-gray-700/50 rounded-2xl shadow-lg shadow-gray-900/5 transition-all duration-300 hover:shadow-xl">
             <div className="px-4 sm:px-6 lg:px-8">
               <div className="flex justify-between h-16 items-center">
@@ -444,7 +200,6 @@ const Navigation: React.FC = () => {
 
                 {/* Desktop: Search + Nav */}
                 <div className="hidden md:flex items-center gap-3">
-                  {/* ✅ SearchBar — Desktop */}
                   <SearchBar
                     onSearch={handleSearch}
                     placeholder="Search products, categories..."
@@ -476,12 +231,13 @@ const Navigation: React.FC = () => {
                       {/* Cart Icon */}
                       <Link
                         to="/cart"
+                        aria-label="Shopping Cart"
                         className="relative p-2.5 rounded-xl text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 
                           transition-all duration-300 hover:scale-110 active:scale-95 group"
                       >
                         <ShoppingCart />
                         {cartCount > 0 && (
-                          <span className="absolute -top-1 -right-1 bg-rose-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md animate-pulse">
+                          <span className="absolute -top-1 -right-1 bg-rose-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md">
                             {cartCount > 99 ? '99+' : cartCount}
                           </span>
                         )}
@@ -494,6 +250,7 @@ const Navigation: React.FC = () => {
                       {/* Wishlist Icon */}
                       <Link
                         to="/wishlist"
+                        aria-label="Wishlist"
                         className="relative p-2.5 rounded-xl text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 
                           transition-all duration-300 hover:scale-110 active:scale-95 group"
                       >
@@ -510,13 +267,13 @@ const Navigation: React.FC = () => {
                       </Link>
 
                       <span
-                        className="text-sm font-medium text-indigo-700 hidden lg:inline px-2
-                        animate-pulse"
+                        className="text-sm font-medium text-indigo-700 hidden lg:inline px-2"
                       >
                         Hi, {user?.name?.split(" ")[0]}
                       </span>
 
                       <button
+                        aria-label="Open Profile Menu"
                         onClick={() => setProfileDrawerOpen(true)}
                         className="p-2.5 rounded-xl text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 
                           transition-all duration-300 hover:scale-110 active:scale-95 relative group"
@@ -539,14 +296,45 @@ const Navigation: React.FC = () => {
 
                 {/* Mobile: Search + Menu/Login */}
                 <div className="md:hidden flex items-center gap-2">
-                  {/* ✅ Compact SearchBar — Mobile */}
                   <SearchBar
                     onSearch={handleSearch}
                     placeholder="Search..."
                     className="w-32"
                   />
+                  
+                  {user && (
+                    <div className="flex items-center">
+                      <Link
+                        to="/wishlist"
+                        aria-label="Wishlist"
+                        className="relative p-2 rounded-xl text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                      >
+                        {wishlistCount > 0 ? <Favorite className="text-pink-500" fontSize="small" /> : <FavoriteBorder fontSize="small" />}
+                        {wishlistCount > 0 && (
+                          <span className="absolute -top-1 -right-1 bg-rose-600 text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center shadow-md">
+                            {wishlistCount > 99 ? '99+' : wishlistCount}
+                          </span>
+                        )}
+                      </Link>
+
+                      <Link
+                        to="/cart"
+                        aria-label="Shopping Cart"
+                        className="relative p-2 rounded-xl text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                      >
+                        <ShoppingCart fontSize="small" />
+                        {cartCount > 0 && (
+                          <span className="absolute -top-1 -right-1 bg-rose-600 text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center shadow-md">
+                            {cartCount > 99 ? '99+' : cartCount}
+                          </span>
+                        )}
+                      </Link>
+                    </div>
+                  )}
+
                   {user ? (
                     <button
+                      aria-label="Open Profile Menu"
                       onClick={() => setProfileDrawerOpen(true)}
                       className="p-2.5 rounded-xl text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 
                         transition-all duration-300 hover:scale-110 active:scale-95 relative group"
@@ -578,8 +366,14 @@ const Navigation: React.FC = () => {
         </div>
       </nav>
 
-      {/* Profile Drawer */}
-      {renderProfileDrawer()}
+      {/* Profile Drawer - Now using shared Tailwind component */}
+      <ProfileDrawer
+        user={user}
+        open={profileDrawerOpen}
+        onClose={() => setProfileDrawerOpen(false)}
+        onTabClick={handleTabClick}
+        onLogout={handleLogout}
+      />
     </>
   );
 };

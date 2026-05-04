@@ -138,4 +138,77 @@ export class OrderRepository extends BaseRepository<IOrder> {
             taxAnalysis: orderStats
         };
     }
+
+    async getOrderOverviewStats() {
+        // 1. Order Status Distribution
+        const statusDistribution = await this.model.aggregate([
+            {
+                $group: {
+                    _id: "$status",
+                    count: { $sum: 1 }
+                }
+            }
+        ]);
+
+        // 2. Total Revenue & Average Order Value
+        const revenueStats = await this.model.aggregate([
+            {
+                $match: {
+                    status: { $ne: OrderStatus.CANCELLED }
+                }
+            },
+            {
+                $group: {
+                    _id: null,
+                    totalRevenue: { $sum: "$total" },
+                    totalOrders: { $sum: 1 },
+                    averageOrderValue: { $avg: "$total" }
+                }
+            }
+        ]);
+
+        // 3. Top Selling Products
+        const topProducts = await this.model.aggregate([
+            {
+                $match: {
+                    status: { $ne: OrderStatus.CANCELLED }
+                }
+            },
+            { $unwind: "$items" },
+            {
+                $group: {
+                    _id: "$items.product",
+                    totalQuantitySold: { $sum: "$items.quantity" },
+                    totalRevenue: { $sum: { $multiply: ["$items.price", "$items.quantity"] } }
+                }
+            },
+            { $sort: { totalQuantitySold: -1 } },
+            { $limit: 5 },
+            {
+                $lookup: {
+                    from: "products",
+                    localField: "_id",
+                    foreignField: "_id",
+                    as: "productDetails"
+                }
+            },
+            { $unwind: "$productDetails" },
+            {
+                $project: {
+                    _id: 1,
+                    name: "$productDetails.name",
+                    brand: "$productDetails.brand",
+                    image: "$productDetails.image",
+                    totalQuantitySold: 1,
+                    totalRevenue: 1
+                }
+            }
+        ]);
+
+        return {
+            statusDistribution: statusDistribution.map(s => ({ status: s._id, count: s.count })),
+            revenue: revenueStats[0] || { totalRevenue: 0, totalOrders: 0, averageOrderValue: 0 },
+            topProducts
+        };
+    }
 }

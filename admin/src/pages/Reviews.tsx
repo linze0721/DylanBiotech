@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import {
     FiCheckCircle,
     FiXCircle,
@@ -71,9 +72,10 @@ const Reviews = () => {
                 body: JSON.stringify({ status: newStatus })
             });
             fetchReviews();
+            toast.success(`Review ${newStatus.toLowerCase()} successfully`);
         } catch (error) {
             console.error("Failed to update status", error);
-            alert("Failed to update status");
+            toast.error("Failed to update status");
         }
     };
 
@@ -83,9 +85,10 @@ const Reviews = () => {
         try {
             await apiFetch(`/reviews/${id}`, { method: 'DELETE' });
             fetchReviews();
+            toast.success("Review deleted successfully");
         } catch (error) {
             console.error("Failed to delete", error);
-            alert("Failed to delete review");
+            toast.error("Failed to delete review");
         }
     };
 

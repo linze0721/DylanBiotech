@@ -1,6 +1,4 @@
 import { Component, ErrorInfo, ReactNode } from "react";
-import { Box, Button, Typography, Container, Paper } from "@mui/material";
-import { Refresh as RefreshIcon, Home as HomeIcon } from "@mui/icons-material";
 
 interface Props {
     children: ReactNode;
@@ -39,67 +37,39 @@ class GlobalErrorBoundary extends Component<Props, State> {
     public render() {
         if (this.state.hasError) {
             return (
-                <Container maxWidth="md" sx={{ mt: 8, mb: 4 }}>
-                    <Paper
-                        elevation={3}
-                        sx={{
-                            p: 5,
-                            textAlign: "center",
-                            borderRadius: 2,
-                            bgcolor: "background.paper",
-                        }}
-                    >
-                        <Typography variant="h2" color="error" gutterBottom fontWeight="bold">
-                            Oops!
-                        </Typography>
-                        <Typography variant="h5" color="text.secondary" gutterBottom>
-                            Something went wrong.
-                        </Typography>
-                        <Typography variant="body1" color="text.secondary" paragraph sx={{ mb: 4 }}>
+                <div className="max-w-2xl mx-auto mt-16 mb-8 px-4">
+                    <div className="bg-white rounded-2xl shadow-xl p-10 text-center">
+                        <h2 className="text-5xl font-bold text-red-500 mb-2">Oops!</h2>
+                        <h5 className="text-xl text-gray-500 mb-2">Something went wrong.</h5>
+                        <p className="text-gray-400 mb-8">
                             We're sorry, but an unexpected error has occurred. Please try refreshing the page.
-                        </Typography>
+                        </p>
 
                         {process.env.NODE_ENV === "development" && this.state.error && (
-                            <Box
-                                sx={{
-                                    mt: 2,
-                                    mb: 4,
-                                    p: 2,
-                                    bgcolor: "grey.100",
-                                    borderRadius: 1,
-                                    textAlign: "left",
-                                    overflowX: "auto",
-                                    fontFamily: "monospace",
-                                    fontSize: "0.875rem",
-                                }}
-                            >
-                                <Typography variant="subtitle2" color="error" fontWeight="bold">
-                                    {this.state.error.toString()}
-                                </Typography>
-                                <pre style={{ margin: 0 }}>{this.state.errorInfo?.componentStack}</pre>
-                            </Box>
+                            <div className="mt-4 mb-8 p-4 bg-gray-100 rounded-lg text-left overflow-x-auto font-mono text-sm">
+                                <p className="text-red-600 font-bold">{this.state.error.toString()}</p>
+                                <pre className="m-0 whitespace-pre-wrap">{this.state.errorInfo?.componentStack}</pre>
+                            </div>
                         )}
 
-                        <Box display="flex" justifyContent="center" gap={2}>
-                            <Button
-                                variant="contained"
-                                startIcon={<RefreshIcon />}
+                        <div className="flex justify-center gap-3">
+                            <button
                                 onClick={this.handleReload}
-                                size="large"
+                                className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-lg font-semibold text-sm hover:bg-indigo-700 transition-colors"
                             >
+                                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
                                 Reload Page
-                            </Button>
-                            <Button
-                                variant="outlined"
-                                startIcon={<HomeIcon />}
+                            </button>
+                            <button
                                 onClick={this.handleGoHome}
-                                size="large"
+                                className="inline-flex items-center gap-2 px-6 py-3 border-2 border-indigo-600 text-indigo-600 rounded-lg font-semibold text-sm hover:bg-indigo-50 transition-colors"
                             >
+                                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
                                 Go to Home
-                            </Button>
-                        </Box>
-                    </Paper>
-                </Container>
+                            </button>
+                        </div>
+                    </div>
+                </div>
             );
         }
 

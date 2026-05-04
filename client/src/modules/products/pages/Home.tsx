@@ -3,7 +3,6 @@ import { Layout } from '@/modules/core/components/layout/Layout';
 import { CategoryBar } from "@/modules/products/components/categories/CategoryBar";
 import { getHomepageLayout, Layout as HomepageLayout } from "@/api/layoutApi";
 import { SectionRenderer } from "../components/home/SectionRenderer";
-import { CircularProgress, Box, Typography } from "@mui/material";
 
 const HomePage: React.FC = () => {
   const [layout, setLayout] = useState<HomepageLayout | null>(null);
@@ -32,13 +31,13 @@ const HomePage: React.FC = () => {
         <CategoryBar sticky={true} topOffset={104} />
 
         {loading ? (
-          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
-            <CircularProgress />
-          </Box>
+          <div className="flex justify-center items-center h-[50vh]">
+            <div className="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin" />
+          </div>
         ) : error ? (
-          <Box sx={{ textAlign: 'center', py: 10 }}>
-            <Typography color="error">{error}</Typography>
-          </Box>
+          <div className="text-center py-20">
+            <p className="text-red-500">{error}</p>
+          </div>
         ) : layout ? (
           <main className="w-full">
             {layout.sections.map((section) => (

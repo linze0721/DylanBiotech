@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
 import {
     Box,
     Typography,
@@ -95,10 +96,11 @@ export default function AddCoupon() {
             } else {
                 await createCoupon(dataToSubmit);
             }
+            toast.success(`Coupon ${isEditMode ? 'updated' : 'created'} successfully`);
             navigate('/admin/coupons');
         } catch (error) {
             console.error('Failed to save coupon:', error);
-            alert('Failed to save coupon');
+            toast.error('Failed to save coupon');
         }
     };
 

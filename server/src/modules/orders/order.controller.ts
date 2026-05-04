@@ -1,3 +1,102 @@
+/**
+ * Order Controller
+ * 
+ * WORKFLOW: Order Management System
+ * ================================
+ * 
+ * ORDER LIFECYCLE:
+ * ===============
+ * 
+ * Customer places order
+ *         │
+ *         ▼
+ * ┌───────────────┐
+ * │    PENDING    │ ──> Payment pending / COD confirmed
+ * └───────┬───────┘
+ *         │
+ *         ▼
+ * ┌───────────────┐
+ * │   CONFIRMED   │ ──> Payment received, order confirmed
+ * └───────┬───────┘
+ *         │
+ *         ▼
+ * ┌───────────────┐
+ * │   PROCESSING  │ ──> Picking & packing
+ * └───────┬───────┘
+ *         │
+ *         ▼
+ * ┌───────────────┐
+ * │    SHIPPED    │ ──> Handed to courier, tracking added
+ * └───────┬───────┘
+ *         │
+ *         ▼
+ * ┌───────────────┐
+ * │   DELIVERED   │ ──> Customer received order
+ * └───────┬───────┘
+ *         │
+ *         ▼ (if return requested)
+ * ┌───────────────┐
+ * │    RETURN     │ ──> Return/Refund process
+ * └───────────────┘
+ * 
+ * ALTERNATE PATHS:
+ * ===============
+ * 
+ * CANCELLED: Can happen from PENDING, CONFIRMED, PROCESSING
+ *            (not from SHIPPED or DELIVERED)
+ *            
+ * REFUNDED:  Can happen after DELIVERED or CANCELLED (if paid)
+ * 
+ * ADMIN ACTIONS:
+ * =============
+ * 
+ * 1. View All Orders
+ *    GET /api/orders/admin/all
+ *    - Pagination, status filtering
+ *    
+ * 2. Update Order Status
+ *    PUT /api/orders/:id/status
+ *    - Change status with optional note
+ *    - Triggers email & SMS notifications
+ *    
+ * 3. Add Tracking Info
+ *    PUT /api/orders/:id/tracking
+ *    - Add courier & tracking number
+ *    - Auto-updates status to SHIPPED
+ *    
+ * 4. Cancel Order (Admin)
+ *    PUT /api/orders/admin/:id/cancel
+ *    - Requires cancellation reason
+ *    - Restores product stock
+ *    - Sends cancellation email/SMS
+ *    
+ * 5. Process Refund
+ *    POST /api/orders/admin/:id/refund
+ *    - Partial or full refund
+ *    - Records refund history
+ *    - Updates order status to REFUNDED if fully refunded
+ *    - Sends refund confirmation email/SMS
+ *    
+ * 6. Manage Returns
+ *    PUT /api/orders/:id/return
+ *    - Approve/Reject/Complete return requests
+ * 
+ * NOTIFICATIONS:
+ * =============
+ * - Order confirmation: Email
+ * - Status updates: Email + SMS
+ * - Shipping: Email + SMS with tracking
+ * - Delivery: Email + SMS
+ * - Cancellation: Email + SMS
+ * - Refund: Email + SMS
+ * 
+ * STOCK MANAGEMENT:
+ * ================
+ * - Order created: Stock reduced
+ * - Order cancelled: Stock restored
+ * - Return completed: Stock restored
+ */
+
 // src/controllers/orderController.ts
 import { Request, Response } from "express";
 import { orderService } from "./order.service";
@@ -147,4 +246,30 @@ export const requestReturn = catchAsync(async (req: Request, res: Response) => {
 
     const order = await orderService.requestReturn(req.params.id as string, userId, reason, comment);
     res.json(ApiResponse.success("Return requested successfully", { order }));
+});
+
+/**
+ * @desc    Admin cancel order
+ * @route   PUT /api/orders/admin/:id/cancel
+ * @access  Private/Admin
+ */
+export const adminCancelOrder = catchAsync(async (req: Request, res: Response) => {
+    const { reason } = req.body;
+    const adminId = (req as any).user._id;
+
+    const order = await orderService.adminCancelOrder(req.params.id as string, adminId, reason);
+    res.json(ApiResponse.success("Order cancelled successfully", { order }));
+});
+
+/**
+ * @desc    Process refund for an order
+ * @route   POST /api/orders/admin/:id/refund
+ * @access  Private/Admin
+ */
+export const processRefund = catchAsync(async (req: Request, res: Response) => {
+    const { amount, reason } = req.body;
+    const adminId = (req as any).user._id;
+
+    const order = await orderService.processRefund(req.params.id as string, adminId, amount, reason);
+    res.json(ApiResponse.success("Refund processed successfully", { order }));
 });

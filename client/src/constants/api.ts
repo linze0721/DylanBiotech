@@ -51,9 +51,14 @@ export const API_ENDPOINTS = {
         BY_PRODUCT: (id: string) => `/reviews/product/${id}`,
     },
     COUPONS: {
+        BASE: '/coupons',
         VALIDATE: '/coupons/validate',
+        ACTIVE: '/coupons/active',
+        ELIGIBILITY: (code: string) => `/coupons/${code}/eligibility`,
     },
     SETTINGS: {
+        BASE: '/settings',
         PUBLIC: '/settings/public',
+        USER: '/settings/user',
     },
 } as const;

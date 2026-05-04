@@ -1,5 +1,4 @@
 // src/components/auth/AuthErrorAlert.tsx
-import { Alert } from "@mui/material";
 import { motion } from "framer-motion";
 
 const MotionDiv = motion.div as any;
@@ -13,9 +12,9 @@ export const AuthErrorAlert: React.FC<{ message?: string }> = ({ message }) => {
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3 }}
     >
-      <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>
+      <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
         {message}
-      </Alert>
+      </div>
     </MotionDiv>
   );
 };

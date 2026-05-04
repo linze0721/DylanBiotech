@@ -1,16 +1,15 @@
-// src/hooks/auth/useGoogleAuthHandler.ts
-import { useGoogleAuth } from "./useGoogleAuth"; // ← Uses your existing hook
+import { useGoogleAuth } from "./useGoogleAuth";
 import { useNavigate } from "react-router-dom";
 
 export const useGoogleAuthHandler = (onSuccess?: () => void) => {
-  const googleAuth = useGoogleAuth(); // ← Reuse your mutation
+  const googleAuth = useGoogleAuth();
   const navigate = useNavigate();
 
   const handleGoogleAuth = () => {
     googleAuth.mutate(undefined, {
       onSuccess: () => {
         if (onSuccess) onSuccess();
-        else navigate("/"); // ← Navigate only if no custom handler
+        else navigate("/"); // ← Navigate only when popup securely resolves
       },
     });
   };
@@ -18,6 +17,6 @@ export const useGoogleAuthHandler = (onSuccess?: () => void) => {
   return {
     handleGoogleAuth,
     isPending: googleAuth.isPending,
-    error: googleAuth.error, // ← Optional: expose error
+    error: googleAuth.error,
   };
 };

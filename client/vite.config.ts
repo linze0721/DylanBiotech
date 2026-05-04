@@ -22,7 +22,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom', 'react-router-dom'],
-          ui: ['@mui/material', '@mui/icons-material', '@emotion/react', '@emotion/styled', 'framer-motion', 'lucide-react', 'react-icons'],
+          ui: ['@mui/icons-material', 'framer-motion', 'lucide-react', 'react-icons'],
           form: ['react-hook-form', '@hookform/resolvers', 'zod'],
           state: ['zustand', '@tanstack/react-query', 'axios']
         }

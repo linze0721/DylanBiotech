@@ -23,6 +23,10 @@ import {
     MenuItem,
     TextField,
     Stack,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions,
 } from '@mui/material';
 import {
     ArrowBack,
@@ -32,7 +36,9 @@ import {
     Receipt,
     Timeline,
     Description,
-    AssignmentReturn
+    AssignmentReturn,
+    Cancel,
+    MoneyOff
 } from '@mui/icons-material';
 import {
     getOrderById,
@@ -40,7 +46,7 @@ import {
     OrderStatus,
     type IOrder
 } from '../../services/orderApi';
-import { updateOrderReturnStatus, updateOrderTracking } from '../../services/adminApi';
+import { updateOrderReturnStatus, updateOrderTracking, adminCancelOrder, processRefund } from '../../services/adminApi';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
@@ -51,6 +57,7 @@ const ORDER_STATUS_COLORS: Record<OrderStatus, 'default' | 'primary' | 'secondar
     [OrderStatus.SHIPPED]: 'secondary',
     [OrderStatus.DELIVERED]: 'success',
     [OrderStatus.CANCELLED]: 'error',
+    [OrderStatus.REFUNDED]: 'error',
 };
 
 export default function OrderDetails() {
@@ -66,6 +73,17 @@ export default function OrderDetails() {
     const [trackingNumber, setTrackingNumber] = useState('');
     const [updateNote, setUpdateNote] = useState('');
     const [updating, setUpdating] = useState(false);
+
+    // Cancel Dialog State
+    const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+    const [cancelReason, setCancelReason] = useState('');
+    const [cancelling, setCancelling] = useState(false);
+
+    // Refund Dialog State
+    const [refundDialogOpen, setRefundDialogOpen] = useState(false);
+    const [refundAmount, setRefundAmount] = useState('');
+    const [refundReason, setRefundReason] = useState('');
+    const [processingRefund, setProcessingRefund] = useState(false);
 
     useEffect(() => {
         if (id) {
@@ -131,6 +149,46 @@ export default function OrderDetails() {
             setError(err.message || 'Failed to update return status');
         } finally {
             setUpdating(false);
+        }
+    };
+
+    const handleCancelOrder = async () => {
+        if (!order || !cancelReason.trim()) return;
+        try {
+            setCancelling(true);
+            setError(null);
+            const response = await adminCancelOrder(order._id, cancelReason);
+            setOrder(response.order);
+            setSuccess('Order cancelled successfully');
+            setCancelDialogOpen(false);
+            setCancelReason('');
+        } catch (err: any) {
+            setError(err.message || 'Failed to cancel order');
+        } finally {
+            setCancelling(false);
+        }
+    };
+
+    const handleProcessRefund = async () => {
+        if (!order || !refundReason.trim() || !refundAmount) return;
+        const amount = parseFloat(refundAmount);
+        if (isNaN(amount) || amount <= 0) {
+            setError('Please enter a valid refund amount');
+            return;
+        }
+        try {
+            setProcessingRefund(true);
+            setError(null);
+            const response = await processRefund(order._id, amount, refundReason);
+            setOrder(response.order);
+            setSuccess(`Refund of ₹${amount.toFixed(2)} processed successfully`);
+            setRefundDialogOpen(false);
+            setRefundAmount('');
+            setRefundReason('');
+        } catch (err: any) {
+            setError(err.message || 'Failed to process refund');
+        } finally {
+            setProcessingRefund(false);
         }
     };
 
@@ -555,6 +613,51 @@ export default function OrderDetails() {
                         </CardContent>
                     </Card>
 
+                    {/* Cancel Order Button - Only show if order is not delivered/cancelled/refunded */}
+                    {order && !order.isCancelled && order.status !== OrderStatus.DELIVERED && order.status !== OrderStatus.REFUNDED && (
+                        <Card sx={{ mb: 3, border: '1px solid', borderColor: 'error.main' }}>
+                            <CardContent>
+                                <Typography variant="h6" gutterBottom display="flex" alignItems="center" color="error">
+                                    <Cancel sx={{ mr: 1 }} /> Cancel Order
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                                    Cancel this order and restore stock. This action cannot be undone.
+                                </Typography>
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    fullWidth
+                                    onClick={() => setCancelDialogOpen(true)}
+                                >
+                                    Cancel Order
+                                </Button>
+                            </CardContent>
+                        </Card>
+                    )}
+
+                    {/* Process Refund Button - Show for delivered or cancelled orders that have payment */}
+                    {order && (order.status === OrderStatus.DELIVERED || order.status === OrderStatus.CANCELLED) && 
+                     order.paymentInfo?.status === 'Paid' && (
+                        <Card sx={{ mb: 3, border: '1px solid', borderColor: 'warning.main' }}>
+                            <CardContent>
+                                <Typography variant="h6" gutterBottom display="flex" alignItems="center" color="warning.main">
+                                    <MoneyOff sx={{ mr: 1 }} /> Process Refund
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                                    Process a refund for this order. Total: ₹{order.total.toFixed(2)}
+                                </Typography>
+                                <Button
+                                    variant="outlined"
+                                    color="warning"
+                                    fullWidth
+                                    onClick={() => setRefundDialogOpen(true)}
+                                >
+                                    Process Refund
+                                </Button>
+                            </CardContent>
+                        </Card>
+                    )}
+
                     {/* Return (RMA) Management */}
                     <Card sx={{ mb: 3 }}>
                         <CardContent>
@@ -652,6 +755,89 @@ export default function OrderDetails() {
                     </Card>
                 </Grid>
             </Grid>
+
+            {/* Cancel Order Dialog */}
+            <Dialog open={cancelDialogOpen} onClose={() => setCancelDialogOpen(false)} maxWidth="sm" fullWidth>
+                <DialogTitle sx={{ color: 'error.main' }}>
+                    Cancel Order
+                </DialogTitle>
+                <DialogContent>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                        Are you sure you want to cancel this order? This action cannot be undone and stock will be restored.
+                    </Typography>
+                    <TextField
+                        fullWidth
+                        label="Cancellation Reason (Required)"
+                        multiline
+                        rows={3}
+                        value={cancelReason}
+                        onChange={(e) => setCancelReason(e.target.value)}
+                        required
+                        error={!cancelReason.trim()}
+                        helperText={!cancelReason.trim() ? 'Reason is required' : ''}
+                    />
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setCancelDialogOpen(false)} disabled={cancelling}>
+                        Back
+                    </Button>
+                    <Button 
+                        onClick={handleCancelOrder} 
+                        variant="contained" 
+                        color="error"
+                        disabled={cancelling || !cancelReason.trim()}
+                    >
+                        {cancelling ? <CircularProgress size={20} /> : 'Cancel Order'}
+                    </Button>
+                </DialogActions>
+            </Dialog>
+
+            {/* Process Refund Dialog */}
+            <Dialog open={refundDialogOpen} onClose={() => setRefundDialogOpen(false)} maxWidth="sm" fullWidth>
+                <DialogTitle sx={{ color: 'warning.main' }}>
+                    Process Refund
+                </DialogTitle>
+                <DialogContent>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                        Process a refund for order <strong>#{order?.orderNumber}</strong>. 
+                        Maximum refundable amount: <strong>₹{order?.total.toFixed(2)}</strong>
+                    </Typography>
+                    <TextField
+                        fullWidth
+                        label="Refund Amount (₹)"
+                        type="number"
+                        value={refundAmount}
+                        onChange={(e) => setRefundAmount(e.target.value)}
+                        required
+                        sx={{ mb: 2 }}
+                        inputProps={{ min: 0, max: order?.total, step: 0.01 }}
+                    />
+                    <TextField
+                        fullWidth
+                        label="Refund Reason (Required)"
+                        multiline
+                        rows={2}
+                        value={refundReason}
+                        onChange={(e) => setRefundReason(e.target.value)}
+                        required
+                        error={!refundReason.trim()}
+                        helperText={!refundReason.trim() ? 'Reason is required' : ''}
+                    />
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setRefundDialogOpen(false)} disabled={processingRefund}>
+                        Back
+                    </Button>
+                    <Button 
+                        onClick={handleProcessRefund} 
+                        variant="contained" 
+                        color="warning"
+                        disabled={processingRefund || !refundReason.trim() || !refundAmount}
+                    >
+                        {processingRefund ? <CircularProgress size={20} /> : 'Process Refund'}
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </Box>
     );
 }

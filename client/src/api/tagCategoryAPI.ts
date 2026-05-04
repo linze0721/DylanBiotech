@@ -1,19 +1,15 @@
 // src/api/tagCategoryAPI.ts
 import axiosClient from './axiosClient';
+import { API_ENDPOINTS } from '../constants/api';
 import type { TagCategory } from '../types/tagCategory';
-
-interface TagCategoriesResponse {
-    success: boolean;
-    tags: TagCategory[];
-}
 
 export const getTagCategories = async (): Promise<TagCategory[]> => {
     try {
-        const response = await axiosClient.get<TagCategoriesResponse>('/tag-categories', {
+        const response = await axiosClient.get(API_ENDPOINTS.TAG_CATEGORIES.LIST, {
             params: { isActive: true }
         });
-        const data = response.data as any; // Cast to access potential nested data
-        return data.data?.tags || data.tags || [];
+        const data = response.data;
+        return data?.tags || [];
     } catch (error) {
         console.error('Error fetching tag categories:', error);
         return [];

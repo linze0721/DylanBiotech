@@ -11,9 +11,10 @@ export const notFound = (req: Request, res: Response, next: NextFunction) => {
 
 const sendErrorDev = (err: AppError, res: Response) => {
   res.status(err.statusCode).json({
-    status: err.status,
-    error: err,
+    success: false,
     message: err.message,
+    errors: err.errors,
+    error: err,
     stack: err.stack,
   });
 };
@@ -21,8 +22,9 @@ const sendErrorDev = (err: AppError, res: Response) => {
 const sendErrorProd = (err: AppError, res: Response) => {
   if (err.isOperational) {
     res.status(err.statusCode).json({
-      status: err.status,
+      success: false,
       message: err.message,
+      errors: err.errors
     });
   } else {
     logger.error('ERROR 💥', {
@@ -31,7 +33,7 @@ const sendErrorProd = (err: AppError, res: Response) => {
       statusCode: err.statusCode
     });
     res.status(500).json({
-      status: 'error',
+      success: false,
       message: 'Something went very wrong!',
     });
   }
@@ -57,9 +59,11 @@ export const errorHandler = (err: any, req: Request, res: Response, next: NextFu
       error = new AppError(message, 400);
     }
     if (err.name === 'ValidationError') {
-      const errors = Object.values(err.errors).map((el: any) => el.message);
-      const message = `Invalid input data. ${errors.join('. ')}`;
-      error = new AppError(message, 400);
+      const errors = Object.values(err.errors).map((el: any) => ({
+        field: el.path,
+        message: el.message
+      }));
+      error = new AppError('Invalid input data', 400, errors);
     }
     if (err.name === 'JsonWebTokenError') {
       error = new AppError('Invalid token. Please log in again!', 401);

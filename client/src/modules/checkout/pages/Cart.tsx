@@ -2,7 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCartStore } from '@/modules/checkout/store/useCartStore';
 import { Layout } from '@/modules/core/components/layout/Layout';
+import { Breadcrumbs } from '@/modules/core/components/Breadcrumbs';
 import { FiMinus, FiPlus, FiTrash2, FiShoppingBag, FiArrowRight } from 'react-icons/fi';
+import axiosClient from '@/api/axiosClient';
+import { toast } from 'react-hot-toast';
 
 interface TaxSettings {
     rate: number;
@@ -37,14 +40,12 @@ const Cart: React.FC = () => {
     useEffect(() => {
         const fetchSettings = async () => {
             try {
-                const res = await fetch('/api/v1/settings/public');
-                if (res.ok) {
-                    const data = await res.json();
-                    setSettings({
-                        tax: data.tax || { rate: 18, label: 'GST' },
-                        shipping: data.shipping || { standardCost: 50, freeShippingThreshold: 500 }
-                    });
-                }
+                const response = await axiosClient.get('/settings/public');
+                const data = response.data;
+                setSettings({
+                    tax: data.tax || { rate: 18, label: 'GST' },
+                    shipping: data.shipping || { standardCost: 50, freeShippingThreshold: 500 }
+                });
             } catch (error) {
                 console.error('Failed to fetch settings:', error);
             }
@@ -60,7 +61,7 @@ const Cart: React.FC = () => {
     if (items.length === 0) {
         return (
             <Layout showSurface={false}>
-                <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4 pt-24">
+                <div className="min-h-screen bg-gray-50 flex items-center justify-center pb-12 px-4 pt-[110px]">
                     <div className="text-center">
                         <FiShoppingBag className="mx-auto text-gray-400 text-6xl mb-4" />
                         <h2 className="text-2xl font-bold text-gray-900 mb-2">Your cart is empty</h2>
@@ -79,15 +80,38 @@ const Cart: React.FC = () => {
 
     return (
         <Layout showSurface={false}>
-            <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8 pt-24">
-                <div className="max-w-7xl mx-auto">
-                    <div className="flex items-center justify-between mb-8">
+            <div className="min-h-screen bg-gray-50 pt-[110px] pb-12 flex flex-col">
+                <div className="max-w-[1400px] mx-auto w-full px-4 sm:px-6 lg:px-8">
+                    <div className="mb-6">
+                        <Breadcrumbs items={[{ label: 'Cart' }]} className="pl-2" />
+                    </div>
+                    <div className="flex items-center justify-between mb-8 pl-2">
                         <h1 className="text-lg font-semibold text-gray-900">Shopping Cart ({itemCount} items)</h1>
                         <button
                             onClick={() => {
-                                if (window.confirm('Are you sure you want to clear your cart?')) {
-                                    clearCart();
-                                }
+                                toast((t) => (
+                                    <div className="flex flex-col gap-3">
+                                        <p className="font-medium text-gray-900">Are you sure you want to clear your cart?</p>
+                                        <div className="flex gap-2 justify-end mt-2">
+                                            <button
+                                                onClick={() => toast.dismiss(t.id)}
+                                                className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors"
+                                            >
+                                                Cancel
+                                            </button>
+                                            <button
+                                                onClick={() => {
+                                                    clearCart();
+                                                    toast.dismiss(t.id);
+                                                    toast.success('Cart cleared');
+                                                }}
+                                                className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-700 transition-colors shadow-sm"
+                                            >
+                                                Clear Cart
+                                            </button>
+                                        </div>
+                                    </div>
+                                ), { duration: Infinity, id: 'clear-cart' });
                             }}
                             className="text-sm text-red-600 hover:text-red-700 font-medium flex items-center gap-2"
                         >
@@ -105,9 +129,9 @@ const Cart: React.FC = () => {
                                 return (
                                     <div
                                         key={`${item.product._id}-${item.variant?._id || 'default'}`}
-                                        className="bg-white rounded-xl shadow-sm p-6 hover:shadow-md transition-shadow"
+                                        className="bg-white rounded-xl shadow-sm p-4 sm:p-6 hover:shadow-md transition-shadow"
                                     >
-                                        <div className="flex gap-6">
+                                        <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
                                             {/* Product Image */}
                                             <Link
                                                 to={`/products/${item.product._id}`}

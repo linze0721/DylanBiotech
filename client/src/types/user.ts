@@ -20,4 +20,5 @@ export interface User {
     role: 'user' | 'admin';
     addresses: Address[];
     avatar?: string;
+    hasPassword?: boolean;
 }

@@ -1,14 +1,17 @@
 
 import { OrderRepository } from '../orders/order.repository';
 import { ProductRepository } from '../../modules/products/product.repository';
+import { UserRepository } from '../users/user.repository';
 
 export class AnalyticsService {
     private orderRepository: OrderRepository;
     private productRepository: ProductRepository;
+    private userRepository: UserRepository;
 
     constructor() {
         this.orderRepository = new OrderRepository();
         this.productRepository = new ProductRepository();
+        this.userRepository = new UserRepository();
     }
 
     async getFinancialStats(period: 'daily' | 'weekly' | 'monthly' = 'monthly') {
@@ -45,5 +48,13 @@ export class AnalyticsService {
                 { name: 'Out of Stock', value: stockStats.outOfStock, fill: '#EF4444' } // red
             ]
         };
+    }
+
+    async getUserAnalytics() {
+        return await this.userRepository.getUserAnalytics();
+    }
+
+    async getOrderOverview() {
+        return await this.orderRepository.getOrderOverviewStats();
     }
 }

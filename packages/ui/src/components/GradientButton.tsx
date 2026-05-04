@@ -1,5 +1,6 @@
 import React from 'react';
-import { Button, ButtonProps, CircularProgress, useTheme } from '@mui/material';
+import { Button, CircularProgress, useTheme } from '@mui/material';
+import type { ButtonProps } from '@mui/material';
 
 interface GradientButtonProps extends ButtonProps {
     loading?: boolean;

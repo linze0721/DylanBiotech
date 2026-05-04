@@ -1,11 +1,13 @@
 import { UserService } from "../users/user.service";
 import { redisClient } from "../core/config/redis.config";
 import { sendEmail } from "../communications/services/email.service";
+import { generateWelcomeEmail } from "../communications/templates/email.templates";
 import admin from "../core/config/firebase.config";
 import { IUser, UserRole } from "../users/models/user.model";
 import Address from '../users/models/address.model';
 import { AppError } from "../core/errors/AppError";
 import { TokenService } from "./token.service";
+import logger from "../core/utils/logger";
 
 export interface AuthResponse {
   _id: string;
@@ -47,6 +49,16 @@ export class AuthService {
       role: UserRole.USER,
     });
 
+    // Send welcome email (fire-and-forget)
+    if (normalizedEmail) {
+      const html = generateWelcomeEmail({ name: name.trim(), email: normalizedEmail });
+      sendEmail({
+        to: normalizedEmail,
+        subject: 'Welcome to Dylan Biotech! 🎉',
+        html,
+      }).catch((err) => logger.error('Welcome email failed:', err));
+    }
+
     return this.toAuthResponse(user);
   }
 
@@ -76,7 +88,8 @@ export class AuthService {
 
   // 🔐 Google OAuth
   async loginWithGoogle(
-    idToken: string
+    idToken: string,
+    clientProfile?: { email?: string | null; name?: string | null; avatar?: string | null }
   ): Promise<{ user: AuthResponse; rawRefreshToken: string }> {
     let decoded;
     try {
@@ -85,14 +98,82 @@ export class AuthService {
       throw new AppError("Invalid Google token", 401);
     }
 
-    if (!decoded.email) throw new AppError("No email in Google token", 400);
+    // Step 1: Determine the real email from multiple sources (in priority order)
+    // Priority: client-provided email > decoded JWT email > getUser() providerData > synthetic fallback
+    let googleEmail = clientProfile?.email || decoded.email;
+    let googleName = clientProfile?.name || decoded.name;
+    let googleAvatar = clientProfile?.avatar || decoded.picture || "";
 
-    let user = await this.userService.findByEmail(decoded.email);
+    logger.debug("🔍 Google OAuth debug:", {
+      clientEmail: clientProfile?.email,
+      decodedEmail: decoded.email,
+      resolvedEmail: googleEmail,
+      uid: decoded.uid,
+    });
+
+    // Step 2: If still no email, attempt getUser() as a last resort
+    // (This requires valid Firebase Admin service account credentials)
+    if (!googleEmail) {
+      try {
+        const firebaseUser = await admin.auth().getUser(decoded.uid);
+        logger.debug("🔍 Firebase providerData:", JSON.stringify(firebaseUser.providerData));
+
+        const gProvider = firebaseUser.providerData.find(
+          (p) => p.providerId === "google.com"
+        );
+
+        if (gProvider?.email) {
+          googleEmail = gProvider.email;
+          googleName = googleName || gProvider.displayName || undefined;
+          googleAvatar = googleAvatar || gProvider.photoURL || "";
+        }
+
+        if (!googleEmail && firebaseUser.email) {
+          googleEmail = firebaseUser.email;
+        }
+      } catch (fetchError) {
+        logger.error("⚠️ Failed to fetch Firebase user record:", fetchError);
+      }
+    }
+
+    // Step 3: Build the synthetic fallback email
+    const syntheticEmail = `${decoded.uid.toLowerCase()}@google-oauth.com`;
+
+    // Step 4: If we found the real email, check if there's an old synthetic record to migrate
+    if (googleEmail && googleEmail !== syntheticEmail) {
+      let user = await this.userService.findByEmail(googleEmail);
+      if (user) {
+        return this.toAuthResponse(user);
+      }
+
+      // Check for old synthetic record and migrate
+      const syntheticUser = await this.userService.findByEmail(syntheticEmail);
+      if (syntheticUser) {
+        logger.info(`🔄 Migrating user ${syntheticUser._id} from ${syntheticEmail} → ${googleEmail}`);
+        syntheticUser.email = googleEmail;
+        syntheticUser.name = googleName || syntheticUser.name;
+        await syntheticUser.save();
+        return this.toAuthResponse(syntheticUser);
+      }
+
+      // No existing record — create fresh
+      user = await this.userService.create({
+        name: googleName || googleEmail.split("@")[0],
+        email: googleEmail,
+        avatar: googleAvatar,
+        role: UserRole.USER,
+      });
+      return this.toAuthResponse(user);
+    }
+
+    // Step 5: Fallback — no real email found, use synthetic
+    const fallbackEmail = googleEmail || syntheticEmail;
+    let user = await this.userService.findByEmail(fallbackEmail);
     if (!user) {
       user = await this.userService.create({
-        name: decoded.name || decoded.email.split("@")[0],
-        email: decoded.email,
-        avatar: decoded.picture || "",
+        name: googleName || fallbackEmail.split("@")[0],
+        email: fallbackEmail,
+        avatar: googleAvatar,
         role: UserRole.USER,
       });
     }
@@ -168,7 +249,7 @@ export class AuthService {
 
       if (localUser) {
         // Found user with legacy format! Update them to E.164
-        console.log(`Normalizing phone for user ${localUser._id}: ${localPhone} -> ${phone}`);
+        logger.info(`Normalizing phone for user ${localUser._id}: ${localPhone} -> ${phone}`);
         localUser.phone = phone;
         await localUser.save();
         user = localUser;

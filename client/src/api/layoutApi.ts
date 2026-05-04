@@ -1,4 +1,4 @@
-import { apiFetch } from '@/utils/apiFetch';
+import axiosClient from './axiosClient';
 
 export interface LayoutSection {
     id: string;
@@ -17,15 +17,8 @@ export interface Layout {
  * Fetch the public homepage layout configuration
  */
 export async function getHomepageLayout(): Promise<Layout> {
-    const response = await apiFetch('/layout/homepage');
-
-    if (!response.ok) {
-        throw new Error(`Failed to fetch homepage layout: ${response.statusText}`);
-    }
-
-    const json = await response.json();
-    // Handle ApiResponse wrapped data
-    const layout = json?.data?.data || json?.data || json;
+    const response = await axiosClient.get('/layout/homepage');
+    const layout = response.data;
 
     if (!layout || !layout.sections) {
         throw new Error('Invalid layout data received');

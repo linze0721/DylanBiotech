@@ -15,7 +15,7 @@ export const Footer: React.FC = () => {
                     <div className="space-y-4">
                         <img
                             src="/logo.png"
-                            alt="roguethread"
+                            alt="DylanBiotech"
                             className="h-16 w-auto object-contain mb-4"
                         />
                         <p className="!text-slate-200 text-sm leading-relaxed font-medium">
@@ -132,8 +132,8 @@ export const Footer: React.FC = () => {
                         <ul className="space-y-3">
                             <li className="flex items-start gap-3 group">
                                 <FiMail className="text-indigo-400 mt-1 flex-shrink-0 group-hover:text-white transition-colors" />
-                                <a href="mailto:info@roguethread.com" className="!text-slate-200 hover:!text-white transition-colors text-sm">
-                                    info@roguethread.com
+                                <a href="mailto:info@dylanbiotech.com" className="!text-slate-200 hover:!text-white transition-colors text-sm">
+                                    info@dylanbiotech.com
                                 </a>
                             </li>
                             <li className="flex items-start gap-3 group">
@@ -159,7 +159,7 @@ export const Footer: React.FC = () => {
                 <div className="max-w-7xl mx-auto px-4 py-6">
                     <div className="flex flex-col md:flex-row justify-between items-center gap-4">
                         <p className="text-slate-300 text-sm text-center md:text-left font-medium">
-                            © {currentYear} roguethread. All rights reserved.
+                            © {currentYear} DylanBiotech. All rights reserved.
                         </p>
                         <div className="flex gap-6 text-sm">
                             <Link to="/terms-conditions" className="text-slate-300 hover:text-white transition-colors font-medium">

@@ -65,8 +65,7 @@ export class AdminRoleService {
             throw new Error('Cannot delete system roles');
         }
 
-        // TODO: Verify if role is assigned to any users before deleting
-        // We'll perform this check in the controller or user service
+        // Note: User assignment check is performed in the controller before calling this method
 
         await AdminRole.findByIdAndDelete(id);
         return true;

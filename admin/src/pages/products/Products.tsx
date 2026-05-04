@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { FiPlus, FiTrash2, FiFilter, FiX, FiAlertCircle, FiStar, FiPackage, FiCheckSquare, FiSquare } from 'react-icons/fi';
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 import { DataTable, Button, ActionButton } from '@dylan/ui';
 
 import AdminPageHeader from '../../components/common/AdminPageHeader';
@@ -8,6 +9,7 @@ import AdminSearchInput from '../../components/common/AdminSearchInput';
 import AdminFilterSelect from '../../components/common/AdminFilterSelect';
 import ProductStockHistory from '../../components/products/ProductStockHistory';
 import ProductVariantsModal from '../../components/products/ProductVariantsModal';
+import StockAdjustmentDialog from '../../components/product/StockAdjustmentDialog';
 import { useProducts } from '../../hooks/useProducts';
 import { duplicateProduct } from '../../services/productApi';
 
@@ -62,6 +64,28 @@ export default function Products() {
     setVariantsModalOpen(true);
   };
 
+  // Stock Adjustment State
+  const [adjustmentDialogOpen, setAdjustmentDialogOpen] = useState(false);
+  const [adjustmentProduct, setAdjustmentProduct] = useState<{
+    id: string;
+    name: string;
+    stock: number;
+  } | null>(null);
+
+  const handleOpenAdjustment = (product: any) => {
+    setAdjustmentProduct({
+      id: product._id,
+      name: product.name,
+      stock: product.stock,
+    });
+    setAdjustmentDialogOpen(true);
+  };
+
+  const handleAdjustmentSuccess = () => {
+    // Refresh products list
+    window.location.reload();
+  };
+
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
 
   const handleDuplicateProduct = async (id: string, name: string) => {
@@ -69,11 +93,11 @@ export default function Products() {
     try {
       setDuplicatingId(id);
       const newProduct = await duplicateProduct(id);
-      alert(`Duplicate created: "${newProduct.name}". Redirecting to edit...`);
+      toast.success(`Duplicate created: "${newProduct.name}". Redirecting...`);
       navigate(`/admin/products/${newProduct._id}/edit`);
     } catch (err) {
       console.error('Duplicate failed:', err);
-      alert('Failed to duplicate product. Please try again.');
+      toast.error('Failed to duplicate product. Please try again.');
     } finally {
       setDuplicatingId(null);
     }
@@ -393,6 +417,15 @@ export default function Products() {
                   action="history"
                   onClick={() => handleOpenHistory(product._id, product.name)}
                 />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleOpenAdjustment(product)}
+                  className="h-8 w-8 p-0"
+                  title="Adjust Stock"
+                >
+                  <FiPackage className="text-blue-500" />
+                </Button>
                 <ActionButton
                   action="view"
                   onClick={() => navigate(`/admin/products/${product._id}`)}
@@ -468,6 +501,18 @@ export default function Products() {
             setHistoryProduct({ id: variantsProduct.id, name: variantName, sku: variantSku });
             setHistoryModalOpen(true);
           }}
+        />
+      )}
+
+      {/* Stock Adjustment Dialog */}
+      {adjustmentDialogOpen && adjustmentProduct && (
+        <StockAdjustmentDialog
+          open={adjustmentDialogOpen}
+          onClose={() => setAdjustmentDialogOpen(false)}
+          productId={adjustmentProduct.id}
+          productName={adjustmentProduct.name}
+          currentStock={adjustmentProduct.stock}
+          onSuccess={handleAdjustmentSuccess}
         />
       )}
     </div>

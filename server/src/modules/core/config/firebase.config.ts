@@ -12,7 +12,7 @@ if (!admin.apps.length) {
     }
 
     admin.initializeApp({
-      credential: admin.credential.cert(serviceAccount as admin.ServiceAccount),
+      credential: admin.credential.cert({ ...serviceAccount } as admin.ServiceAccount),
       projectId: "verifymykyc-5f02e",
     });
 

@@ -9,8 +9,11 @@ import { getGradientColor } from '../lib/utils';
 import { GlobalStyles } from "@mui/material";
 import { Button } from "../components/Button";
 
+// @ts-ignore
 import "swiper/css";
+// @ts-ignore
 import "swiper/css/navigation";
+// @ts-ignore
 import "swiper/css/pagination";
 
 interface ImpressiveCarouselProps {

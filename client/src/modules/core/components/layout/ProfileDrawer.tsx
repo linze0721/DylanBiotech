@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
     Person,
     ShoppingCart,
@@ -8,19 +8,6 @@ import {
     Close as CloseIcon,
     ChevronRight,
 } from "@mui/icons-material";
-import {
-    Box,
-    Drawer,
-    List,
-    ListItemButton,
-    ListItemIcon,
-    ListItemText,
-    Avatar,
-    Typography,
-    IconButton,
-    Fade,
-    Slide,
-} from "@mui/material";
 import { useLocation } from "react-router-dom";
 
 interface ProfileDrawerProps {
@@ -39,6 +26,21 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
     onLogout,
 }) => {
     const location = useLocation();
+    const [isVisible, setIsVisible] = useState(false);
+    const [isAnimating, setIsAnimating] = useState(false);
+
+    useEffect(() => {
+        if (open) {
+            setIsAnimating(true);
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => setIsVisible(true));
+            });
+        } else {
+            setIsVisible(false);
+            const timer = setTimeout(() => setIsAnimating(false), 400);
+            return () => clearTimeout(timer);
+        }
+    }, [open]);
 
     const userItems = user
         ? [
@@ -49,227 +51,109 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
         ]
         : [];
 
+    if (!isAnimating && !open) return null;
+
     return (
-        <Drawer
-            anchor="right"
-            open={open}
-            onClose={onClose}
-            PaperProps={{
-                sx: {
-                    width: { xs: "85%", sm: "340px" },
-                    maxWidth: "400px",
-                    background: "var(--surface-primary)",
-                    borderLeft: "1px solid var(--surface-secondary)",
-                    boxShadow: "-10px 0 40px rgba(0, 0, 0, 0.1)",
-                },
-            }}
-            transitionDuration={400}
-        >
-            {user && (
-                <Box
-                    sx={{
-                        width: "100%",
-                        height: "100%",
-                        position: "relative",
-                        display: "flex",
-                        flexDirection: "column",
-                    }}
-                >
-                    {/* Close button */}
-                    <IconButton
-                        onClick={onClose}
-                        sx={{
-                            position: "absolute",
-                            top: 16,
-                            right: 16,
-                            color: "var(--text-secondary)",
-                            backgroundColor: "var(--surface-secondary)",
-                            "&:hover": {
-                                backgroundColor: "var(--secondary-light)",
-                                color: "var(--accent-rose)",
-                                transform: "rotate(90deg)",
-                            },
-                            transition: "all 0.3s ease",
-                            zIndex: 10,
-                        }}
-                    >
-                        <CloseIcon />
-                    </IconButton>
+        <div className="fixed inset-0 z-[1200]">
+            {/* Backdrop */}
+            <div
+                className={`absolute inset-0 bg-black/40 transition-opacity duration-400 ${isVisible ? 'opacity-100' : 'opacity-0'}`}
+                onClick={onClose}
+            />
 
-                    <Fade in={open} timeout={600}>
-                        <Box
-                            sx={{
-                                p: 4,
-                                pb: 3,
-                                background: "#f8fafc",
-                                borderBottom: "1px solid #e2e8f0",
-                            }}
+            {/* Drawer Panel */}
+            <div
+                className={`absolute top-0 right-0 bottom-0 w-[85%] sm:w-[340px] max-w-[400px] bg-white border-l border-gray-200 shadow-[-10px_0_40px_rgba(0,0,0,0.1)] transition-transform duration-400 ease-in-out ${isVisible ? 'translate-x-0' : 'translate-x-full'}`}
+            >
+                {user && (
+                    <div className="w-full h-full relative flex flex-col">
+                        {/* Close button */}
+                        <button
+                            onClick={onClose}
+                            className="absolute top-4 right-4 p-2 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-red-500 hover:rotate-90 transition-all duration-300 z-10"
                         >
-                            <Box
-                                sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}
-                            >
-                                <Avatar
-                                    src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
-                                        user.name
-                                    )}&background=8b5cf6&color=ffffff&bold=true`}
-                                    sx={{
-                                        width: 80,
-                                        height: 80,
-                                        border: "3px solid var(--primary-main)",
-                                        boxShadow: "0 4px 12px rgba(79, 70, 229, 0.2)",
-                                        transition: "transform 0.3s ease",
-                                        "&:hover": {
-                                            transform: "scale(1.05)",
-                                        },
-                                    }}
+                            <CloseIcon />
+                        </button>
+
+                        {/* Profile Header */}
+                        <div
+                            className={`p-8 pb-6 bg-gray-50 border-b border-gray-200 transition-opacity duration-600 ${isVisible ? 'opacity-100' : 'opacity-0'}`}
+                        >
+                            <div className="flex items-center gap-3 mb-3">
+                                <img
+                                    src={`https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=8b5cf6&color=ffffff&bold=true`}
+                                    alt={user.name}
+                                    className="w-20 h-20 rounded-full border-[3px] border-indigo-600 shadow-md hover:scale-105 transition-transform duration-300"
                                 />
-                                <Box sx={{ flex: 1 }}>
-                                    <Typography
-                                        variant="h5"
-                                        fontWeight="bold"
-                                        sx={{ color: "#0F172A", mb: 0.5, lineHeight: 1.2 }}
-                                    >
+                                <div className="flex-1">
+                                    <h5 className="text-xl font-bold text-gray-900 leading-tight mb-1">
                                         {user.name}
-                                    </Typography>
-                                </Box>
-                            </Box>
-                            <Typography
-                                variant="body2"
-                                sx={{
-                                    color: "#4F46E5",
-                                    backgroundColor: "#EEF2FF",
-                                    px: 2,
-                                    py: 1,
-                                    borderRadius: "8px",
-                                    fontSize: "0.85rem",
-                                    border: "1px solid #C7D2FE",
-                                }}
-                            >
+                                    </h5>
+                                </div>
+                            </div>
+                            <div className="text-indigo-600 bg-indigo-50 px-4 py-2 rounded-lg text-sm border border-indigo-200">
                                 {user.email}
-                            </Typography>
-                        </Box>
-                    </Fade>
+                            </div>
+                        </div>
 
-                    <Box sx={{ flex: 1, overflowY: "auto", py: 2 }}>
-                        <Typography
-                            variant="caption"
-                            sx={{
-                                px: 3,
-                                py: 1,
-                                color: "#64748b",
-                                fontWeight: 600,
-                                textTransform: "uppercase",
-                                letterSpacing: "0.1em",
-                                fontSize: "0.7rem",
-                            }}
-                        >
-                            Account
-                        </Typography>
-                        <List sx={{ px: 2, pt: 1 }}>
-                            {userItems.map((item, index) => {
-                                const isCurrentPath =
-                                    location.pathname + location.search === item.path;
-                                return (
-                                    <Slide
-                                        key={item.path}
-                                        direction="left"
-                                        in={open}
-                                        timeout={400 + index * 100}
-                                    >
-                                        <ListItemButton
+                        {/* Navigation Items */}
+                        <div className="flex-1 overflow-y-auto py-4">
+                            <span className="block px-6 py-2 text-gray-500 font-semibold uppercase tracking-widest text-[0.7rem]">
+                                Account
+                            </span>
+                            <div className="px-4 pt-2 space-y-2">
+                                {userItems.map((item, index) => {
+                                    const isCurrentPath =
+                                        location.pathname + location.search === item.path;
+                                    return (
+                                        <button
+                                            key={item.path}
                                             onClick={() => onTabClick(item.path)}
-                                            sx={{
-                                                px: 2.5,
-                                                py: 1.75,
-                                                mb: 1.5,
-                                                borderRadius: "12px",
-                                                backgroundColor: isCurrentPath
-                                                    ? "#EEF2FF"
-                                                    : "transparent",
-                                                color: isCurrentPath ? "#4F46E5" : "#334155",
-                                                border: isCurrentPath
-                                                    ? "1px solid #C7D2FE"
-                                                    : "1px solid transparent",
-                                                transition: "all 0.2s ease",
-                                                "&:hover": {
-                                                    backgroundColor: "#F8FAFC",
-                                                    color: "#4F46E5",
-                                                    transform: "translateX(4px)",
-                                                },
+                                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all duration-200
+                                                ${isCurrentPath
+                                                    ? 'bg-indigo-50 text-indigo-600 border border-indigo-200'
+                                                    : 'text-gray-700 border border-transparent hover:bg-gray-50 hover:text-indigo-600 hover:translate-x-1'
+                                                }`}
+                                            style={{
+                                                transitionDelay: isVisible ? `${index * 100}ms` : '0ms',
+                                                transform: isVisible ? 'translateX(0)' : 'translateX(40px)',
+                                                opacity: isVisible ? 1 : 0,
                                             }}
                                         >
-                                            <ListItemIcon
-                                                sx={{
-                                                    color: isCurrentPath ? "#4F46E5" : "#64748b",
-                                                    minWidth: 40,
-                                                    "& .MuiSvgIcon-root": {
-                                                        fontSize: "1.4rem",
-                                                    },
-                                                }}
-                                            >
+                                            <span className={`${isCurrentPath ? 'text-indigo-600' : 'text-gray-500'}`}>
                                                 {item.icon}
-                                            </ListItemIcon>
-                                            <ListItemText
-                                                primary={item.name}
-                                                primaryTypographyProps={{
-                                                    fontWeight: isCurrentPath ? 700 : 500,
-                                                    fontSize: "0.95rem",
-                                                }}
-                                            />
+                                            </span>
+                                            <span className={`flex-1 text-[0.95rem] ${isCurrentPath ? 'font-bold' : 'font-medium'}`}>
+                                                {item.name}
+                                            </span>
                                             <ChevronRight
-                                                sx={{
-                                                    opacity: isCurrentPath ? 1 : 0.5,
-                                                    transition: "all 0.3s ease",
-                                                    fontSize: "1.2rem",
-                                                }}
+                                                style={{ fontSize: '1.2rem', opacity: isCurrentPath ? 1 : 0.5 }}
+                                                className="transition-all duration-300"
                                             />
-                                        </ListItemButton>
-                                    </Slide>
-                                );
-                            })}
-                        </List>
-                    </Box>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
 
-                    <Box
-                        sx={{
-                            borderTop: "1px solid #e2e8f0",
-                            background: "#f8fafc",
-                            p: 2,
-                        }}
-                    >
-                        <Slide direction="up" in={open} timeout={600}>
-                            <ListItemButton
+                        {/* Logout Button */}
+                        <div className="border-t border-gray-200 bg-gray-50 p-4">
+                            <button
                                 onClick={onLogout}
-                                sx={{
-                                    px: 3,
-                                    py: 2,
-                                    borderRadius: "12px",
-                                    backgroundColor: "#FEF2F2",
-                                    color: "#EF4444",
-                                    border: "1px solid #FECACA",
-                                    transition: "all 0.2s ease",
-                                    "&:hover": {
-                                        backgroundColor: "#FEE2E2",
-                                        transform: "translateY(-2px)",
-                                        boxShadow: "0 4px 12px rgba(239, 68, 68, 0.1)",
-                                    },
+                                className="w-full flex items-center gap-3 px-6 py-4 rounded-xl bg-red-50 text-red-500 border border-red-200 transition-all duration-200 hover:bg-red-100 hover:-translate-y-0.5 hover:shadow-md"
+                                style={{
+                                    transitionDelay: isVisible ? '600ms' : '0ms',
+                                    transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
+                                    opacity: isVisible ? 1 : 0,
                                 }}
                             >
-                                <ListItemIcon sx={{ color: "#EF4444", minWidth: 40 }}>
-                                    <LogoutIcon sx={{ fontSize: "1.4rem" }} />
-                                </ListItemIcon>
-                                <ListItemText
-                                    primary="Logout"
-                                    primaryTypographyProps={{
-                                        fontWeight: 700,
-                                        fontSize: "0.95rem",
-                                    }}
-                                />
-                            </ListItemButton>
-                        </Slide>
-                    </Box>
-                </Box>
-            )}
-        </Drawer>
+                                <LogoutIcon style={{ fontSize: '1.4rem' }} />
+                                <span className="flex-1 text-[0.95rem] font-bold text-left">Logout</span>
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </div>
+        </div>
     );
 };

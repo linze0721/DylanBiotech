@@ -20,6 +20,7 @@ import uploadRoutes from '../../upload/upload.routes';
 import healthRoutes from '../health.routes';
 import adminRoleRoutes from '../../admin/admin-role.routes';
 import auditRoutes from '../../audit/audit.routes';
+import communicationRoutes from '../../communications/communication.routes';
 
 const router = Router();
 
@@ -43,5 +44,6 @@ router.use('/layout', layoutRoutes);
 router.use('/upload', uploadRoutes);
 router.use('/health', healthRoutes);
 router.use('/audit', auditRoutes);
+router.use('/communications', communicationRoutes);
 
 export default router;

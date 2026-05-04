@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import axios from 'axios';
+import axiosClient from '@/api/axiosClient';
 import type { User } from '@/types/user';
 export type { User } from '@/types/user';
 
@@ -16,7 +18,7 @@ interface AuthActions {
     setToken: (token: string | null) => void;
     login: (email: string, password: string, rememberMe?: boolean) => Promise<void>;
     register: (name: string, email: string, password: string) => Promise<void>;
-    loginWithGoogle: (idToken: string) => Promise<void>;
+    loginWithGoogle: (idToken: string, email?: string | null, name?: string | null, avatar?: string | null) => Promise<void>;
     loginWithOtp: (email: string, otp: string) => Promise<void>;
     logout: () => void;
     refreshAccessToken: () => Promise<void>;
@@ -24,6 +26,37 @@ interface AuthActions {
 }
 
 type AuthStore = AuthState & AuthActions;
+
+/** Extract user fields from the auth response data */
+function extractUser(data: any): User {
+    return {
+        _id: data._id,
+        name: data.name,
+        email: data.email,
+        role: data.role,
+        addresses: data.addresses || [],
+    };
+}
+
+/** Persist token + user to localStorage or sessionStorage */
+function persistAuth(token: string, user: User, rememberMe: boolean) {
+    const primary = rememberMe ? localStorage : sessionStorage;
+    const secondary = rememberMe ? sessionStorage : localStorage;
+
+    primary.setItem('token', token);
+    primary.setItem('user', JSON.stringify(user));
+
+    if (rememberMe) {
+        localStorage.setItem('tokenExpiry', new Date(Date.now() + 15 * 60 * 1000).toISOString());
+    }
+
+    // Clean up the other storage
+    secondary.removeItem('token');
+    secondary.removeItem('user');
+    if (!rememberMe) {
+        localStorage.removeItem('tokenExpiry');
+    }
+}
 
 export const useAuthStore = create<AuthStore>((set, get) => ({
     user: null,
@@ -34,24 +67,24 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     setToken: (token) => set({ token }),
 
     initialize: () => {
-        const storedToken = localStorage.getItem("token") || sessionStorage.getItem("token");
-        const storedUser = localStorage.getItem("user") || sessionStorage.getItem("user");
-        const tokenExpiry = localStorage.getItem("tokenExpiry");
+        const storedToken = localStorage.getItem('token') || sessionStorage.getItem('token');
+        const storedUser = localStorage.getItem('user') || sessionStorage.getItem('user');
+        const tokenExpiry = localStorage.getItem('tokenExpiry');
 
         if (storedToken && storedUser) {
             try {
                 const parsedUser = JSON.parse(storedUser);
 
                 if (tokenExpiry && new Date() > new Date(tokenExpiry)) {
-                    console.log("🕒 Token expired — attempting refresh...");
+                    console.log('🕒 Token expired — attempting refresh...');
                     get().refreshAccessToken();
                     return;
                 }
 
                 set({ user: parsedUser, token: storedToken });
-                console.log("✅ User restored from storage:", parsedUser.email);
+                console.log('✅ User restored from storage');
             } catch (e) {
-                console.error("Failed to parse stored user data");
+                console.error('Failed to parse stored user data');
                 get().logout();
             }
         }
@@ -60,29 +93,29 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 
     refreshAccessToken: async () => {
         try {
-            const response = await fetch("/api/v1/auth/refresh-token", {
-                method: "POST",
-                credentials: "include",
+            // Use raw axios (not axiosClient) to avoid infinite interceptor loops
+            const response = await axios.post('/api/v1/auth/refresh-token', null, {
+                withCredentials: true,
             });
 
-            if (!response.ok) throw new Error("Refresh failed");
+            const refreshPayload = response.data?.data ?? response.data;
+            const token = refreshPayload?.token;
 
-            const data = await response.json();
+            if (!token) throw new Error('Refresh failed');
+
             const newExpiry = new Date(Date.now() + 15 * 60 * 1000).toISOString();
-            const { token } = data;
 
             set({ token });
-            localStorage.setItem("token", token);
-            localStorage.setItem("tokenExpiry", newExpiry);
+            localStorage.setItem('token', token);
+            localStorage.setItem('tokenExpiry', newExpiry);
 
-            // Also update session storage if it was used
-            if (sessionStorage.getItem("token")) {
-                sessionStorage.setItem("token", token);
+            if (sessionStorage.getItem('token')) {
+                sessionStorage.setItem('token', token);
             }
 
-            console.log("✅ Access token refreshed");
+            console.log('✅ Access token refreshed');
         } catch (error) {
-            console.error("❌ Failed to refresh token:", error);
+            console.error('❌ Failed to refresh token:', error);
             get().logout();
         } finally {
             set({ loading: false });
@@ -90,147 +123,64 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     },
 
     login: async (email, password, rememberMe = false) => {
-        const response = await fetch("/api/v1/auth/login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, password }),
-            credentials: "include",
-        });
+        try {
+            const response = await axiosClient.post('/auth/login', { email, password });
+            const data = response.data;
+            const userData = extractUser(data);
 
-        if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.message || "Login failed");
-        }
-
-        const responseData = await response.json();
-        const data = responseData.data;
-        const userData = {
-            _id: data._id,
-            name: data.name,
-            email: data.email,
-            role: data.role,
-            addresses: data.addresses,
-        };
-
-        set({ user: userData, token: data.token });
-
-        if (rememberMe) {
-            localStorage.setItem("token", data.token);
-            localStorage.setItem("user", JSON.stringify(userData));
-            localStorage.setItem("tokenExpiry", new Date(Date.now() + 15 * 60 * 1000).toISOString());
-            sessionStorage.removeItem("token");
-            sessionStorage.removeItem("user");
-        } else {
-            sessionStorage.setItem("token", data.token);
-            sessionStorage.setItem("user", JSON.stringify(userData));
-            localStorage.removeItem("token");
-            localStorage.removeItem("user");
-            localStorage.removeItem("tokenExpiry");
+            set({ user: userData, token: data.token });
+            persistAuth(data.token, userData, rememberMe);
+        } catch (error: any) {
+            throw new Error(error.response?.data?.message || error.message || 'Login failed');
         }
     },
 
     register: async (name, email, password) => {
-        const response = await fetch("/api/v1/auth/register", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name, email, password }),
-            credentials: "include",
-        });
+        try {
+            const response = await axiosClient.post('/auth/register', { name, email, password });
+            const data = response.data;
+            const userData = extractUser(data);
 
-        if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.message || "Registration failed");
+            set({ user: userData, token: data.token });
+            persistAuth(data.token, userData, false);
+        } catch (error: any) {
+            throw new Error(error.response?.data?.message || error.message || 'Registration failed');
         }
-
-        const responseData = await response.json();
-        const data = responseData.data;
-        const userData = {
-            _id: data._id,
-            name: data.name,
-            email: data.email,
-            role: data.role,
-            addresses: [],
-        };
-
-        set({ user: userData, token: data.token });
-
-        sessionStorage.setItem("token", data.token);
-        sessionStorage.setItem("user", JSON.stringify(userData));
     },
 
-    loginWithGoogle: async (idToken) => {
-        const response = await fetch("/api/v1/auth/google", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ idToken }),
-            credentials: "include",
-        });
+    loginWithGoogle: async (idToken, email, name, avatar) => {
+        try {
+            const response = await axiosClient.post('/auth/google', { idToken, email, name, avatar });
+            const data = response.data;
+            const userData = extractUser(data);
 
-        if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.message || "Google login failed");
+            set({ user: userData, token: data.token });
+            persistAuth(data.token, userData, true);
+        } catch (error: any) {
+            throw new Error(error.response?.data?.message || error.message || 'Google login failed');
         }
-
-        const responseData = await response.json();
-        const data = responseData.data;
-        const userData = {
-            _id: data.user._id,
-            name: data.user.name,
-            email: data.user.email,
-            role: data.user.role,
-            addresses: data.user.addresses,
-        };
-
-        set({ user: userData, token: data.user.token });
-
-        localStorage.setItem("token", data.user.token);
-        localStorage.setItem("user", JSON.stringify(userData));
-        sessionStorage.removeItem("token");
-        sessionStorage.removeItem("user");
     },
 
     loginWithOtp: async (email, otp) => {
-        const response = await fetch("/api/v1/auth/verify-otp", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, otp }),
-            credentials: "include",
-        });
+        try {
+            const response = await axiosClient.post('/auth/verify-otp', { email, otp });
+            const data = response.data;
+            const userData = extractUser(data);
 
-        if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.message || "OTP verification failed");
+            set({ user: userData, token: data.token });
+            persistAuth(data.token, userData, true);
+        } catch (error: any) {
+            throw new Error(error.response?.data?.message || error.message || 'OTP verification failed');
         }
-
-        const responseData = await response.json();
-        const data = responseData.data;
-        const userData = {
-            _id: data.user._id,
-            name: data.user.name,
-            email: data.user.email,
-            role: data.user.role,
-            addresses: data.user.addresses,
-        };
-
-        set({ user: userData, token: data.user.token });
-
-        localStorage.setItem("token", data.user.token);
-        localStorage.setItem("user", JSON.stringify(userData));
-        sessionStorage.removeItem("token");
-        sessionStorage.removeItem("user");
     },
 
     logout: () => {
-        fetch("/api/v1/auth/logout", {
-            method: "POST",
-            credentials: "include",
-        }).finally(() => {
-            set({ user: null, token: null });
-            localStorage.removeItem("token");
-            localStorage.removeItem("user");
-            localStorage.removeItem("tokenExpiry");
-            sessionStorage.removeItem("token");
-            sessionStorage.removeItem("user");
-        });
+        axiosClient.post('/auth/logout').catch(() => {});
+        set({ user: null, token: null });
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        localStorage.removeItem('tokenExpiry');
+        sessionStorage.removeItem('token');
+        sessionStorage.removeItem('user');
     },
 }));

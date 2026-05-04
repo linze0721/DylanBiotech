@@ -1,5 +1,4 @@
 import React from 'react';
-import { Box, Skeleton, Stack } from '@mui/material';
 
 /**
  * Loading skeleton for CategoryBar
@@ -7,30 +6,15 @@ import { Box, Skeleton, Stack } from '@mui/material';
  */
 export const CategorySkeleton: React.FC = () => {
     return (
-        <Box
-            sx={{
-                width: '100%',
-                backgroundColor: 'background.paper',
-                borderBottom: 1,
-                borderColor: 'divider',
-                py: 1.5,
-                px: 2,
-            }}
-        >
-            <Stack direction="row" spacing={3} sx={{ overflowX: 'auto' }}>
+        <div className="w-full bg-white border-b border-gray-200 py-3 px-4">
+            <div className="flex gap-3 overflow-x-auto">
                 {[1, 2, 3, 4, 5, 6].map((item) => (
-                    <Skeleton
+                    <div
                         key={item}
-                        variant="rectangular"
-                        width={100}
-                        height={36}
-                        sx={{
-                            borderRadius: 1,
-                            flexShrink: 0,
-                        }}
+                        className="w-[100px] h-9 rounded bg-gray-200 animate-pulse flex-shrink-0"
                     />
                 ))}
-            </Stack>
-        </Box>
+            </div>
+        </div>
     );
 };

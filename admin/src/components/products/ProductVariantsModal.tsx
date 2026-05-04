@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { FiX, FiLayers, FiAlertCircle } from 'react-icons/fi';
+import toast from 'react-hot-toast';
 import { Button, DataTable, ActionButton } from '@dylan/ui';
 import { apiFetch } from '../../utils/apiFetch';
 
@@ -33,6 +34,7 @@ export default function ProductVariantsModal({ productId, productName, onClose, 
                 setVariants(fetchedVariants);
             } catch (error) {
                 console.error('Failed to load variants', error);
+                toast.error('Failed to load variants');
                 setVariants([]);
             } finally {
                 setLoading(false);

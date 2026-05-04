@@ -92,11 +92,14 @@ function AppContent() {
   );
 }
 
+import { Toaster } from 'react-hot-toast';
+
 export function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <ThemeContextProvider>
+          <Toaster position="top-right" />
           <AppContent />
         </ThemeContextProvider>
       </AuthProvider>

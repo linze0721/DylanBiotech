@@ -3,7 +3,6 @@
 
 import type React from "react";
 import { useState, useEffect } from "react";
-import { TextField, Button, Box, Typography, IconButton, CircularProgress } from "@mui/material";
 import { ArrowBack, Refresh, Timer } from "@mui/icons-material";
 
 interface OtpFormProps {
@@ -13,8 +12,8 @@ interface OtpFormProps {
   isVerifying: boolean;
   onBack: () => void;
   error?: boolean;
-  onResend?: () => void; // ← New: Resend handler
-  expiryTime?: number;   // ← New: Expiry time in seconds (optional)
+  onResend?: () => void;
+  expiryTime?: number;
 }
 
 export const OtpForm: React.FC<OtpFormProps> = ({
@@ -25,17 +24,15 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   onBack,
   error,
   onResend,
-  expiryTime = 600, // 10 minutes default
+  expiryTime = 600,
 }) => {
   const [localOtp, setLocalOtp] = useState(otp);
   const [timeLeft, setTimeLeft] = useState(expiryTime);
 
-  // Sync local state with prop
   useEffect(() => {
     setLocalOtp(otp);
   }, [otp]);
 
-  // Clear input if error occurs
   useEffect(() => {
     if (error && localOtp) {
       setLocalOtp("");
@@ -43,7 +40,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     }
   }, [error, localOtp, setOtp]);
 
-  // Timer countdown
   useEffect(() => {
     if (timeLeft <= 0) return;
 
@@ -80,89 +76,80 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
+  const isExpired = timeLeft <= 0;
+  const isTimerWarning = timeLeft < 60;
+
   return (
-    <Box sx={{ textAlign: "center", position: "relative" }}>
-      <IconButton
+    <div className="text-center relative">
+      {/* Back Button */}
+      <button
         onClick={onBack}
-        sx={{ position: "absolute", left: 16, top: 16 }}
+        className="absolute left-4 top-4 p-2 rounded-full hover:bg-gray-100 transition-colors"
+        type="button"
       >
-        <ArrowBack />
-      </IconButton>
+        <ArrowBack className="text-gray-500" />
+      </button>
 
-      <Typography variant="h6" gutterBottom>
-        Enter 6-digit code
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-        We sent a code to your email
-      </Typography>
+      <h6 className="text-lg font-semibold text-gray-800 mb-1">Enter 6-digit code</h6>
+      <p className="text-sm text-gray-500 mb-2">We sent a code to your email</p>
 
-      {/* ✅ Expiry Timer */}
-      <Box sx={{ mb: 2, display: "flex", alignItems: "center", justifyContent: "center", gap: 1 }}>
-        <Timer fontSize="small" color={timeLeft < 60 ? "error" : "action"} />
-        <Typography 
-          variant="body2" 
-          color={timeLeft < 60 ? "error" : "text.secondary"}
-          fontWeight={timeLeft < 60 ? "bold" : "normal"}
-        >
+      {/* Timer */}
+      <div className="mb-4 flex items-center justify-center gap-1.5">
+        <Timer fontSize="small" className={isTimerWarning ? "text-red-500" : "text-gray-400"} />
+        <span className={`text-sm ${isTimerWarning ? "text-red-500 font-bold" : "text-gray-500"}`}>
           Expires in: {formatTime(timeLeft)}
-        </Typography>
-      </Box>
+        </span>
+      </div>
 
-      <TextField
+      {/* OTP Input */}
+      <input
+        type="text"
         value={localOtp}
         onChange={handleChange}
         placeholder="000000"
-        inputProps={{
-          maxLength: 6,
-          style: { textAlign: "center", fontSize: "1.5rem" },
-        }}
-        disabled={timeLeft <= 0 || isVerifying}
-        error={error}
-        helperText={
-          timeLeft <= 0 
-            ? "Code expired. Please request a new one." 
-            : error 
-              ? "Invalid code. Try again." 
-              : ""
-        }
-        sx={{
-          width: "100%",
-          maxWidth: 200,
-          "& .MuiInputBase-input": {
-            textAlign: "center",
-            fontSize: "1.5rem",
-            letterSpacing: "8px",
-          },
-        }}
+        maxLength={6}
+        disabled={isExpired || isVerifying}
+        className={`w-full max-w-[200px] mx-auto block text-center text-2xl tracking-[8px] px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 transition-all
+          ${error ? "border-red-400 focus:ring-red-300" : "border-gray-300 focus:ring-indigo-400 focus:border-indigo-500"}
+          ${(isExpired || isVerifying) ? "opacity-50 cursor-not-allowed bg-gray-50" : "bg-white"}
+        `}
       />
+      {(isExpired || error) && (
+        <p className={`text-xs mt-1 ${isExpired ? "text-gray-500" : "text-red-500"}`}>
+          {isExpired ? "Code expired. Please request a new one." : error ? "Invalid code. Try again." : ""}
+        </p>
+      )}
 
-      <Button
-        fullWidth
-        variant="contained"
+      {/* Verify Button */}
+      <button
         onClick={handleVerify}
-        disabled={localOtp.length !== 6 || timeLeft <= 0 || isVerifying}
-        sx={{ mt: 3, py: 1.5 }}
+        disabled={localOtp.length !== 6 || isExpired || isVerifying}
+        className="w-full mt-6 py-3 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white font-semibold rounded-lg hover:from-indigo-600 hover:to-indigo-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {isVerifying ? (
-          <>
-            Verifying... <CircularProgress size={16} />
-          </>
+          <span className="flex items-center justify-center gap-2">
+            Verifying...
+            <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+            </svg>
+          </span>
         ) : (
           "Verify Code"
         )}
-      </Button>
+      </button>
 
-      {/* ✅ Resend Button */}
-      {(timeLeft <= 60 || error) && onResend && (
-        <Button
-          startIcon={<Refresh />}
+      {/* Resend Button */}
+      {(isTimerWarning || error) && onResend && (
+        <button
           onClick={onResend}
           disabled={isVerifying}
-          sx={{ mt: 2 }}
+          className="mt-4 inline-flex items-center gap-1.5 text-sm text-indigo-600 hover:text-indigo-800 font-medium transition-colors disabled:opacity-50"
         >
-          {timeLeft <= 0 ? "Request New Code" : "Resend Code"}
-        </Button>
+          <Refresh fontSize="small" />
+          {isExpired ? "Request New Code" : "Resend Code"}
+        </button>
       )}
-    </Box>
+    </div>
   );
 };

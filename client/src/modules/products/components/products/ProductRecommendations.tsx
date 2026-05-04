@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { apiFetch } from '@/utils/apiFetch';
+import axiosClient from '@/api/axiosClient';
 import type { Product } from '@/types/product';
 import { ProductCard } from '@/modules/products/components/common/ProductCard';
 
@@ -17,14 +17,14 @@ export const ProductRecommendations: React.FC<RecommendationsProps> = ({ product
             if (!productId) return;
             setLoading(true);
             try {
-                // apiFetch already resolves to the JSON body
-                const res: any = await apiFetch(`/products/${productId}/recommendations`);
+                const response = await axiosClient.get(`/products/${productId}/recommendations`);
+                const data = response.data;
 
-                if (res.data) {
+                if (data) {
                     if (type === 'similar') {
-                        setProducts(res.data.similar || []);
+                        setProducts(data.similar || []);
                     } else if (type === 'complementary') {
-                        setProducts(res.data.complementary || []);
+                        setProducts(data.complementary || []);
                     }
                 }
             } catch (error) {

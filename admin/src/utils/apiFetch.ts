@@ -80,13 +80,15 @@ export async function apiFetch<T>(
           });
 
           if (refreshResponse.ok) {
-            const data = await refreshResponse.json();
-            if (data.token) {
-              localStorage.setItem('accessToken', data.token);
-              processQueue(null, data.token);
+            const responseData = await refreshResponse.json();
+            const token = responseData?.data?.token || responseData?.token;
+            
+            if (token) {
+              localStorage.setItem('accessToken', token);
+              processQueue(null, token);
 
               // Retry original request with new token
-              const newHeaders = { ...headers, Authorization: `Bearer ${data.token}` };
+              const newHeaders = { ...headers, Authorization: `Bearer ${token}` };
               return apiFetch(endpoint, { ...options, headers: newHeaders });
             }
           }
@@ -126,12 +128,10 @@ export async function apiFetch<T>(
 
       // Safely extract message from error response
       if (errorData && typeof errorData === 'object' && errorData !== null) {
-        // Check if it's a plain object (has Object.prototype in its prototype chain)
-        if (Object.prototype.toString.call(errorData) === '[object Object]') {
-          errorMessage = errorData.message || errorData.error || errorMessage;
-        } else {
-          // If it's not a plain object, try to stringify it
-          errorMessage = JSON.stringify(errorData);
+        if (errorData.message) {
+           errorMessage = errorData.message;
+        } else if (errorData.error) {
+           errorMessage = typeof errorData.error === 'string' ? errorData.error : 'An error occurred';
         }
       } else if (typeof errorData === 'string') {
         errorMessage = errorData;

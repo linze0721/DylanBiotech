@@ -5,8 +5,6 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter as Router } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'; // Optional but recommended
-import { ThemeProvider, CssBaseline } from '@mui/material';
-import theme from './theme';
 import App from './App';
 import { HelmetProvider } from 'react-helmet-async';
 
@@ -29,14 +27,11 @@ const root = ReactDOM.createRoot(document.getElementById('root')!);
 root.render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}> {/* ✅ Wrap with QueryClientProvider */}
-      <ThemeProvider theme={theme}>
-        <CssBaseline />
-        <HelmetProvider>
-          <Router>
-            <App />
-          </Router>
-        </HelmetProvider>
-      </ThemeProvider>
+      <HelmetProvider>
+        <Router>
+          <App />
+        </Router>
+      </HelmetProvider>
       <ReactQueryDevtools initialIsOpen={false} /> {/* ✅ Devtools (optional, but super helpful) */}
     </QueryClientProvider>
   </React.StrictMode>

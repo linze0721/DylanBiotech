@@ -6,7 +6,8 @@ export const OrderStatus = {
     PROCESSING: 'Processing',
     SHIPPED: 'Shipped',
     DELIVERED: 'Delivered',
-    CANCELLED: 'Cancelled'
+    CANCELLED: 'Cancelled',
+    REFUNDED: 'Refunded'
 } as const;
 
 export type OrderStatus = typeof OrderStatus[keyof typeof OrderStatus];

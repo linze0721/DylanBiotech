@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { useWishlistStore } from '@/modules/wishlist/store/useWishlistStore';
 import { useCartStore } from '@/modules/checkout/store/useCartStore';
 import { Layout } from '@/modules/core/components/layout/Layout';
+import { Breadcrumbs } from '@/modules/core/components/Breadcrumbs';
 import { FiHeart, FiShoppingCart, FiTrash2, FiPackage } from 'react-icons/fi';
+import { toast } from 'react-hot-toast';
 
 const Wishlist: React.FC = () => {
     const { items, removeFromWishlist, clearWishlist } = useWishlistStore();
@@ -11,14 +13,15 @@ const Wishlist: React.FC = () => {
 
     const handleAddToCart = (product: any) => {
         addToCart(product);
+        toast.success(`Added ${product.name} to cart`);
         // Optional: remove from wishlist after adding to cart
         // removeFromWishlist(product._id);
     };
 
     if (items.length === 0) {
         return (
-            <Layout surfaceHeight={80}>
-                <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4">
+            <Layout showSurface={false}>
+                <div className="min-h-screen bg-gray-50 flex items-center justify-center pb-12 px-4 pt-[110px]">
                     <div className="text-center">
                         <FiHeart className="mx-auto text-gray-400 text-6xl mb-4" />
                         <h2 className="text-2xl font-bold text-gray-900 mb-2">Your wishlist is empty</h2>
@@ -36,16 +39,39 @@ const Wishlist: React.FC = () => {
     }
 
     return (
-        <Layout surfaceHeight={80}>
-            <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-                <div className="max-w-7xl mx-auto">
-                    <div className="flex items-center justify-between mb-8">
+        <Layout showSurface={false}>
+            <div className="min-h-screen bg-gray-50 pt-[110px] pb-12 flex flex-col">
+                <div className="max-w-[1400px] mx-auto w-full px-4 sm:px-6 lg:px-8">
+                    <div className="mb-6">
+                        <Breadcrumbs items={[{ label: 'Wishlist' }]} className="pl-2" />
+                    </div>
+                    <div className="flex items-center justify-between mb-8 pl-2">
                         <h1 className="text-3xl font-bold text-gray-900">My Wishlist ({items.length} items)</h1>
                         <button
                             onClick={() => {
-                                if (window.confirm('Are you sure you want to clear your wishlist?')) {
-                                    clearWishlist();
-                                }
+                                toast((t) => (
+                                    <div className="flex flex-col gap-3">
+                                        <p className="font-medium text-gray-900">Clear your entire wishlist?</p>
+                                        <div className="flex gap-2 justify-end mt-2">
+                                            <button
+                                                onClick={() => toast.dismiss(t.id)}
+                                                className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors"
+                                            >
+                                                Cancel
+                                            </button>
+                                            <button
+                                                onClick={() => {
+                                                    clearWishlist();
+                                                    toast.dismiss(t.id);
+                                                    toast.success('Wishlist cleared');
+                                                }}
+                                                className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-700 transition-colors shadow-sm"
+                                            >
+                                                Clear Wishlist
+                                            </button>
+                                        </div>
+                                    </div>
+                                ), { duration: Infinity, id: 'clear-wishlist' });
                             }}
                             className="text-sm text-red-600 hover:text-red-700 font-medium flex items-center gap-2"
                         >

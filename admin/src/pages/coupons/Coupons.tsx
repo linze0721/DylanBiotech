@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
 import { FiPlus, FiTrash2, FiPercent, FiCheckSquare, FiSquare } from 'react-icons/fi';
 import { BiRupee } from 'react-icons/bi';
 import { useNavigate } from 'react-router-dom';
@@ -48,9 +49,11 @@ export default function Coupons() {
         if (window.confirm('Are you sure you want to delete this coupon?')) {
             try {
                 await deleteCoupon(id);
+                toast.success('Coupon deleted successfully');
                 fetchCoupons();
             } catch (error) {
                 console.error('Failed to delete coupon:', error);
+                toast.error('Failed to delete coupon');
             }
         }
     };
@@ -77,11 +80,12 @@ export default function Coupons() {
             setIsBulkLoading(true);
             try {
                 await bulkDeleteCoupons(selectedIds);
+                toast.success(`${selectedIds.length} coupons deleted`);
                 setSelectedIds([]);
                 fetchCoupons();
             } catch (err: any) {
                 console.error('Failed to delete coupons:', err);
-                alert(err.message || 'Failed to delete coupons');
+                toast.error(err.message || 'Failed to delete coupons');
             } finally {
                 setIsBulkLoading(false);
             }

@@ -14,7 +14,7 @@ import { useFirebaseAuthRedirect } from '@/modules/auth/hooks/useFirebaseAuthRed
 import { useGoogleAuthHandler } from '@/modules/auth/hooks/useGoogleAuthHandler';
 import { useOtpFlow } from '@/modules/auth/hooks/useOtpFlow';
 import { useAuthForm } from '@/modules/auth/hooks/useAuthForm';
-import { useFirebasePhoneAuth } from '@/modules/auth/hooks/useFirebasePhoneAuth'; // ✅ New Hook
+import { useFirebasePhoneAuth } from '@/modules/auth/hooks/useFirebasePhoneAuth';
 import { authAPI } from "@/api/authAPI";
 
 // ✅ Reusable Components
@@ -29,17 +29,7 @@ import { ForgotPasswordForm } from "./ForgotPasswordForm";
 import { GradientButton } from '@dylan/ui';
 import { StyledInput } from '@dylan/ui';
 
-// ✅ MUI
-import {
-  Box,
-  Button,
-  Link as MuiLink,
-  Typography,
-  InputAdornment,
-  FormControlLabel,
-  Checkbox,
-  Fade,
-} from "@mui/material";
+// ✅ Icons only
 import { Email, Login as LoginIcon, PhoneAndroid } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 
@@ -64,13 +54,10 @@ const LoginForm: React.FC = () => {
   const [otp, setOtp] = useState("");
   const [inputType, setInputType] = useState<"email" | "phone">("email");
 
-  // ✅ Firebase Redirect Handling
   useFirebaseAuthRedirect();
 
-  // ✅ Google Auth
   const { handleGoogleAuth, isPending: isGooglePending } = useGoogleAuthHandler();
 
-  // ✅ Email OTP Flow
   const {
     sendOtp: sendEmailOtp,
     isSendingOtp: isSendingEmailOtp,
@@ -79,7 +66,6 @@ const LoginForm: React.FC = () => {
     verifyOtpError: verifyEmailOtpError,
   } = useOtpFlow();
 
-  // ✅ Phone Auth Flow
   const {
     sendPhoneOtp,
     verifyPhoneOtp,
@@ -89,7 +75,6 @@ const LoginForm: React.FC = () => {
     resetPhoneAuth
   } = useFirebasePhoneAuth();
 
-  // ✅ Form
   const {
     control,
     handleSubmit,
@@ -109,16 +94,12 @@ const LoginForm: React.FC = () => {
   const identifierValue = useWatch({ control, name: "identifier" });
   const [debouncedIdentifier] = useDebounce(identifierValue, 500);
 
-  // ✅ Detect Input Type
   useEffect(() => {
     if (!identifierValue) return;
-
-    // Simple regex for phone (digits, spaces, +, -)
     const isPhone = /^[\d\s\+\-]+$/.test(identifierValue);
     setInputType(isPhone ? "phone" : "email");
   }, [identifierValue]);
 
-  // ✅ Validate email exists on debounce (only if email)
   useEffect(() => {
     if (!debouncedIdentifier || inputType === "phone") return;
 
@@ -158,19 +139,16 @@ const LoginForm: React.FC = () => {
     };
   }, [debouncedIdentifier, inputType, setError, clearErrors]);
 
-  // ✅ Submit Handler
   const onSubmit = async (data: LoginFormData) => {
     try {
       if (inputType === "email") {
-        // Email Login
         if (!data.password) {
           setError("password", { message: "Password is required" });
           return;
         }
         await login(data.identifier, data.password, rememberMe);
       } else {
-        // Phone Login - Step 1: Send OTP
-        const formattedPhone = data.identifier.startsWith("+") ? data.identifier : `+91${data.identifier}`; // Default to +91 if missing
+        const formattedPhone = data.identifier.startsWith("+") ? data.identifier : `+91${data.identifier}`;
         const success = await sendPhoneOtp(formattedPhone);
         if (success) {
           setIsOtpMode(true);
@@ -183,17 +161,14 @@ const LoginForm: React.FC = () => {
     }
   };
 
-  // ✅ Handle OTP Verification (Unified)
   const handleVerifyOtp = async () => {
     if (inputType === "email") {
-      // Email OTP
       try {
         await loginWithOtp(getValues("identifier"), otp);
       } catch (error) {
         console.error("Email OTP Error", error);
       }
     } else {
-      // Phone OTP
       const credential = await verifyPhoneOtp(otp);
       if (credential) {
         try {
@@ -202,7 +177,6 @@ const LoginForm: React.FC = () => {
 
           const userData = await authAPI.firebasePhoneLogin(idToken, firebasePhone || "");
 
-          // userData comes from authAPI which unwraps 'data', so it contains the user object directly
           const userObj = userData;
           setUser({
             _id: userObj._id,
@@ -224,7 +198,6 @@ const LoginForm: React.FC = () => {
     }
   };
 
-  // ✅ Handle Send Email OTP (Alternative to Password)
   const handleSendEmailOtp = async () => {
     try {
       await sendEmailOtp(getValues("identifier"));
@@ -246,7 +219,6 @@ const LoginForm: React.FC = () => {
     }
   }, [user, token, navigate]);
 
-  // ✅ Combine errors
   const errorMessage =
     errors.identifier?.message ||
     errors.password?.message ||
@@ -265,14 +237,14 @@ const LoginForm: React.FC = () => {
       subtitle="Sign in to your roguethread account"
       icon={<LoginIcon />}
     >
-      <div id="recaptcha-container"></div> {/* Hidden Recaptcha Container */}
+      <div id="recaptcha-container"></div>
 
       {isOtpMode ? (
         <OtpForm
           otp={otp}
           setOtp={setOtp}
           onVerify={handleVerifyOtp}
-          isVerifying={isVerifyingEmailOtp || (inputType === "phone" && !confirmationResult)} // Simplified loading state logic
+          isVerifying={isVerifyingEmailOtp || (inputType === "phone" && !confirmationResult)}
           onBack={() => {
             setIsOtpMode(false);
             resetPhoneAuth();
@@ -296,9 +268,9 @@ const LoginForm: React.FC = () => {
                 helperText={fieldState.error?.message}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position="start">
-                      {inputType === "email" ? <Email color="action" /> : <PhoneAndroid color="action" />}
-                    </InputAdornment>
+                    <div className="flex items-center pl-3 text-gray-400">
+                      {inputType === "email" ? <Email fontSize="small" /> : <PhoneAndroid fontSize="small" />}
+                    </div>
                   ),
                 }}
               />
@@ -306,8 +278,8 @@ const LoginForm: React.FC = () => {
           />
 
           {/* Password Field - Only show if input looks like email */}
-          <Fade in={inputType === "email"} unmountOnExit>
-            <Box>
+          {inputType === "email" && (
+            <div className="transition-all duration-300">
               <PasswordField
                 name="password"
                 label="Password"
@@ -316,35 +288,26 @@ const LoginForm: React.FC = () => {
                 helperText={errors.password?.message}
               />
 
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={rememberMe}
-                      onChange={(e) => setRememberMe(e.target.checked)}
-                      color="primary"
-                      size="small"
-                    />
-                  }
-                  label={<Typography variant="body2">Remember me</Typography>}
-                />
-                <MuiLink
-                  component="button"
+              <div className="flex justify-between items-center mb-4">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                  />
+                  <span className="text-sm text-gray-600">Remember me</span>
+                </label>
+                <button
                   type="button"
                   onClick={() => setIsForgotPasswordMode(true)}
-                  variant="body2"
-                  sx={{
-                    color: "primary.main",
-                    textDecoration: "none",
-                    fontWeight: 600,
-                    "&:hover": { textDecoration: "underline" },
-                  }}
+                  className="text-sm font-semibold text-indigo-600 hover:underline"
                 >
                   Forgot Password?
-                </MuiLink>
-              </Box>
-            </Box>
-          </Fade>
+                </button>
+              </div>
+            </div>
+          )}
 
           <AuthErrorAlert message={errorMessage} />
 
@@ -358,15 +321,14 @@ const LoginForm: React.FC = () => {
           </GradientButton>
 
           {inputType === "email" && (
-            <Button
-              fullWidth
-              variant="text"
+            <button
+              type="button"
               onClick={handleSendEmailOtp}
               disabled={isSendingEmailOtp}
-              sx={{ mt: 1 }}
+              className="w-full mt-2 py-2 text-sm text-indigo-600 hover:text-indigo-800 font-medium transition-colors disabled:opacity-50"
             >
               {isSendingEmailOtp ? "Sending..." : "Login with Email OTP instead"}
-            </Button>
+            </button>
           )}
 
           <AuthMethodDivider />

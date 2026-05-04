@@ -292,7 +292,7 @@ const Checkout: React.FC = () => {
 
                                 <div className="flex justify-between text-lg font-bold text-gray-900 mb-6">
                                     <span>Total</span>
-                                    <span>₹{(total - discount).toFixed(2)}</span>
+                                    <span>₹{total.toFixed(2)}</span>
                                 </div>
 
                                 {error && (

@@ -33,11 +33,11 @@ export const validate = (schema: { body?: ZodSchema; query?: ZodSchema; params?:
       next();
     } catch (error) {
       if (error instanceof ZodError) {
-        const errorMessages = error.issues.map((err) => {
-          const path = err.path.map(String).join('.');
-          return path ? `${path}: ${err.message}` : err.message;
-        });
-        throw new AppError(errorMessages.join(', '), 400);
+        const errors = error.issues.map((err) => ({
+          field: err.path.map(String).join('.'),
+          message: err.message
+        }));
+        throw new AppError('Validation Error', 400, errors);
       }
       throw error;
     }
@@ -57,7 +57,7 @@ export const sanitizeString = (input: string): string => {
 };
 
 /**
- * Sanitize object recursively
+ * Sanitize object recursively (XSS & NoSQL Injection Protection)
  */
 export const sanitizeObject = (obj: any): any => {
   if (obj === null || obj === undefined) return obj;
@@ -68,7 +68,16 @@ export const sanitizeObject = (obj: any): any => {
     for (const key in obj) {
       // Use Object.prototype.hasOwnProperty.call for safer property checking
       if (Object.prototype.hasOwnProperty.call(obj, key)) {
-        sanitized[key] = sanitizeObject(obj[key]);
+        // Prevent MongoDB Operator Injection by stripping/replacing dangerous characters in keys
+        let safeKey = key;
+        if (safeKey.startsWith('$')) {
+          safeKey = safeKey.replace(/^\$/, '_');
+        }
+        if (safeKey.includes('.')) {
+          safeKey = safeKey.replace(/\./g, '_');
+        }
+        
+        sanitized[safeKey] = sanitizeObject(obj[key]);
       }
     }
     return sanitized;

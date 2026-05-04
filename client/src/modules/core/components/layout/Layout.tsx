@@ -1,4 +1,3 @@
-import { Box } from '@mui/material';
 import { ReactNode } from 'react';
 import { Footer } from './Footer';
 
@@ -31,71 +30,36 @@ export const Layout: React.FC<LayoutProps> = ({
   }
 
   return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        backgroundColor: 'background.default',
-        overflowX: 'hidden',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      {/* Fixed \"surface\" layer (optional) */}
+    <div className="min-h-screen bg-white overflow-x-hidden flex flex-col">
+      {/* Fixed "surface" layer (optional) */}
       {showSurface && (
-        <Box
-          sx={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
+        <div
+          className="fixed top-0 left-0 right-0 z-10 pointer-events-none flex items-center justify-center text-2xl font-bold border-b border-black/5"
+          style={{
             height: surfaceHeight,
             background: 'rgba(255,255,255,0.95)',
             backdropFilter: 'blur(12px)',
             WebkitBackdropFilter: 'blur(12px)',
-            zIndex: 10,
-            pointerEvents: 'none',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'text.primary',
-            fontSize: '1.5rem',
-            fontWeight: 'bold',
-            borderBottom: '1px solid rgba(0,0,0,0.05)',
           }}
         >
           {surfaceContent || <img src="/logo.png" alt="roguethread" style={{ height: '50px', width: 'auto' }} />}
-        </Box>
+        </div>
       )}
 
       {/* Scrollable content */}
-      <Box
-        component="main"
-        sx={{
-          pt: showSurface ? `${surfaceHeight}px` : 0,
+      <main
+        className="relative z-[1] flex-1 w-full mx-auto"
+        style={{
+          paddingTop: showSurface ? `${surfaceHeight}px` : 0,
           minHeight: showSurface ? `calc(100vh + ${surfaceHeight}px)` : '100vh',
-          position: 'relative',
-          zIndex: 1,
-          flex: 1,
           maxWidth: containerMaxWidth,
-          width: '100%',
-          mx: 'auto',
-          '&::before': showSurface ? {
-            content: '\"\"',
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            height: surfaceHeight,
-            pointerEvents: 'none',
-            zIndex: 9,
-          } : {},
         }}
       >
         {children}
-      </Box>
+      </main>
 
       {/* Footer (optional) */}
       {showFooter && <Footer />}
-    </Box>
+    </div>
   );
 };

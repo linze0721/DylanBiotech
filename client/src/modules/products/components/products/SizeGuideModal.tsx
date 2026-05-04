@@ -1,5 +1,4 @@
 import React from 'react';
-import { Dialog, IconButton } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 
 interface SizeGuideModalProps {
@@ -9,14 +8,17 @@ interface SizeGuideModalProps {
 }
 
 const SizeGuideModal: React.FC<SizeGuideModalProps> = ({ open, onClose, image }) => {
+    if (!open) return null;
+
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-            <div className="relative bg-white rounded-lg overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+            <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
+            <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl mx-4 overflow-hidden">
                 <div className="flex justify-between items-center p-4 border-b">
                     <h3 className="text-xl font-bold text-gray-900">Size Guide</h3>
-                    <IconButton onClick={onClose} aria-label="close">
+                    <button onClick={onClose} aria-label="close" className="p-2 rounded-full hover:bg-gray-100 transition-colors">
                         <CloseIcon />
-                    </IconButton>
+                    </button>
                 </div>
                 <div className="p-6">
                     {image ? (
@@ -39,7 +41,7 @@ const SizeGuideModal: React.FC<SizeGuideModalProps> = ({ open, onClose, image })
                     </div>
                 </div>
             </div>
-        </Dialog>
+        </div>
     );
 };
 

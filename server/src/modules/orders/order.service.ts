@@ -7,7 +7,15 @@ import { IOrder, OrderStatus, PaymentMethod, PaymentStatus, ReturnStatus } from 
 import { AppError } from "../core/errors/AppError";
 import Address from "../users/models/address.model";
 import { sendEmail } from "../communications/services/email.service";
-import { generateOrderEmail } from "../communications/templates/email.templates";
+import { smsService } from "../communications/services/sms.service";
+import {
+    generateOrderEmail,
+    generateShippingEmail,
+    generateDeliveryEmail,
+    generateReturnRequestEmail,
+    generateReturnStatusEmail
+} from "../communications/templates/email.templates";
+import User from '../users/models/user.model';
 import logger from '../core/utils/logger';
 
 export class OrderService {
@@ -198,9 +206,8 @@ export class OrderService {
         const order = await this.orderRepository.findById(orderId);
         if (!order) throw new AppError("Order not found", 404);
 
-        // Basic authorization check - if not public, should ensure ownership
-        // Assuming userId check is handled or implicit in query if strictly scoped
-        if (order.userId.toString() !== userId) {
+        // Basic authorization check - ensure ownership
+        if (order.userId.toString() !== userId.toString()) {
             throw new AppError("Not authorized to view this order", 403);
         }
         return await this.orderRepository.findOrderWithDetails(orderId);
@@ -210,7 +217,7 @@ export class OrderService {
         const order = await this.orderRepository.findById(orderId);
         if (!order) throw new AppError("Order not found", 404);
 
-        if (order.userId.toString() !== userId) {
+        if (order.userId.toString() !== userId.toString()) {
             throw new AppError("Not authorized to cancel this order", 403);
         }
 
@@ -220,7 +227,7 @@ export class OrderService {
 
         // Restore stock
         for (const item of order.items) {
-            if (item.variant) {
+            if (item.variant && item.variant._id) {
                 await this.productVariantRepository.update(item.variant._id.toString(), { $inc: { stock: item.quantity } });
             } else {
                 await this.productRepository.update(item.product.toString(), { $inc: { stock: item.quantity } });
@@ -273,19 +280,54 @@ export class OrderService {
             note: note || `Status updated to ${status}`
         };
 
-        // Since we need to append to statusHistory, standard key-value update is tricky without $push
-        // BaseRepository might not expose atomic operators easily via simple update(id, partial).
-        // So we might need to use direct model access or a specific method in repository.
-        // Actually BaseRepository usually takes Partial<T>. 
-
-        // OPTION: modify object and pass it. BUT concurrently modifying array might race.
-        // Safest is to use orderRepository.update taking atomic operators if allowed, 
-        // OR since I am in Service, I can rely on logic.
-
         const updatedHistory = [...order.statusHistory, newHistoryItem];
         updateData.statusHistory = updatedHistory;
 
-        return await this.orderRepository.update(orderId, updateData);
+        const updatedOrder = await this.orderRepository.update(orderId, updateData);
+
+        // Send status-specific emails
+        this.sendStatusEmail(order.userId.toString(), { ...order.toObject?.() || order, ...updateData }, status)
+            .catch((err: unknown) => logger.error(`Status email failed: ${err instanceof Error ? err.message : err}`));
+
+        // Send SMS notification
+        this.sendStatusSMS(order.userId.toString(), order.orderNumber || orderId, status)
+            .catch((err: unknown) => logger.error(`Status SMS failed: ${err instanceof Error ? err.message : err}`));
+
+        return updatedOrder;
+    }
+
+    /**
+     * Helper: send email based on order status change
+     */
+    private async sendStatusEmail(userId: string, order: any, status: OrderStatus) {
+        const user = await User.findById(userId);
+        if (!user?.email) return;
+
+        const emailOrder = { ...order, currUserName: user.name };
+        let html: string | null = null;
+        let subject = '';
+
+        if (status === OrderStatus.SHIPPED) {
+            html = generateShippingEmail(emailOrder);
+            subject = `Your order #${order.orderNumber || order._id} has been shipped!`;
+        } else if (status === OrderStatus.DELIVERED) {
+            html = generateDeliveryEmail(emailOrder);
+            subject = `Your order #${order.orderNumber || order._id} has been delivered!`;
+        }
+
+        if (html) {
+            await sendEmail({ to: user.email, subject, html });
+        }
+    }
+
+    /**
+     * Helper: send SMS based on order status change
+     */
+    private async sendStatusSMS(userId: string, orderNumber: string, status: OrderStatus) {
+        const user = await User.findById(userId);
+        if (!user?.phone) return;
+
+        await smsService.sendOrderStatusSMS(user.phone, orderNumber, status);
     }
 
     async getAllOrders(page: number, limit: number, status?: string) {
@@ -309,7 +351,23 @@ export class OrderService {
         returnInfo.processedAt = new Date();
         if (adminNote) returnInfo.adminNote = adminNote;
 
-        return await this.orderRepository.update(orderId, { returnInfo });
+        const updatedOrder = await this.orderRepository.update(orderId, { returnInfo });
+
+        // Send return status email if approved/rejected
+        if (status === ReturnStatus.APPROVED || status === ReturnStatus.REJECTED) {
+            const user = await User.findById(order.userId);
+            if (user?.email) {
+                const emailOrder = { ...order.toObject?.() || order, returnInfo, currUserName: user.name };
+                const html = generateReturnStatusEmail(emailOrder, status);
+                sendEmail({
+                    to: user.email,
+                    subject: `Return ${status === ReturnStatus.APPROVED ? 'Approved' : 'Update'} — Order #${order.orderNumber || order._id}`,
+                    html
+                }).catch((err: unknown) => logger.error(`Return status email failed: ${err instanceof Error ? err.message : err}`));
+            }
+        }
+
+        return updatedOrder;
     }
 
     async updateTrackingInfo(orderId: string, carrier: string, trackingNumber: string, trackingUrl?: string) {
@@ -328,9 +386,10 @@ export class OrderService {
             trackingNumber
         };
 
+        let statusChanged = false;
         if (order.status !== OrderStatus.SHIPPED && order.status !== OrderStatus.DELIVERED) {
             updateData.status = OrderStatus.SHIPPED;
-            // Create new array with appended history item
+            statusChanged = true;
             const newHistoryItem = {
                 status: OrderStatus.SHIPPED,
                 timestamp: new Date(),
@@ -339,14 +398,22 @@ export class OrderService {
             updateData.statusHistory = [...order.statusHistory, newHistoryItem];
         }
 
-        return await this.orderRepository.update(orderId, updateData);
+        const updatedOrder = await this.orderRepository.update(orderId, updateData);
+
+        // Send shipping email when tracking is added
+        if (statusChanged || order.status === OrderStatus.SHIPPED) {
+            this.sendStatusEmail(order.userId.toString(), { ...order.toObject?.() || order, ...updateData }, OrderStatus.SHIPPED)
+                .catch((err: unknown) => logger.error(`Shipping email failed: ${err instanceof Error ? err.message : err}`));
+        }
+
+        return updatedOrder;
     }
 
     async requestReturn(orderId: string, userId: string, reason: string, comment?: string) {
         const order = await this.orderRepository.findById(orderId);
         if (!order) throw new AppError("Order not found", 404);
 
-        if (order.userId.toString() !== userId) throw new AppError("Not authorized", 403);
+        if (order.userId.toString() !== userId.toString()) throw new AppError("Not authorized", 403);
 
         if (order.status !== OrderStatus.DELIVERED) throw new AppError("Only delivered orders can be returned", 400);
         if (order.returnInfo?.status && order.returnInfo.status !== ReturnStatus.NONE) {
@@ -362,7 +429,171 @@ export class OrderService {
             adminNote: undefined
         };
 
-        return await this.orderRepository.update(orderId, { returnInfo });
+        const updatedOrder = await this.orderRepository.update(orderId, { returnInfo });
+
+        // Send return request confirmation email
+        const user = await User.findById(userId);
+        if (user?.email) {
+            const emailOrder = { ...order.toObject?.() || order, returnInfo, currUserName: user.name };
+            const html = generateReturnRequestEmail(emailOrder);
+            sendEmail({
+                to: user.email,
+                subject: `Return Request Received — Order #${order.orderNumber || order._id}`,
+                html
+            }).catch((err: unknown) => logger.error(`Return request email failed: ${err instanceof Error ? err.message : err}`));
+        }
+
+        return updatedOrder;
+    }
+
+    /**
+     * Admin cancel order - allows admins to cancel any order
+     */
+    async adminCancelOrder(orderId: string, adminId: string, reason: string) {
+        const order = await this.orderRepository.findById(orderId);
+        if (!order) throw new AppError("Order not found", 404);
+
+        // Check if order can be cancelled
+        if (order.status === OrderStatus.DELIVERED) {
+            throw new AppError("Cannot cancel delivered order. Use refund instead.", 400);
+        }
+        if (order.status === OrderStatus.CANCELLED) {
+            throw new AppError("Order is already cancelled", 400);
+        }
+
+        // Restore stock for all items
+        for (const item of order.items) {
+            if (item.variant && item.variant._id) {
+                await this.productVariantRepository.update(item.variant._id.toString(), { $inc: { stock: item.quantity } });
+            } else {
+                await this.productRepository.update(item.product.toString(), { $inc: { stock: item.quantity } });
+            }
+        }
+
+        const cancellationReason = reason || 'Cancelled by admin';
+        const newHistoryItem = {
+            status: OrderStatus.CANCELLED,
+            timestamp: new Date(),
+            note: cancellationReason
+        };
+
+        const updatedOrder = await this.orderRepository.update(orderId, {
+            status: OrderStatus.CANCELLED,
+            isCancelled: true,
+            cancelledAt: new Date(),
+            cancellationReason: cancellationReason,
+            statusHistory: [...order.statusHistory, newHistoryItem]
+        });
+
+        // Send cancellation email
+        const user = await User.findById(order.userId);
+        if (user?.email) {
+            const html = `
+                <h2>Order Cancelled</h2>
+                <p>Hi ${user.name},</p>
+                <p>Your order <strong>#${order.orderNumber || orderId}</strong> has been cancelled.</p>
+                <p><strong>Reason:</strong> ${cancellationReason}</p>
+                <p>If you have any questions, please contact our support team.</p>
+                <p>Best regards,<br>DylanBiotech Team</p>
+            `;
+            sendEmail({
+                to: user.email,
+                subject: `Order Cancelled — #${order.orderNumber || orderId}`,
+                html
+            }).catch((err: unknown) => logger.error(`Cancel email failed: ${err instanceof Error ? err.message : err}`));
+        }
+
+        // Send SMS notification
+        if (user?.phone) {
+            await smsService.sendOrderStatusSMS(user.phone, order.orderNumber || orderId, 'Cancelled')
+                .catch((err: unknown) => logger.error(`Cancel SMS failed: ${err instanceof Error ? err.message : err}`));
+        }
+
+        logger.info(`Order ${orderId} cancelled by admin ${adminId}. Reason: ${cancellationReason}`);
+        return updatedOrder;
+    }
+
+    /**
+     * Process refund for an order
+     * Note: This records the refund in the system. Actual payment gateway refund must be done separately.
+     */
+    async processRefund(orderId: string, adminId: string, amount: number, reason: string) {
+        const order = await this.orderRepository.findById(orderId);
+        if (!order) throw new AppError("Order not found", 404);
+
+        // Validate refund amount
+        if (amount <= 0) throw new AppError("Refund amount must be greater than 0", 400);
+        if (amount > order.total) throw new AppError("Refund amount cannot exceed order total", 400);
+
+        // Check if order is eligible for refund
+        if (order.status !== OrderStatus.DELIVERED && order.status !== OrderStatus.CANCELLED) {
+            throw new AppError("Only delivered or cancelled orders can be refunded", 400);
+        }
+
+        // Check if already fully refunded
+        const totalRefunded = order.refundInfo?.reduce((sum: number, refund: any) => sum + refund.amount, 0) || 0;
+        if (totalRefunded >= order.total) {
+            throw new AppError("Order has already been fully refunded", 400);
+        }
+        if (totalRefunded + amount > order.total) {
+            throw new AppError(`Maximum refundable amount is ₹${(order.total - totalRefunded).toFixed(2)}`, 400);
+        }
+
+        // Create refund record
+        const refundRecord = {
+            amount,
+            reason: reason || 'Refund processed',
+            processedAt: new Date(),
+            processedBy: adminId,
+            status: 'processed' as const
+        };
+
+        const existingRefunds = order.refundInfo || [];
+        const isFullyRefunded = (totalRefunded + amount) >= order.total;
+
+        const updateData: any = {
+            refundInfo: [...existingRefunds, refundRecord]
+        };
+
+        // Update order status if fully refunded
+        if (isFullyRefunded) {
+            updateData.status = OrderStatus.REFUNDED;
+            const newHistoryItem = {
+                status: OrderStatus.REFUNDED,
+                timestamp: new Date(),
+                note: `Order fully refunded. Amount: ₹${(totalRefunded + amount).toFixed(2)}`
+            };
+            updateData.statusHistory = [...order.statusHistory, newHistoryItem];
+        }
+
+        const updatedOrder = await this.orderRepository.update(orderId, updateData);
+
+        // Send refund email
+        const user = await User.findById(order.userId);
+        if (user?.email) {
+            const html = `
+                <h2>Refund Processed</h2>
+                <p>Hi ${user.name},</p>
+                <p>A refund of <strong>₹${amount.toFixed(2)}</strong> has been processed for your order <strong>#${order.orderNumber || orderId}</strong>.</p>
+                <p><strong>Reason:</strong> ${reason || 'Refund processed'}</p>
+                <p>The refund will be credited to your original payment method within 5-7 business days.</p>
+                <p>Best regards,<br>DylanBiotech Team</p>
+            `;
+            sendEmail({
+                to: user.email,
+                subject: `Refund Processed — Order #${order.orderNumber || orderId}`,
+                html
+            }).catch((err: unknown) => logger.error(`Refund email failed: ${err instanceof Error ? err.message : err}`));
+        }
+
+        // Send SMS notification
+        if (user?.phone) {
+            await smsService.sendRefundSMS(user.phone, order.orderNumber || orderId, amount)
+                .catch((err: unknown) => logger.error(`Refund SMS failed: ${err instanceof Error ? err.message : err}`));
+        }
+
+        logger.info(`Refund of ₹${amount} processed for order ${orderId} by admin ${adminId}`);
+        return updatedOrder;
     }
 }
 

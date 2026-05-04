@@ -23,7 +23,7 @@ axiosClient.interceptors.request.use(
     }
 );
 
-// Response Interceptor: Handle Errors (Optional: Global Error Logging/Toasts)
+// Response Interceptor: Auto-unwrap ApiResponse and handle errors
 let isRefreshing = false;
 let failedQueue: Array<any> = [];
 
@@ -40,9 +40,20 @@ const processQueue = (error: any, token: string | null = null) => {
 };
 
 axiosClient.interceptors.response.use(
-    (response) => response,
+    (response) => {
+        // Auto-unwrap ApiResponse: { success, message, data } → data
+        if (response.data && typeof response.data === 'object' && 'success' in response.data) {
+            response.data = response.data.data;
+        }
+        return response;
+    },
     async (error) => {
         const originalRequest = error.config;
+
+        // Extract human-readable message and validation errors from server response
+        const responseData = error.response?.data;
+        const serverMessage = responseData?.message;
+        const validationErrors = responseData?.errors;
 
         if (error.response && error.response.status === 401 && !originalRequest._retry) {
             if (isRefreshing) {
@@ -67,8 +78,11 @@ axiosClient.interceptors.response.use(
                     withCredentials: true
                 });
 
-                if (response.data && response.data.success) {
-                    const { token } = response.data.data;
+                // The refresh call uses raw axios (not axiosClient), so response still has ApiResponse wrapper
+                const refreshPayload = response.data?.data ?? response.data;
+                const token = refreshPayload?.token;
+
+                if (token) {
                     localStorage.setItem('token', token);
                     if (sessionStorage.getItem('token')) {
                         sessionStorage.setItem('token', token);
@@ -90,6 +104,18 @@ axiosClient.interceptors.response.use(
             } finally {
                 isRefreshing = false;
             }
+        }
+
+        // Surface the server's human-readable message as the primary error message
+        // so catch blocks can simply use error.message instead of digging into error.response.data
+        if (serverMessage) {
+            error.message = serverMessage;
+            if (validationErrors) {
+                // @ts-ignore - custom property
+                error.validationErrors = validationErrors;
+            }
+        } else if (error.response?.headers?.['content-type']?.includes('text/html')) {
+            error.message = 'Server is currently unavailable (502 Gateway Error).';
         }
 
         return Promise.reject(error);

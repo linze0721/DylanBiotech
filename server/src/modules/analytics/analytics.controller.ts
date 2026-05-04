@@ -28,3 +28,19 @@ export const getInventoryStats = catchAsync(async (req: Request, res: Response) 
         stats
     }));
 });
+
+export const getUserStats = catchAsync(async (req: Request, res: Response) => {
+    const stats = await analyticsService.getUserAnalytics();
+    res.status(200).json(ApiResponse.success('User analytics fetched successfully', {
+        success: true,
+        stats
+    }));
+});
+
+export const getOrderOverviewStats = catchAsync(async (req: Request, res: Response) => {
+    const stats = await analyticsService.getOrderOverview();
+    res.status(200).json(ApiResponse.success('Order overview stats fetched successfully', {
+        success: true,
+        stats
+    }));
+});

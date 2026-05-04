@@ -13,7 +13,7 @@ import { ReviewForm } from '@/modules/products/components/products/ReviewForm';
 import { ProductRecommendations } from '@/modules/products/components/products/ProductRecommendations';
 import SizeGuideModal from '@/modules/products/components/products/SizeGuideModal';
 import { useAuth } from '@/modules/auth/store/useAuthStore';
-import { apiFetch } from '@/utils/apiFetch';
+import axiosClient from '@/api/axiosClient';
 
 const ProductDetail: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -38,11 +38,8 @@ const ProductDetail: React.FC = () => {
         if (!id) return;
         setReviewsLoading(true);
         try {
-            const res = await apiFetch(`/reviews/product/${id}`);
-            if (res.ok) {
-                const response = await res.json();
-                setReviews(response.data || []);
-            }
+            const response = await axiosClient.get(`/reviews/product/${id}`);
+            setReviews(response.data || []);
         } catch (error) {
             console.error("Failed to fetch reviews", error);
         } finally {
@@ -219,14 +216,14 @@ const ProductDetail: React.FC = () => {
                                     <div className="flex items-start gap-4 mb-6">
                                         <div className="flex flex-col flex-1">
                                             {/* Discount Badge and Savings */}
-                                            {currentDiscountPercentage && currentDiscountPercentage > 0 && (
+                                            {(currentDiscountPercentage ?? 0) > 0 && (
                                                 <div className="flex items-center gap-2 mb-2">
                                                     <span className="inline-block bg-red-500 text-white text-sm font-bold px-3 py-1 rounded-full">
                                                         {currentDiscountPercentage}% OFF
                                                     </span>
-                                                    {currentOriginalPrice && (
+                                                    {(currentOriginalPrice ?? 0) > 0 && (
                                                         <span className="text-green-600 font-semibold text-sm">
-                                                            You save ₹{(currentOriginalPrice - currentPrice).toFixed(2)}
+                                                            You save ₹{(currentOriginalPrice! - currentPrice).toFixed(2)}
                                                         </span>
                                                     )}
                                                 </div>
@@ -237,9 +234,9 @@ const ProductDetail: React.FC = () => {
                                                 <div className="text-4xl font-black text-indigo-700">
                                                     ₹{currentPrice.toFixed(2)}
                                                 </div>
-                                                {currentOriginalPrice && currentDiscountPercentage && currentDiscountPercentage > 0 && (
+                                                {(currentOriginalPrice ?? 0) > 0 && (currentDiscountPercentage ?? 0) > 0 && (
                                                     <div className="text-xl text-gray-400 line-through">
-                                                        ₹{currentOriginalPrice.toFixed(2)}
+                                                        ₹{currentOriginalPrice!.toFixed(2)}
                                                     </div>
                                                 )}
                                             </div>

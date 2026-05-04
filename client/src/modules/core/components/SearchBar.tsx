@@ -1,5 +1,5 @@
 import { useState, useRef, KeyboardEvent, ChangeEvent, useEffect } from 'react';
-import { apiFetch } from '@/utils/apiFetch';
+import axiosClient from '@/api/axiosClient';
 import { Link } from 'react-router-dom';
 
 interface SearchBarProps {
@@ -31,8 +31,9 @@ export const SearchBar = ({
 
     const timer = setTimeout(async () => {
       try {
-        const res: any = await apiFetch(`/search/suggestions?q=${encodeURIComponent(query)}`);
-        setSuggestions(res.data?.suggestions || res.suggestions || []);
+        const response = await axiosClient.get(`/search/suggestions?q=${encodeURIComponent(query)}`);
+        const data = response.data;
+        setSuggestions(data?.suggestions || []);
       } catch (err) {
         console.error('Failed to fetch suggestions', err);
       } finally {

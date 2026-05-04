@@ -4,7 +4,6 @@ import cors from 'cors';
 import helmet from 'helmet';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
-import mongoSanitize from 'express-mongo-sanitize';
 import morgan from 'morgan';
 import path from 'path';
 import rateLimit from 'express-rate-limit';
@@ -26,6 +25,8 @@ Sentry.init({
 // Configuration & Utils
 import { FRONTEND_URL, CORS_ORIGINS, NODE_ENV } from './modules/core/config/env.config';
 import logger from './modules/core/utils/logger';
+import searchRoutes from './modules/search/search.routes';
+import notificationRoutes from './modules/notifications/notification.routes';
 import { specs } from './modules/core/config/swagger.config';
 import { errorHandler, notFound } from './modules/core/middleware/error.middleware';
 import { sanitize } from './modules/core/middleware/validation.middleware';
@@ -37,7 +38,9 @@ const app: Express = express();
 app.set('trust proxy', 1);
 
 // Security Middleware
-app.use(helmet());
+app.use(helmet({
+    crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" }
+}));
 
 // Global Rate Limiting - Should be applied early to save resources
 app.use(
@@ -66,7 +69,6 @@ app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 
 // Sanitize inputs (Mongo & XSS)
-// app.use(mongoSanitize()); // FIXME: Incompatible with Express 5 (req.query is read-only)
 app.use(sanitize);
 
 // Logger Middleware
@@ -77,20 +79,6 @@ app.use(morgan(morganFormat, {
     },
 }));
 
-// Rate Limiting
-app.use(
-    rateLimit({
-        windowMs: 15 * 60 * 1000, // 15 minutes
-        max: 1000,
-        message: {
-            success: false,
-            message: 'Too many requests from this IP, please try again later.'
-        },
-        standardHeaders: true,
-        legacyHeaders: false,
-    })
-);
-
 // Static files
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
@@ -99,6 +87,8 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
 
 // API Routes
 app.use('/api/v1', apiRoutes);
+app.use('/api/v1/search', searchRoutes);
+app.use('/api/v1/notifications', notificationRoutes);
 
 // Root Route
 app.get('/', (req, res) => {

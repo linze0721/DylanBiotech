@@ -14,5 +14,26 @@ node_modules/
 
 # Env
 .env
+*.env.local
 
+# Config JSON
 server/src/modules/core/config/*.json
+
+# Turbo
+.turbo/
+
+# Logs
+server/logs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Agents / AI config
+.agents/
+.qoder/

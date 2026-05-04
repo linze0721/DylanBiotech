@@ -1,4 +1,4 @@
-name: Client CI
+name: CI Pipeline
 
 on:
   push:
@@ -7,31 +7,55 @@ on:
     branches: [ "main" ]
 
 jobs:
-  build:
+  build-client:
     runs-on: ubuntu-latest
 
-    strategy:
-      matrix:
-        node-version: [18.x]
-
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
     
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v3
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v4
       with:
-        node-version: ${{ matrix.node-version }}
-        cache: 'npm'
-        cache-dependency-path: client/package-lock.json
+        version: 9.1.0
+    
+    - name: Use Node.js 20.x
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20.x
+        cache: 'pnpm'
         
     - name: Install Dependencies
-      run: npm ci
-      working-directory: ./client
+      run: pnpm install
 
-    - name: Type Check
-      run: npx tsc --noEmit
-      working-directory: ./client
+    - name: Type Check Client
+      run: pnpm --filter client run build
 
-    - name: Run Build
-      run: npm run build
-      working-directory: ./client
+    - name: Type Check Admin
+      run: pnpm --filter admin run build
+
+    - name: Build Server
+      run: pnpm --filter server run build
+
+  lint:
+    runs-on: ubuntu-latest
+    needs: build-client
+
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v4
+      with:
+        version: 9.1.0
+    
+    - name: Use Node.js 20.x
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20.x
+        cache: 'pnpm'
+        
+    - name: Install Dependencies
+      run: pnpm install
+
+    - name: Run Lint
+      run: pnpm run lint

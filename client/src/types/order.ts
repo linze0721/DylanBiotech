@@ -62,6 +62,13 @@ export interface StatusHistoryItem {
     note?: string;
 }
 
+export interface TrackingInfo {
+    carrier: string;
+    trackingNumber: string;
+    trackingUrl?: string;
+    shippedAt?: Date;
+}
+
 export interface Order {
     _id: string;
     userId: string;
@@ -74,6 +81,11 @@ export interface Order {
     tax: number;
     taxRate: number;
     shippingCost: number;
+    discount: number;
+    coupon?: {
+        code: string;
+        discountAmount: number;
+    };
     total: number;
 
     // Payment
@@ -83,6 +95,7 @@ export interface Order {
     status: OrderStatus;
     statusHistory: StatusHistoryItem[];
     trackingNumber?: string;
+    trackingInfo?: TrackingInfo;
     estimatedDelivery?: Date;
     deliveredAt?: Date;
 

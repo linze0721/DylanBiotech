@@ -5,6 +5,7 @@ import { useCartStore } from '@/modules/checkout/store/useCartStore';
 import { useWishlistStore } from '@/modules/wishlist/store/useWishlistStore';
 import type { Product } from '@/types/product';
 import { GradientButton } from '@dylan/ui';
+import { toast } from 'react-hot-toast';
 
 interface ProductCardProps {
     product: Product;
@@ -51,7 +52,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             )}
 
             {/* Discount Badge */}
-            {product.discountPercentage && !isCrazyDeal && (
+            {(product.discountPercentage ?? 0) > 0 && !isCrazyDeal && (
                 <div className="absolute top-3 left-3 z-10 bg-rose-600 text-white text-xs px-2 py-1 rounded-full font-bold shadow-sm">
                     {product.discountPercentage}% OFF
                 </div>
@@ -119,14 +120,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 {isCrazyDeal && (
                     <div className="mt-auto space-y-0.5">
                         {/* Discount Badge and Original Price */}
-                        {product.discountPercentage && product.discountPercentage > 0 && (
+                        {(product.discountPercentage ?? 0) > 0 && (
                             <div className="flex items-center justify-between gap-2">
                                 <span className="inline-block bg-rose-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
                                     {product.discountPercentage}% OFF
                                 </span>
-                                {product.originalPrice && (
+                                {(product.originalPrice ?? 0) > 0 && (
                                     <span className="text-[10px] text-gray-400 line-through">
-                                        ₹{product.originalPrice.toFixed(2)}
+                                        ₹{product.originalPrice!.toFixed(2)}
                                     </span>
                                 )}
                             </div>
@@ -137,9 +138,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                             <span className="text-xl font-black text-rose-600">
                                 ₹{product.price.toFixed(2)}
                             </span>
-                            {product.originalPrice && product.discountPercentage && product.discountPercentage > 0 && (
+                            {(product.originalPrice ?? 0) > 0 && (product.discountPercentage ?? 0) > 0 && (
                                 <span className="text-[9px] font-semibold text-green-600">
-                                    Save ₹{(product.originalPrice - product.price).toFixed(0)}
+                                    Save ₹{(product.originalPrice! - product.price).toFixed(0)}
                                 </span>
                             )}
                         </div>
@@ -150,9 +151,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 {!isCrazyDeal && (
                     <div className="mt-auto">
                         {/* Show savings if discount exists */}
-                        {product.discountPercentage && product.discountPercentage > 0 && product.originalPrice && (
+                        {(product.discountPercentage ?? 0) > 0 && (product.originalPrice ?? 0) > 0 && (
                             <span className="text-[9px] text-green-600 font-semibold">
-                                Save ₹{(product.originalPrice - product.price).toFixed(0)}
+                                Save ₹{(product.originalPrice! - product.price).toFixed(0)}
                             </span>
                         )}
 
@@ -161,9 +162,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                             <span className="text-base font-extrabold text-indigo-700">
                                 ₹{product.price.toFixed(2)}
                             </span>
-                            {product.originalPrice && product.discountPercentage && product.discountPercentage > 0 && (
+                            {(product.originalPrice ?? 0) > 0 && (product.discountPercentage ?? 0) > 0 && (
                                 <span className="text-[10px] text-gray-400 line-through">
-                                    ₹{product.originalPrice.toFixed(2)}
+                                    ₹{product.originalPrice!.toFixed(2)}
                                 </span>
                             )}
                         </div>
@@ -174,9 +175,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 {!isCrazyDeal && (
                     <div className="flex gap-1 mt-1">
                         <GradientButton
-                            onClick={() => {
+                            onClick={(e) => {
+                                e.preventDefault(); // prevent navigation since it's inside a Link
                                 addToCart(product);
-                                alert('Added to cart! ✓');
+                                toast.success('Added to cart!');
                             }}
                             disabled={product.stock === 0}
                             gradient="secondary"

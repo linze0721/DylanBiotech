@@ -17,14 +17,7 @@ import { AuthCardLayout } from "./AuthCardLayout";
 import { AuthErrorAlert } from "./AuthErrorAlert";
 import { PasswordField } from "./PasswordField";
 
-// ✅ MUI
-import {
-  TextField,
-  Button,
-  IconButton,
-  CircularProgress,
-  InputAdornment,
-} from "@mui/material";
+// ✅ Icons only
 import { ArrowBack, Email, Lock } from "@mui/icons-material";
 
 // ✅ Zod Schema
@@ -76,7 +69,6 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
     isVerifyingOtp,
     verifyOtpError,
   } = useOtpFlow(() => {
-    // ✅ Do nothing — we handle step progression manually
     console.log("OTP verified — handled manually");
   });
 
@@ -100,27 +92,18 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
     defaultValues: { password: "", confirmPassword: "" },
   });
 
-  // ✅ Handle Email Submit
   const onSubmitEmail = (data: EmailFormData) => {
     setEmail(data.email);
     sendOtp(data.email)
       .then(() => setStep("otp"))
-      .catch(() => {
-        // Error handled by hook
-      });
+      .catch(() => {});
   };
 
-  // ✅ Handle OTP Verify
-  // ✅ JUST SET STEP — NO OTP VERIFICATION HERE
-  // ✅ Handle OTP Verify — JUST SET STEP
   const handleVerifyOtp = () => {
-    console.log(
-      "✅ Setting step to password — OTP will be verified in reset-password"
-    );
+    console.log("✅ Setting step to password — OTP will be verified in reset-password");
     setStep("password");
   };
 
-  // ✅ Handle Password Reset
   const onSubmitPassword = async (data: PasswordFormData) => {
     try {
       const response = await fetch("/api/auth/reset-password", {
@@ -136,7 +119,6 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
 
       const result = await response.json();
 
-      // ✅ Set user + token from response
       const userData = result.user;
       const token = result.token;
 
@@ -152,7 +134,6 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
     }
   };
 
-  // ✅ Combine errors
   const errorMessage =
     emailErrors.email?.message ||
     passwordErrors.password?.message ||
@@ -179,16 +160,17 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
       }
       icon={step === "password" ? <Lock /> : <Email />}
     >
-      <IconButton
+      {/* Back button */}
+      <button
         onClick={
           step === "email"
             ? onBack
             : () => setStep(step === "otp" ? "email" : "otp")
         }
-        sx={{ position: "absolute", left: 16, top: 16 }}
+        className="absolute left-4 top-4 p-2 rounded-full hover:bg-gray-100 transition-colors"
       >
-        <ArrowBack />
-      </IconButton>
+        <ArrowBack className="text-gray-500" />
+      </button>
 
       <AuthErrorAlert message={errorMessage} />
 
@@ -198,44 +180,47 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
             name="email"
             control={emailControl}
             render={({ field }) => (
-              <TextField
-                {...field}
-                fullWidth
-                label="Email Address"
-                autoComplete="email"
-                autoFocus
-                error={!!emailErrors.email}
-                helperText={emailErrors.email?.message}
-                slotProps={{
-                  input: {
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <Email color="action" />
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-                sx={{ mb: 3 }}
-              />
+              <div className="mb-6">
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">Email Address</label>
+                <div className="relative">
+                  <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                    <Email fontSize="small" />
+                  </div>
+                  <input
+                    {...field}
+                    type="email"
+                    autoComplete="email"
+                    autoFocus
+                    className={`w-full pl-10 pr-4 py-3 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-500 transition-all ${emailErrors.email ? "border-red-400" : "border-gray-300"}`}
+                    placeholder="Email Address"
+                  />
+                </div>
+                {emailErrors.email && (
+                  <p className="text-xs text-red-500 mt-1">{emailErrors.email.message}</p>
+                )}
+              </div>
             )}
           />
 
-          <Button
+          <button
             type="submit"
-            fullWidth
-            variant="contained"
             disabled={isSendingOtp}
-            startIcon={<Email />}
-            sx={{ py: 1.5 }}
+            className="w-full py-3 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white font-semibold rounded-lg hover:from-indigo-600 hover:to-indigo-700 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {isSendingOtp ? (
               <>
-                Sending OTP... <CircularProgress size={16} />
+                Sending OTP...
+                <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                </svg>
               </>
             ) : (
-              "Send Reset Code"
+              <>
+                <Email fontSize="small" /> Send Reset Code
+              </>
             )}
-          </Button>
+          </button>
         </form>
       )}
 
@@ -270,16 +255,14 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
             autoComplete="new-password"
           />
 
-          <Button
+          <button
             type="submit"
-            fullWidth
-            variant="contained"
             disabled={isSubmitting}
-            startIcon={<Lock />}
-            sx={{ py: 1.5, mt: 2 }}
+            className="w-full mt-4 py-3 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white font-semibold rounded-lg hover:from-indigo-600 hover:to-indigo-700 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
           >
+            <Lock fontSize="small" />
             {isSubmitting ? "Resetting..." : "Reset Password"}
-          </Button>
+          </button>
         </form>
       )}
     </AuthCardLayout>

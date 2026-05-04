@@ -80,6 +80,15 @@ export interface IReturnInfo {
     reasonNote?: string;
 }
 
+// Refund Info Interface
+export interface IRefundInfo {
+    amount: number;
+    reason: string;
+    processedAt: Date;
+    processedBy: Types.ObjectId;
+    status: 'processed' | 'pending' | 'failed';
+}
+
 // Order Status Enum
 export enum OrderStatus {
     PENDING = 'Pending',
@@ -87,7 +96,8 @@ export enum OrderStatus {
     PROCESSING = 'Processing',
     SHIPPED = 'Shipped',
     DELIVERED = 'Delivered',
-    CANCELLED = 'Cancelled'
+    CANCELLED = 'Cancelled',
+    REFUNDED = 'Refunded'
 }
 
 // Main Order Interface
@@ -126,6 +136,9 @@ export interface IOrder extends Document {
 
     // Returns (RMA)
     returnInfo?: IReturnInfo;
+
+    // Refunds
+    refundInfo?: IRefundInfo[];
 
     estimatedDelivery?: Date;
     deliveredAt?: Date;
@@ -207,6 +220,15 @@ const returnInfoSchema = new Schema({
     reasonNote: { type: String }
 });
 
+// Refund Info Schema
+const refundInfoSchema = new Schema({
+    amount: { type: Number, required: true, min: 0 },
+    reason: { type: String, required: true },
+    processedAt: { type: Date, default: Date.now },
+    processedBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    status: { type: String, enum: ['processed', 'pending', 'failed'], default: 'processed' }
+});
+
 // Main Order Schema
 const orderSchema = new Schema<IOrder>(
     {
@@ -247,6 +269,9 @@ const orderSchema = new Schema<IOrder>(
 
         // Returns (RMA)
         returnInfo: { type: returnInfoSchema, default: {} },
+
+        // Refunds
+        refundInfo: { type: [refundInfoSchema], default: [] },
 
         estimatedDelivery: { type: Date },
         deliveredAt: { type: Date },
