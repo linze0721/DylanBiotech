@@ -1,0 +1,50 @@
+@import "tailwindcss";
+@source "../packages/ui/src";
+
+/* Safelist the full semantic/brand utility set so designs built on this DS can
+ * use every token, not just the classes the components happen to reference. */
+@source inline("{bg,text,border,hover:bg,hover:text}-{primary,secondary,accent,surface,surface-highlight,background,text-primary,text-secondary,border-subtle}");
+
+@theme {
+  --color-primary: #6260FF;
+  --color-secondary: #E4E4FF;
+  --color-accent: #3447AA;
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-highlight: var(--surface-highlight);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-border-subtle: var(--border-subtle);
+}
+
+:root {
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --surface-highlight: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --border-subtle: #e2e8f0;
+}
+
+/* Custom component classes from the admin app's stylesheet that @dylan/ui
+ * components reference directly (DataTable uses .card-base/.table-header/.table-cell). */
+.card-base {
+  background-color: var(--surface);
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+.table-header {
+  padding: 0.75rem 1.5rem;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+.table-cell {
+  padding: 1rem 1.5rem;
+  white-space: nowrap;
+}

@@ -1,0 +1,14 @@
+{
+  "pkg": "@dylan/ui",
+  "globalName": "DylanUI",
+  "projectId": "145a43ae-4b85-4596-913a-849e01ff5b93",
+  "shape": "package",
+  "cssEntry": ".ds-styles.css",
+  "readmeHeader": ".design-sync/conventions.md",
+  "overrides": {
+    "DataTable": { "cardMode": "column" },
+    "AnimatedCarousel": { "cardMode": "column" },
+    "InfoRow": { "cardMode": "column" },
+    "SectionCard": { "cardMode": "column" }
+  }
+}
