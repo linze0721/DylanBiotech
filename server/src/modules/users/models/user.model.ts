@@ -34,6 +34,7 @@ const userSchema = new Schema<IUser>({
     type: String,
     required: false,
     unique: true,
+    sparse: true,
     lowercase: true,
     trim: true,
     // Add simple regex validation for email
