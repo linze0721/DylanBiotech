@@ -80,7 +80,7 @@ export const sanitizeObject = (obj: any): any => {
  * Middleware to sanitize request body
  */
 export const sanitize = (req: Request, res: Response, next: NextFunction) => {
-  if (req.body) {
+  if (req.body && !Buffer.isBuffer(req.body)) {
     req.body = sanitizeObject(req.body);
   }
   if (req.query) {

@@ -81,4 +81,30 @@ export class PaymentService {
 
         return expectedSignature === razorpaySignature;
     }
+
+    /**
+     * Verify Razorpay Webhook Signature against the untouched raw request body
+     * @param rawBody Raw webhook request body buffer
+     * @param razorpaySignature Signature from x-razorpay-signature header
+     */
+    async verifyWebhookSignature(rawBody: Buffer, razorpaySignature: string): Promise<boolean> {
+        // Ensure initialized to get secret
+        if (!this.keySecret) {
+            await this.initRazorpay();
+        }
+
+        const expectedSignature = crypto
+            .createHmac('sha256', this.keySecret)
+            .update(rawBody)
+            .digest('hex');
+
+        if (razorpaySignature.length !== expectedSignature.length) {
+            return false;
+        }
+
+        return crypto.timingSafeEqual(
+            Buffer.from(expectedSignature, 'hex'),
+            Buffer.from(razorpaySignature, 'hex')
+        );
+    }
 }

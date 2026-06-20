@@ -43,3 +43,38 @@ export const verifyPaymentSignature = catchAsync(async (req: Request, res: Respo
         throw new AppError('Invalid signature', 400);
     }
 });
+
+/**
+ * @desc    Handle Razorpay Webhook
+ * @route   POST /api/payment/webhook
+ * @access  Public (verified by Razorpay signature)
+ */
+export const handleRazorpayWebhook = catchAsync(async (req: Request, res: Response) => {
+    const signature = req.headers['x-razorpay-signature'];
+
+    if (typeof signature !== 'string') {
+        throw new AppError('Missing Razorpay webhook signature', 400);
+    }
+
+    if (!Buffer.isBuffer(req.body)) {
+        throw new AppError('Invalid webhook payload', 400);
+    }
+
+    const rawBody = req.body;
+    const isValid = await paymentService.verifyWebhookSignature(rawBody, signature);
+
+    if (!isValid) {
+        throw new AppError('Invalid webhook signature', 400);
+    }
+
+    try {
+        const event = JSON.parse(rawBody.toString('utf8'));
+
+        res.status(200).json(ApiResponse.success('Webhook processed successfully', {
+            received: true,
+            event: event.event
+        }));
+    } catch {
+        throw new AppError('Invalid webhook JSON payload', 400);
+    }
+});

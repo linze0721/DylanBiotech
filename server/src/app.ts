@@ -62,7 +62,13 @@ app.use(cors({
 
 app.use(cookieParser());
 app.use(compression());
-app.use(express.json({ limit: '10kb' }));
+app.use(express.json({
+    limit: '10kb',
+    type: (req) => {
+        const request = req as express.Request;
+        return !request.originalUrl.startsWith('/api/v1/payment/webhook') && request.is('application/json') !== false;
+    }
+}));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 
 // Sanitize inputs (Mongo & XSS)
