@@ -88,7 +88,7 @@ export const updateOrderStatus = catchAsync(async (req: Request, res: Response) 
 export const getAllOrders = catchAsync(async (req: Request, res: Response) => {
     const page = parseInt((req.query.page as string)) || 1;
     const limit = parseInt((req.query.limit as string)) || 10;
-    const status = (req.query.query as string);
+    const status = (req.query.status as string);
 
     const { orders, total } = await orderService.getAllOrders(page, limit, status);
 

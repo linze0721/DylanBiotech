@@ -8,6 +8,7 @@ const {
     mockOrderRepoFindByUser,
     mockOrderRepoFindById,
     mockOrderRepoFindOrderWithDetails,
+    mockOrderRepoFindAllWithFilters,
     mockOrderRepoUpdate,
     mockProductRepoFindById,
     mockProductRepoUpdate,
@@ -23,6 +24,7 @@ const {
         mockOrderRepoFindByUser: vi.fn(),
         mockOrderRepoFindById: vi.fn(),
         mockOrderRepoFindOrderWithDetails: vi.fn(),
+        mockOrderRepoFindAllWithFilters: vi.fn(),
         mockOrderRepoUpdate: vi.fn(),
 
         mockProductRepoFindById: vi.fn(),
@@ -52,6 +54,7 @@ vi.mock('../order.repository', () => {
             findByUser = mockOrderRepoFindByUser;
             findById = mockOrderRepoFindById;
             findOrderWithDetails = mockOrderRepoFindOrderWithDetails;
+            findAllWithFilters = mockOrderRepoFindAllWithFilters;
             update = mockOrderRepoUpdate;
         }
     };
@@ -234,6 +237,22 @@ describe('Order Routes', () => {
             const res = await request(app).get('/api/v1/orders/507f1f77bcf86cd799439999');
 
             expect(res.status).toBe(404);
+        });
+    });
+
+    // --- GET /orders/admin/all (Admin List) ---
+    describe('GET /api/orders/admin/all', () => {
+        it('should filter all orders by status query (Admin)', async () => {
+            const mockOrders = [{ id: '507f1f77bcf86cd799439013', status: 'shipped' }];
+            mockOrderRepoFindAllWithFilters.mockResolvedValue({ orders: mockOrders, total: 1 });
+
+            const res = await request(app)
+                .get('/api/v1/orders/admin/all')
+                .query({ page: 1, limit: 10, status: 'shipped' });
+
+            expect(res.status).toBe(200);
+            expect(res.body.data.orders).toEqual(mockOrders);
+            expect(mockOrderRepoFindAllWithFilters).toHaveBeenCalledWith({ status: 'shipped' }, 1, 10);
         });
     });
 
