@@ -243,16 +243,16 @@ describe('Order Routes', () => {
     // --- GET /orders/admin/all (Admin List) ---
     describe('GET /api/orders/admin/all', () => {
         it('should filter all orders by status query (Admin)', async () => {
-            const mockOrders = [{ id: '507f1f77bcf86cd799439013', status: 'shipped' }];
+            const mockOrders = [{ id: '507f1f77bcf86cd799439013', status: 'Shipped' }];
             mockOrderRepoFindAllWithFilters.mockResolvedValue({ orders: mockOrders, total: 1 });
 
             const res = await request(app)
                 .get('/api/v1/orders/admin/all')
-                .query({ page: 1, limit: 10, status: 'shipped' });
+                .query({ page: 1, limit: 10, status: 'Shipped' });
 
             expect(res.status).toBe(200);
             expect(res.body.data.orders).toEqual(mockOrders);
-            expect(mockOrderRepoFindAllWithFilters).toHaveBeenCalledWith({ status: 'shipped' }, 1, 10);
+            expect(mockOrderRepoFindAllWithFilters).toHaveBeenCalledWith({ status: 'Shipped' }, 1, 10);
         });
     });
 
