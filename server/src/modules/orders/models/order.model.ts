@@ -1,5 +1,6 @@
 // src/models/OrderModel.ts
 import mongoose, { Schema, Document, Types } from 'mongoose';
+import { randomUUID } from 'crypto';
 
 // Order Item Interface
 export interface IOrderItem {
@@ -271,13 +272,31 @@ orderSchema.index({ status: 1 });
 orderSchema.index({ 'returnInfo.status': 1 });
 
 // Generate unique order number
+const ORDER_NUMBER_MAX_RETRIES = 5;
+
+const generateOrderNumber = (): string => {
+    const date = new Date();
+    const dateStr = date.toISOString().slice(0, 10).replace(/-/g, '');
+    const randomStr = randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase();
+
+    return `ORD-${dateStr}-${randomStr}`;
+};
+
 orderSchema.pre('save', async function (next) {
     if (this.isNew) {
-        // Generate order number: ORD-YYYYMMDD-XXXXX
-        const date = new Date();
-        const dateStr = date.toISOString().slice(0, 10).replace(/-/g, '');
-        const randomStr = Math.random().toString(36).substring(2, 7).toUpperCase();
-        this.orderNumber = `ORD-${dateStr}-${randomStr}`;
+        for (let attempt = 0; attempt < ORDER_NUMBER_MAX_RETRIES; attempt += 1) {
+            const orderNumber = generateOrderNumber();
+            const existingOrder = await mongoose.models.Order.exists({ orderNumber });
+
+            if (!existingOrder) {
+                this.orderNumber = orderNumber;
+                break;
+            }
+        }
+
+        if (!this.orderNumber) {
+            return next(new Error('Unable to generate a unique order number'));
+        }
 
         // Initialize status history
         this.statusHistory = [{
