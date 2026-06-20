@@ -40,7 +40,7 @@ COPY --from=builder /app/server/dist ./dist
 # PM2 requires pm2-runtime for Docker containers to keep them alive
 RUN pnpm add -g pm2
 
-EXPOSE 5000
+EXPOSE 5001
 
 # Start server using PM2 cluster mode
 CMD ["pm2-runtime", "ecosystem.config.js", "--env", "production"]

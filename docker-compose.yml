@@ -36,10 +36,11 @@ services:
       - ./server/.env.production
     environment:
       - NODE_ENV=production
+      - PORT=5001
       - REDIS_URL=redis://redis:6379
       - MONGO_URI=mongodb://${MONGO_ROOT_USER:-root}:${MONGO_ROOT_PASS:-password}@db:27017/dylanbiotech?authSource=admin
     ports:
-      - "5000:5000"
+      - "5001:5001"
     depends_on:
       - db
       - redis
